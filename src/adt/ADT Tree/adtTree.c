@@ -1,6 +1,6 @@
 #include <stdio.h>
 #include <stdlib.h>
-#include "adtTree.h"
+#include "../../header/adtTree.h"
 
 Tree* createTree(char c){
     Tree *T=(Tree*)malloc(sizeof(Tree));

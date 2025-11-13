@@ -1,6 +1,6 @@
 #include <stdio.h>
 #include <stdlib.h>
-#include "adtTree.h"
+#include "../../header/adtTree.h"
 
 /*
 Driver main untuk melakukan testing terhadap ADT Tree
