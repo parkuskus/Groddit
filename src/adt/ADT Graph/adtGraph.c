@@ -1,6 +1,6 @@
-#include <stdio.h>
+    #include <stdio.h>
 #include <stdlib.h>
-#include "adtGraph.h"
+#include "../..//header/adtGraph.h"
 
 
 Graph CreateGraph(int V){
