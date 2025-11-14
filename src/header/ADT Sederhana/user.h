@@ -1,12 +1,14 @@
 #ifndef USER_H
 #define USER_H
 
+#include "datetime.h"
+
 typedef struct User {
     int user_id;
     char* username;
     char* password;
     int karma; 
-    // time_t created_at;
+    DateTime created_at;
 
 
 }User;
