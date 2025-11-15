@@ -1,6 +1,6 @@
 #include <stdio.h>
 #include <stdlib.h>
-#include "listlinier.h"
+#include "../../header/ADT List Linier/listlinier.h"
 
 Address newNode(ElType val)
 {
@@ -45,18 +45,18 @@ void setElmt(List *l, int idx, ElType val)
     }
 }
 
-int indexOf(List l, ElType val)
-{
-    int idx = 0;
-    while (l != NULL) {
-        if (INFO(l) == val) {
-            return idx;
-        }
-        l = NEXT(l);
-        idx++;
-    }
-    return IDX_UNDEF;
-}
+// int indexOf(List l, ElType val)
+// {
+//     int idx = 0;
+//     while (l != NULL) {
+//         if (INFO(l) == val) {
+//             return idx;
+//         }
+//         l = NEXT(l);
+//         idx++;
+//     }
+//     return IDX_UNDEF;
+// }
 
 void insertFirst(List *l, ElType val)
 {
@@ -190,3 +190,35 @@ List concat(List l1, List l2)
     }
     return l3;
 }
+
+// boolean isEqualPost (Post p1, Post p2){
+//     return (p1.post_id == p2.post_id);
+// }
+
+// boolean isEqualComment (Comment p1, Comment p2){
+//     return (p1.comment_id == p2.comment_id);
+// }
+
+// boolean isEqualSocial (Social p1, Social p2){
+//     return (p1.);
+// }
+
+// boolean isEqualUser (User p1, User p2){
+//     return false;
+// }
+
+// boolean isEqualVote (Vote p1, Vote p2){
+//     return false;
+// }
+
+// boolean isEqualInt (int p1, int p2){
+//     return false;
+// }
+
+// boolean compareUnion (ElType x1, ElType x2){
+//     if (x1.data_type == x2.data_type){
+//         if (x1.data_type = ENUM_TYPE_POST){
+            
+//         }
+//     }else return false;
+// }
