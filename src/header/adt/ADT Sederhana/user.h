@@ -2,7 +2,8 @@
 #define USER_H
 
 #include "datetime.h"
-#include "../boolean.h"
+#include "../../boolean.h"
+#include "../ADT List Linier/listlinier.h"
 
 typedef struct User {
     char* user_id;
@@ -18,7 +19,7 @@ typedef struct IsLoggedUser {
 }isLoggedUser;
 
 typedef struct UserList {
-    
+    List user_list;
 }UserList;
 
 //=== KONSTRUKTOR ===

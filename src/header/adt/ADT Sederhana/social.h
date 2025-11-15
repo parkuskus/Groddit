@@ -1,10 +1,16 @@
 #ifndef SOCIAL_H
 #define SOCIAL_H
 
+#include "../ADT List Linier/listlinier.h"
+
 typedef struct Social{
     char* follower_id;
     char* following_id;
 }Social;
+
+typedef struct SocialList{
+    List social_list;
+}SocialList;
 
 //=== KONSTRUKTOR ===
 /**

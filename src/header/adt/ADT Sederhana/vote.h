@@ -1,6 +1,8 @@
 #ifndef VOTE_H
 #define VOTE_H
 
+#include "../ADT List Linier/listlinier.h"
+
 typedef struct Vote {
     char* user_id;
     char* target_type;
@@ -8,7 +10,9 @@ typedef struct Vote {
     char* vote_type;
 }Vote;
 
-
+typedef struct VoteList{
+    List vote_list;
+}VoteList;
 
 
 //=== KONSTRUKTOR ===
