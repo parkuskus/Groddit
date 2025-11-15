@@ -2,11 +2,12 @@
 #define POST_H
 
 #include "datetime.h"
+#include "../ADT List Linier/listlinier.h"
 
 typedef struct Post {
-    int post_id;
-    int subgroddit_id;
-    int author_id;
+    char* post_id;
+    char* subgroddit_id;
+    char* author_id;
     char* title;
     char* content;
     DateTime created_at;
@@ -15,10 +16,19 @@ typedef struct Post {
 }Post;
 
 
+/**
+ * Post List menjadi tipe data bentukan yang 
+ * menyimpan daftar post selama program berjalan.
+ */
+typedef struct PostList {
+    List post_list;
+}PostList;
+
+
 //=== KONSTRUKTOR ===
 /**
  * @brief Membuat tipe data post
- * @param post_id
+ * @param post_id id dari post merupakan increment dari post sebelumnya
  * @param subgroddit_id
  * @param author_id
  * @param title
@@ -28,9 +38,9 @@ typedef struct Post {
  * @param downvotes
  */
 Post makePost (
-    int post_id,
-    int subgroddit_id,
-    int author_id,
+    char* post_id,
+    char* subgroddit_id,
+    char* author_id,
     char* title,
     char* content,
     DateTime created_at,

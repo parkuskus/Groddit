@@ -5,16 +5,32 @@
 #include "../boolean.h"
 
 typedef struct User {
-    int user_id;
+    char* user_id;
     char* username;
     char* password;
     int karma; 
     DateTime created_at;
 }User;
 
-typedef struct isLoggedUser {
-    boolean isLogged;
+typedef struct IsLoggedUser {
+    boolean isLoggedIn;
     User LoggedUser;
 }isLoggedUser;
+
+typedef struct UserList {
+    
+}UserList;
+
+//=== KONSTRUKTOR ===
+/**
+ * Konstruktor akan digunakan pada registrasi dan load data.
+ * @param user_id urutan registrasi dari user dengan prefix "USER"
+ * @param username 
+ * @param password
+ * @param karma
+ * @param created_at
+ */
+User makeuser (char* user_id, char* username, char* password, int karma, DateTime created_at);
+
 
 #endif

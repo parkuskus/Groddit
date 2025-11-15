@@ -2,7 +2,7 @@
 #define SUBGRODDIT_H
 
 typedef struct Subgroddit {
-    int subgroddit_id;
+    char* subgroddit_id;
     char* name;
 }Subgroddit ;
 

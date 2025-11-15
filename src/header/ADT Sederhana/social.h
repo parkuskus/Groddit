@@ -1,9 +1,9 @@
-#ifndef USER_H
-#define USER_H
+#ifndef SOCIAL_H
+#define SOCIAL_H
 
 typedef struct Social{
-    int follower_id;
-    int following_id;
+    char* follower_id;
+    char* following_id;
 }Social;
 
 //=== KONSTRUKTOR ===
@@ -13,8 +13,8 @@ typedef struct Social{
  * @param following_id
  */
 Social makeSocial(
-    int follower_id,
-    int following_id
+    char* follower_id,
+    char* following_id
 );
 
 #endif
