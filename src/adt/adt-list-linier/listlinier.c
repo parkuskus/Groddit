@@ -191,39 +191,82 @@ List concat(List l1, List l2)
     return l3;
 }
 
-// boolean isEqualPost (Post p1, Post p2){
-//     return (p1.post_id == p2.post_id);
-// }
+boolean isEqualPost (Post p1, Post p2){
+    return isEqualString (p1.post_id, p2.post_id);
+}
 
-// boolean isEqualComment (Comment p1, Comment p2){
-//     return (p1.comment_id == p2.comment_id);
-// }
+boolean isEqualComment (Comment p1, Comment p2){
+    return isEqualString (p1.comment_id, p2.comment_id);
+}
 
-// boolean isEqualSocial (Social p1, Social p2){
-//     return (p1.);
-// }
+boolean isEqualSocial (Social p1, Social p2){
+    return isEqualString (p1.following_id, p2.following_id) && isEqualString (p1.follower_id, p2.follower_id);
+}
 
-// boolean isEqualUser (User p1, User p2){
-//     return false;
-// }
+boolean isEqualUser (User p1, User p2){
+    return isEqualString (p1.user_id, p2.user_id);
+}
 
-// boolean isEqualVote (Vote p1, Vote p2){
-//     return false;
-// }
+boolean isEqualVote (Vote p1, Vote p2){
+    return isEqualString (p1.user_id, p2.user_id) && isEqualString (p1.vote_type, p2.vote_type) && isEqualString (p1.target_id, p2.target_id) && isEqualString (p1.target_type, p2.target_type);
+}
 
-// boolean isEqualInt (int p1, int p2){
-//     return false;
-// }
+boolean isEqualSubgroddit (Subgroddit p1, Subgroddit p2){
+    return isEqualString (p1.subgroddit_id, p2.subgroddit_id);
+}
 
-// boolean isEqualString (char* w1, char* w2){
-//     int idx = 0;
-//     if (w1[idx] != '\0')
-// }
+boolean isEqualInt (int p1, int p2){
+    return (p1 == p2);
+}
 
-// boolean isEqualElType (ElType x1, ElType x2){
-//     if (x1.data_type == x2.data_type){
-//         if (x1.data_type = ENUM_TYPE_POST){
-            
-//         }
-//     }else return false;
-// }
+boolean isEqualString (char* w1, char* w2){
+    int idx = 0;
+    while (w1[idx] != '\0' && w2[idx] != '\0'){
+        if (w1[idx] != w2[idx]){
+            return false;
+        }
+    }
+    if (w1[idx] != w2[idx]){
+        return false;
+    }
+    return true;
+}
+
+boolean isEqualElType (ElType x1, ElType x2){
+    if (x1.data_type == x2.data_type){
+        switch (x1.data_type)
+        {
+        case ENUM_TYPE_POST:
+            return isEqualPost(x1.Element.post, x2.Element.post);
+        break;
+
+        case ENUM_TYPE_COMMENT:
+            return isEqualComment(x1.Element.comment, x2.Element.comment);
+        break;
+
+        case ENUM_TYPE_USER:
+            return isEqualUser(x1.Element.user, x2.Element.user);
+        break;
+        
+        case ENUM_TYPE_VOTE:
+            return isEqualVote(x1.Element.vote, x2.Element.vote);
+        break;
+        
+        case ENUM_TYPE_SOCIAL:
+            return isEqualSocial(x1.Element.social, x2.Element.social);
+        break;
+        
+        case ENUM_TYPE_SUBGGRODDIT:
+            return isEqualSubgroddit(x1.Element.subgroddit, x2.Element.subgroddit);
+        break;
+
+        case ENUM_TYPE_INT:
+            return isEqualInt(x1.Element.num, x2.Element.num);
+        break;
+        
+        default:
+            break;
+        }
+
+    }else return false;
+}
