@@ -1,6 +1,6 @@
 #include <stdio.h>
 #include <stdlib.h>
-#include "../../header/ADT List Linier/listlinier.h"
+#include "../../header/adt/ADT List Linier/listlinier.h"
 
 Address newNode(ElType val)
 {
@@ -49,7 +49,7 @@ void setElmt(List *l, int idx, ElType val)
 // {
 //     int idx = 0;
 //     while (l != NULL) {
-//         if (INFO(l) == val) {
+//         if (isEqualElType(INFO(l),val)) {
 //             return idx;
 //         }
 //         l = NEXT(l);
@@ -215,7 +215,12 @@ List concat(List l1, List l2)
 //     return false;
 // }
 
-// boolean compareUnion (ElType x1, ElType x2){
+// boolean isEqualString (char* w1, char* w2){
+//     int idx = 0;
+//     if (w1[idx] != '\0')
+// }
+
+// boolean isEqualElType (ElType x1, ElType x2){
 //     if (x1.data_type == x2.data_type){
 //         if (x1.data_type = ENUM_TYPE_POST){
             

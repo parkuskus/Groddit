@@ -1,4 +1,4 @@
-#include "listlinier.h"
+#include "../../header/adt/ADT List Linier/listlinier.h"
 #include <stdio.h>
 
 int main(){
@@ -41,11 +41,11 @@ int main(){
   displayList(l2);
   printf("\n");
   printf("Insert 35 at length(l2)\n");
-  insertAt(&l2, 35, length(l2));
-  printf("Insert 35 at 0\n");
-  insertAt(&l2, 35, 0);
-  printf("Insert 35 at 2\n");
-  insertAt(&l2, 35, 2);
+  // insertAt(&l2, 35, length(l2));
+  // printf("Insert 35 at 0\n");
+  // insertAt(&l2, 35, 0);
+  // printf("Insert 35 at 2\n");
+  // insertAt(&l2, 35, 2);
   displayList(l2);printf("\n");
   deleteAt(&l2, 3, &out1);
   displayList(l2);
