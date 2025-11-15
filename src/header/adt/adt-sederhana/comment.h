@@ -1,26 +1,27 @@
 #ifndef COMMENT_H
 #define COMMENT_H
 
-#include "../adt-list-linier/listlinier.h"
+#include "../adt-list-linier/list-linier.h"
 
-typedef struct Comment {
+typedef struct Comment
+{
     int comment_id;
-    char* post_id;
-    char* author_id;
+    char *post_id;
+    char *author_id;
     int parent_comment_id;
-    char* content;
+    char *content;
     int upvotes;
     int downvotes;
-}Comment;
+} Comment;
 
 /**
- * Comment List menjadi tipe data bentukan yang 
+ * Comment List menjadi tipe data bentukan yang
  * menyimpan daftar komentar selama program berjalan.
  */
-typedef struct CommentList {
+typedef struct CommentList
+{
     List comment_list;
-}CommentList;
-
+} CommentList;
 
 //=== KONSTRUKTOR ===
 /**
@@ -33,14 +34,13 @@ typedef struct CommentList {
  * @param upvotes
  * @param downvotes
  */
-Comment makeComment (
+Comment makeComment(
     int comment_id,
-    char* post_id,
-    char* author_id,
+    char *post_id,
+    char *author_id,
     int parent_comment_id,
-    char* content,
+    char *content,
     int upvotes,
-    int downvotes
-);
+    int downvotes);
 
 #endif

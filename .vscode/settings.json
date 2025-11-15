@@ -1,5 +1,6 @@
 {
     "files.associations": {
-        "adtgraph.h": "c"
+        "adtgraph.h": "c",
+        "list-linier.h": "c"
     }
 }

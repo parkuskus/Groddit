@@ -1,29 +1,31 @@
 #include <stdio.h>
 #include <stdlib.h>
-#include "../../header/adt/adt-graph/adtgraph.h"
+#include "../../header/adt/adt-graph/adt-graph.h"
 /* ADT Graph TESTING */
 
-
-int main() {
+int main()
+{
     Graph G = createGraph(0);
 
-    G=addVertex(G,'K');
-    G=addVertex(G,'S');
-    G=addVertex(G,'G');
-    G=addVertex(G,'L');
-    G=addVertex(G,'A');
-    G=addVertex(G,'T');
+    G = addVertex(G, 'K');
+    G = addVertex(G, 'S');
+    G = addVertex(G, 'G');
+    G = addVertex(G, 'L');
+    G = addVertex(G, 'A');
+    G = addVertex(G, 'T');
 
     // Tambahkan edge (graf berarah)
-    G=addEdge(G,'K','S');
-    G=addEdge(G,'S','T');
-    G=addEdge(G,'S','G');
-    G=addEdge(G,'G','L');
-    G=addEdge(G,'L','A');
+    G = addEdge(G, 'K', 'S');
+    G = addEdge(G, 'S', 'T');
+    G = addEdge(G, 'S', 'G');
+    G = addEdge(G, 'G', 'L');
+    G = addEdge(G, 'L', 'A');
 
     printf("Adjacency Matrix:\n");
-    for (int i = 0; i < G.numVertex; i++) {
-        for (int j = 0; j < G.numVertex; j++) {
+    for (int i = 0; i < G.numVertex; i++)
+    {
+        for (int j = 0; j < G.numVertex; j++)
+        {
             printf("%d ", G.matriksTetangga[i][j]);
         }
         printf("\n");
@@ -31,12 +33,15 @@ int main() {
 
     printf("\n=== BFS dari vertex K ===\n\n");
 
-    int numLevels; int *levelSize;
+    int numLevels;
+    int *levelSize;
     char **hasilBFS = bfsAlgorithm(G, 'K', &numLevels, &levelSize);
-    for(int i = 0 ; i < numLevels; i++){
-        int count=0;
-        for(int j = 0 ; j < levelSize[i]; j++){
-            printf("%c",hasilBFS[i][j]);   
+    for (int i = 0; i < numLevels; i++)
+    {
+        int count = 0;
+        for (int j = 0; j < levelSize[i]; j++)
+        {
+            printf("%c", hasilBFS[i][j]);
         }
         printf("\n");
     }
@@ -44,14 +49,14 @@ int main() {
     printGraph(G);
 
     printf("\nSetelah Remove Vertex S :\n ");
-    removeVertex(G,'S');
+    removeVertex(G, 'S');
 
     printGraph(G);
 
     printf("\nSetelah Remove Ede G - > L : \n");
-    removeEdge(G,'G','L');
+    removeEdge(G, 'G', 'L');
     printGraph(G);
-    //FreeGraph(G);
-    //free(hasilBFS);
+    // FreeGraph(G);
+    // free(hasilBFS);
     return 0;
 }

@@ -1,16 +1,18 @@
 #ifndef SOCIAL_H
 #define SOCIAL_H
 
-#include "../adt-list-linier/listlinier.h"
+#include "../adt-list-linier/list-linier.h"
 
-typedef struct Social{
-    char* follower_id;
-    char* following_id;
-}Social;
+typedef struct Social
+{
+    char *follower_id;
+    char *following_id;
+} Social;
 
-typedef struct SocialList{
+typedef struct SocialList
+{
     List social_list;
-}SocialList;
+} SocialList;
 
 //=== KONSTRUKTOR ===
 /**
@@ -19,8 +21,7 @@ typedef struct SocialList{
  * @param following_id
  */
 Social makeSocial(
-    char* follower_id,
-    char* following_id
-);
+    char *follower_id,
+    char *following_id);
 
 #endif
