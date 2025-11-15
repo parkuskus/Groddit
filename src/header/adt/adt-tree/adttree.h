@@ -10,7 +10,7 @@ dan Children yang merupakan tree juga.
 typedef struct Tree{
     char data; // Untuk sekarang, digunakan char
     int numChildren;
-    struct Tree **Children;
+    struct Tree **children;
 }Tree;
 
 Tree* createTree(char c);
@@ -57,6 +57,22 @@ titik data
 void printPrefix(Tree *T);
 /*
 Mengeluarkan output berupa urutan prefix
+*/
+
+Tree* loadTreeFromFile(const char *filename);
+/* 
+Loading tree dari file berformat .txt.
+Pada setiap baris, elemen pertamanya adalah parent
+dan elemen - elemen berikutnya adalah child - childnya
+Format:
+root
+Parent Child1 Child2 Child3 ...
+...
+*/
+
+void saveTreeToFile(Tree *T, const char *filename);
+/*
+Menyimpan tree dengan format yang sama seperti loader.
 */
 
 
