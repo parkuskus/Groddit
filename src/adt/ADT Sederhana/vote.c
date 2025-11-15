@@ -1,5 +1,4 @@
-#ifndef VOTE_H
-#define VOTE_H
+#include "../../header/adt/ADT Sederhana/vote.h"
 
 typedef struct Vote {
     char* user_id;
@@ -18,5 +17,3 @@ typedef struct Vote {
  * @param vote_type
  */
 Vote makeVote(char* user_id, char* target_type, char* target_id, char* vote_type);
-
-#endif

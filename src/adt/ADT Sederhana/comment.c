@@ -1,4 +1,4 @@
-#include "../../header/ADT Sederhana/comment.h"
+#include "../../header/adt/ADT Sederhana/comment.h"
 
 //=== KONSTRUKTOR ===
 /**

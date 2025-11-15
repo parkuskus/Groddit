@@ -1,5 +1,5 @@
 #include <stdio.h>
-#include "mesinkata.h"
+#include "../../header/utils/Mesin/mesinkata.h"
 
 boolean EndWord;
 Word currentWord;
@@ -11,8 +11,24 @@ void IgnoreBlanks(){
     }
 }
 
-void STARTWORD(){
-    START();
+void STARTWORD(int inputMode, char* stringInput, FILE *fileInput){
+    switch (inputMode)
+    {
+    case 0: 
+        START();
+        break;
+    case 1: 
+        
+        STARTFromStrings(stringInput);
+        break;
+    case 2: 
+        STARTFromFile(fileInput);
+        break;
+    
+    default:
+        break;
+    }
+
     IgnoreBlanks();
     if (currentChar == MARK)
     {
@@ -52,4 +68,3 @@ void CopyWord(){
             break;
     }
 }
-

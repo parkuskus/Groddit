@@ -1,7 +1,4 @@
-#ifndef POST_H
-#define POST_H
-
-#include "datetime.h"
+#include "../../header/adt/ADT Sederhana/post.h"
 
 typedef struct Post {
     char* post_id;
@@ -37,5 +34,3 @@ Post makePost (
     int upvotes,
     int downvotes
 );
-
-#endif

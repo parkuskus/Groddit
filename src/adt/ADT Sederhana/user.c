@@ -1,8 +1,4 @@
-#ifndef USER_H
-#define USER_H
-
-#include "datetime.h"
-#include "../boolean.h"
+#include "../../header/adt/ADT Sederhana/user.h"
 
 typedef struct User {
     char* user_id;
@@ -26,7 +22,4 @@ typedef struct isLoggedUser {
  * @param karma
  * @param created_at
  */
-User makeuser (char* user_id, char* username, char* password, int karma, DateTime created_at);
-
-
-#endif
+User makeUser (char* user_id, char* username, char* password, int karma, DateTime created_at);

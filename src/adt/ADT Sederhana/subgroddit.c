@@ -1,9 +1,2 @@
-#ifndef SUBGRODDIT_H
-#define SUBGRODDIT_H
+#include "../../header/adt/ADT Sederhana/subgroddit.h"
 
-typedef struct Subgroddit {
-    char* subgroddit_id;
-    char* name;
-}Subgroddit ;
-
-#endif
