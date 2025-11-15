@@ -42,6 +42,6 @@ DateTime getTimeNow(){
 void displayDateTime(DateTime date_time){
     char *buffer[100];
 
-    strftime(buffer, sizeof(buffer), "%Y-%m-%d %H:%M", &date_time);
+    strftime(buffer, sizeof(buffer), "%Y-%m-%d %H:%M:%S", &date_time);
     printf("Time: %s\n", buffer);
 }
