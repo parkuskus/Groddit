@@ -6,10 +6,33 @@
 #ifndef LISTLINIER_H
 #define LISTLINIER_H
 
-#include "Boolean.h"
+#include "../boolean.h"
+#include "../ADT Sederhana/adt_sederhana.h"
 
 /* Definisi Node : */
-typedef int ElType;
+
+#define ENUM_TYPE_POST          0
+#define ENUM_TYPE_COMMENT       1
+#define ENUM_TYPE_SOCIAL        2
+#define ENUM_TYPE_SUBGGRODDIT   3
+#define ENUM_TYPE_USER          4
+#define ENUM_TYPE_VOTE          5
+#define ENUM_TYPE_INT           6
+
+typedef struct Eltype {
+    int data_type;
+    union {
+        Post post;
+        Comment comment;
+        Social social;
+        Subgroddit subgroddit;
+        User user;
+        Vote vote;
+        int num;
+    }Element;
+}ElType;
+
+
 typedef struct node* Address;
 typedef struct node {
     ElType info;
