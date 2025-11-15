@@ -45,18 +45,18 @@ void setElmt(List *l, int idx, ElType val)
     }
 }
 
-// int indexOf(List l, ElType val)
-// {
-//     int idx = 0;
-//     while (l != NULL) {
-//         if (isEqualElType(INFO(l),val)) {
-//             return idx;
-//         }
-//         l = NEXT(l);
-//         idx++;
-//     }
-//     return IDX_UNDEF;
-// }
+int indexOf(List l, ElType val)
+{
+    int idx = 0;
+    while (l != NULL) {
+        if (isEqualElType(INFO(l),val)) {
+            return idx;
+        }
+        l = NEXT(l);
+        idx++;
+    }
+    return IDX_UNDEF;
+}
 
 void insertFirst(List *l, ElType val)
 {

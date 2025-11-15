@@ -8,6 +8,7 @@
 
 #include "../../boolean.h"
 #include "../adt-sederhana/adt-sederhana.h"
+#include "../../utils/mesin/mesinkata.h"
 
 /* Definisi Node : */
 
