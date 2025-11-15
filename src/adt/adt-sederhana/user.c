@@ -1,0 +1,25 @@
+#include "../../header/adt/adt-sederhana/user.h"
+
+typedef struct User {
+    char* user_id;
+    char* username;
+    char* password;
+    int karma; 
+    DateTime created_at;
+}User;
+
+typedef struct isLoggedUser {
+    boolean isLoggedIn;
+    User LoggedUser;
+}isLoggedUser;
+
+//=== KONSTRUKTOR ===
+/**
+ * Konstruktor akan digunakan pada registrasi dan load data.
+ * @param user_id urutan registrasi dari user dengan prefix "USER"
+ * @param username 
+ * @param password
+ * @param karma
+ * @param created_at
+ */
+User makeUser (char* user_id, char* username, char* password, int karma, DateTime created_at);
