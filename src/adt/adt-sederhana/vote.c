@@ -1,4 +1,4 @@
-#include "../../header/adt/ADT Sederhana/vote.h"
+#include "../../header/adt/adt-sederhana/vote.h"
 
 typedef struct Vote {
     char* user_id;

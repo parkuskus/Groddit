@@ -1,7 +1,7 @@
 #ifndef VOTE_H
 #define VOTE_H
 
-#include "../ADT List Linier/listlinier.h"
+#include "../adt-list-linier/listlinier.h"
 
 typedef struct Vote {
     char* user_id;

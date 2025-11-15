@@ -1,9 +1,4 @@
-#ifndef USER_H
-#define USER_H
-
-#include "datetime.h"
-#include "../../boolean.h"
-#include "../ADT List Linier/listlinier.h"
+#include "../../header/adt/adt-sederhana/user.h"
 
 typedef struct User {
     char* user_id;
@@ -13,14 +8,10 @@ typedef struct User {
     DateTime created_at;
 }User;
 
-typedef struct IsLoggedUser {
+typedef struct isLoggedUser {
     boolean isLoggedIn;
     User LoggedUser;
 }isLoggedUser;
-
-typedef struct UserList {
-    List user_list;
-}UserList;
 
 //=== KONSTRUKTOR ===
 /**
@@ -31,7 +22,4 @@ typedef struct UserList {
  * @param karma
  * @param created_at
  */
-User makeuser (char* user_id, char* username, char* password, int karma, DateTime created_at);
-
-
-#endif
+User makeUser (char* user_id, char* username, char* password, int karma, DateTime created_at);

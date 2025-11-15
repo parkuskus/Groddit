@@ -1,7 +1,7 @@
 /* File: mesinkar.c */
 /* Implementasi Mesin Karakter */
 
-#include "../../header/utils/Mesin/mesinkarakter.h"
+#include "../../header/utils/mesin/mesinkarakter.h"
 #include <stdio.h>
 
 char currentChar;

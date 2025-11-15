@@ -1,7 +1,7 @@
 #ifndef SOCIAL_H
 #define SOCIAL_H
 
-#include "../ADT List Linier/listlinier.h"
+#include "../adt-list-linier/listlinier.h"
 
 typedef struct Social{
     char* follower_id;

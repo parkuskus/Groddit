@@ -2,7 +2,7 @@
 #define POST_H
 
 #include "datetime.h"
-#include "../ADT List Linier/listlinier.h"
+#include "../adt-list-linier/listlinier.h"
 
 typedef struct Post {
     char* post_id;

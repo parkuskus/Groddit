@@ -1,5 +1,5 @@
 #include <stdio.h>
-#include "../../header/utils/Mesin/mesinkata.h"
+#include "../../header/utils/mesin/mesinkata.h"
 
 boolean EndWord;
 Word currentWord;

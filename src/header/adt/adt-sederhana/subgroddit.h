@@ -1,7 +1,7 @@
 #ifndef SUBGRODDIT_H
 #define SUBGRODDIT_H
 
-#include "../ADT List Linier/listlinier.h"
+#include "../adt-list-linier/listlinier.h"
 
 typedef struct Subgroddit {
     char* subgroddit_id;

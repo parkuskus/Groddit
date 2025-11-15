@@ -1,4 +1,4 @@
-#include "../../header/adt/ADT Sederhana/post.h"
+#include "../../header/adt/adt-sederhana/post.h"
 
 typedef struct Post {
     char* post_id;

@@ -7,7 +7,7 @@
 #define LISTLINIER_H
 
 #include "../../boolean.h"
-#include "../ADT Sederhana/adt_sederhana.h"
+#include "../adt-sederhana/adt-sederhana.h"
 
 /* Definisi Node : */
 

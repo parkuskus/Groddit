@@ -1,7 +1,7 @@
 #ifndef COMMENT_H
 #define COMMENT_H
 
-#include "../ADT List Linier/listlinier.h"
+#include "../adt-list-linier/listlinier.h"
 
 typedef struct Comment {
     int comment_id;
