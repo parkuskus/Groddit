@@ -42,4 +42,11 @@ char* getSocialFollowerId(Social social);
 /*Pada Social operasi yang dibuat meliputi pembuatan dan penghapusan, terutama karena operasi yang
   diterapkan pada social melibatkan tree, jadi setter tidak begitu dibutuhkan pada tipe bentukan ini*/
 
+//=== OPERATION ===
+/**
+ * @brief Menampilkan setiap elemen tipe bentukan
+ * @param social
+ */
+void displaySocial (Social social);
+
 #endif

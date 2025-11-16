@@ -90,4 +90,11 @@ int getCommentDownvote(Comment comment);
 /*Karena operasi yang dilakukan pada comment hanya mencakup pada melihat, membuat, dan menghapus
   (tidak termasuk mengedit), maka tidak ada setter pada tipe bentukan ini*/
 
+//=== OPERATION ===
+/**
+ * @brief Menampilkan setiap elemen tipe bentukan
+ * @param comment
+ */
+void displayComment (Comment comment);
+
 #endif

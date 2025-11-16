@@ -90,4 +90,11 @@ void setUserPassword(User* user, char* newPassword);
  */
 void setUserKarma(User* user, int newKarma);
 
+//=== OPERATION ===
+/**
+ * @brief Menampilkan setiap elemen tipe bentukan
+ * @param user
+ */
+void displayUser (Vote user);
+
 #endif

@@ -39,4 +39,11 @@ char* getSubgrodditName(Subgroddit subgroddit);
 /*Pada subgroddti, setter tidak dibuat karena operasi subgroddit terbatas pada pembuatan dan penghapusan
   sementara tidak ada proses perubahan elemen pada subgroddit. */
 
+//=== OPERATION ===
+/**
+ * @brief Menampilkan setiap elemen tipe bentukan
+ * @param subgroddit
+ */
+void displaySubgroddit (Subgroddit subgroddit);
+
 #endif

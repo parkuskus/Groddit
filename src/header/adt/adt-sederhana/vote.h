@@ -60,5 +60,12 @@ char* getVoteType(Vote vote);
  */
 void setVoteType(Vote* vote, char* vote_type);
 
+//=== OPERATION ===
+/**
+ * @brief Menampilkan setiap elemen tipe bentukan
+ * @param vote
+ */
+void displayVote (Vote vote);
+
 
 #endif
