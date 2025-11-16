@@ -97,4 +97,12 @@ int getCommentDownvote(Comment comment);
  */
 void displayComment (Comment comment);
 
+/**
+ * @brief Memebebaskan memori komentar pada saat komentar dihapus
+ * @param comment
+ */
+void freeComment(Comment* comment);
+
+
+
 #endif

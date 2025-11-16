@@ -49,4 +49,11 @@ char* getSocialFollowerId(Social social);
  */
 void displaySocial (Social social);
 
+/**
+ * @brief Memebebaskan memori social pada saat social dihapus
+ * @param social
+ */
+void freeSocial (Social social);
+
+
 #endif

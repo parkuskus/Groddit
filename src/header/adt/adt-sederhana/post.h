@@ -107,4 +107,10 @@ int getPostDownvote(Post post);
  */
 void displayPost (Post post);
 
+/**
+ * @brief Memebebaskan memori post pada saat post dihapus
+ * @param post
+ */
+void freePost (Post post);
+
 #endif

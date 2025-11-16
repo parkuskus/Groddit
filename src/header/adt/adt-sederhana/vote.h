@@ -67,5 +67,11 @@ void setVoteType(Vote* vote, char* vote_type);
  */
 void displayVote (Vote vote);
 
+/**
+ * @brief Memebebaskan memori vote pada saat vote dihapus
+ * @param vote
+ */
+void freeVote (Vote vote);
+
 
 #endif

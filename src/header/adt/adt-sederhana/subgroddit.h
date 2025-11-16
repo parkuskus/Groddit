@@ -46,4 +46,11 @@ char* getSubgrodditName(Subgroddit subgroddit);
  */
 void displaySubgroddit (Subgroddit subgroddit);
 
+/**
+ * @brief Memebebaskan memori subgroddit pada saat subgroddit dihapus
+ * @param subgroddit
+ */
+void freeSubgroddit (Subgroddit subgroddit);
+
+
 #endif

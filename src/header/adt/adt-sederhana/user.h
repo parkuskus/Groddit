@@ -97,4 +97,10 @@ void setUserKarma(User* user, int newKarma);
  */
 void displayUser (Vote user);
 
+/**
+ * @brief Memebebaskan memori user pada saat user dihapus
+ * @param user
+ */
+void freeUser (User user);
+
 #endif
