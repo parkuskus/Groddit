@@ -43,4 +43,51 @@ Comment makeComment(
     int upvotes,
     int downvotes);
 
+//=== GETTER ===
+/**
+ * @brief Mengambil elemen CommentId dari tipe bentukan Comment
+ * @param comment
+ */
+int getCommentId(Comment comment);
+
+/**
+ * @brief Mengambil elemen post_id dari tipe bentukan Comment
+ * @param comment
+ */
+char* getCommentPostId(Comment comment);
+
+/**
+ * @brief Mengambil elemen author_id dari tipe bentukan Comment
+ * @param comment
+ */
+char* getCommentAuthorId(Comment comment);
+
+/**
+ * @brief Mengambil elemen parent_comment_id dari tipe bentukan Comment
+ * @param comment
+ */
+char* getParentCommentId(Comment comment);
+
+/**
+ * @brief Mengambil elemen content dari tipe bentukan Comment
+ * @param comment
+ */
+char* getCommentContent(Comment comment);
+
+/**
+ * @brief Mengambil elemen upvote dari tipe bentukan Comment
+ * @param comment
+ */
+int getCommentUpvote(Comment comment);
+
+/**
+ * @brief Mengambil elemen downvote dari tipe bentukan Comment
+ * @param comment
+ */
+int getCommentDownvote(Comment comment);
+
+//=== SETTER ===
+/*Karena operasi yang dilakukan pada comment hanya mencakup pada melihat, membuat, dan menghapus
+  (tidak termasuk mengedit), maka tidak ada setter pada tipe bentukan ini*/
+
 #endif

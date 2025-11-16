@@ -47,4 +47,57 @@ Post makePost(
     int upvotes,
     int downvotes);
 
+//=== GETTER ===
+/**
+ * @brief Mengambil elemen post_id dari tipe bentukan Post
+ * @param post
+ */
+char* getPostId(Post post);
+
+/**
+ * @brief Mengambil elemen subgroddit_id dari tipe bentukan Post
+ * @param post
+ */
+char* getPostSubgrodditId(Post post);
+
+/**
+ * @brief Mengambil elemen author_id dari tipe bentukan Post
+ * @param post
+ */
+char* getPostAuthorId(Post post);
+
+/**
+ * @brief Mengambil elemen title dari tipe bentukan Post
+ * @param post
+ */
+char* getPostTitle(Post post);
+
+/**
+ * @brief Mengambil elemen content dari tipe bentukan Post
+ * @param post
+ */
+char* getPostContent(Post post);
+
+/**
+ * @brief Mengambil elemen created_at dari tipe bentukan Post
+ * @param post
+ */
+DateTime getPostCreatedAt(Post post);
+
+/**
+ * @brief Mengambil elemen upvote dari tipe bentukan Post
+ * @param post
+ */
+int getPostUpvote(Post post);
+
+/**
+ * @brief Mengambil elemen downvote dari tipe bentukan Post
+ * @param post
+ */
+int getPostDownvote(Post post);
+
+//=== SETTER ===
+/*Karena operasi yang dilakukan pada post hanya mencakup pada melihat, membuat, dan menghapus
+  (tidak termasuk mengedit), maka tidak ada setter pada tipe bentukan ini*/
+
 #endif

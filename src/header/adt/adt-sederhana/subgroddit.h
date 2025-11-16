@@ -20,5 +20,23 @@ typedef struct SubgrodditList
  * @param subgroddit_id id yang menandakan urutan dari pembuatan subgroddit
  * @param name
  */
-Subgroddit makeSubgroddit(char *subgroddit_id, char *name);
+Subgroddit makeSubgroddit (char* subgroddit_id, char* name);
+
+//=== GETTER ===
+/**
+ * @brief Mengambil elemen subgroddit_id dari tipe bentukan subgroddit
+ * @param User
+ */
+char* getSubgrodditId(Subgroddit subgroddit);
+
+/**
+ * @brief Mengambil elemen name dari tipe bentukan subgroddit
+ * @param User
+ */
+char* getSubgrodditName(Subgroddit subgroddit);
+
+//=== SETTER ===
+/*Pada subgroddti, setter tidak dibuat karena operasi subgroddit terbatas pada pembuatan dan penghapusan
+  sementara tidak ada proses perubahan elemen pada subgroddit. */
+
 #endif

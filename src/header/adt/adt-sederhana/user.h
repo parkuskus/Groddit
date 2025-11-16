@@ -34,6 +34,60 @@ typedef struct UserList
  * @param karma
  * @param created_at
  */
-User makeuser(char *user_id, char *username, char *password, int karma, DateTime created_at);
+User makeuser (char* user_id, char* username, char* password, int karma, DateTime created_at);
+
+//=== GETTER ===
+/**
+ * @brief Mengambil elemen user_id dari tipe bentukan User
+ * @param user
+ */
+char* getUserUserId(User user);
+
+/**
+ * @brief Mengambil elemen username dari tipe bentukan User
+ * @param User
+ */
+char* getUserUsername(User user);
+
+/**
+ * @brief Mengambil elemen password dari tipe bentukan User
+ * @param User
+ */
+char* getUserPassword(User user);
+
+/**
+ * @brief Mengambil elemen karma dari tipe bentukan User
+ * @param User
+ */
+int getUserKarma(User user);
+
+/**
+ * @brief Mengambil elemen created_at dari tipe bentukan User
+ * @param user
+ */
+DateTime getUserCreatedAt(User user);
+
+//=== SETTER ===
+/*Setter pada user hanya meliputi username, password, dan karma*/
+/**
+ * @brief Menetapkan elemen username pada tipe bentukan user
+ * @param user
+ * @param newUsername
+ */
+void setUserUsername(User* user, char* newUsername);
+
+/**
+ * @brief Menetapkan elemen password pada tipe bentukan user
+ * @param user
+ * @param newPassword
+ */
+void setUserPassword(User* user, char* newPassword);
+
+/**
+ * @brief Menetapkan elemen karma pada tipe bentukan user
+ * @param user
+ * @param newKarma
+ */
+void setUserKarma(User* user, int newKarma);
 
 #endif

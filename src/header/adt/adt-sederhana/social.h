@@ -24,4 +24,22 @@ Social makeSocial(
     char *follower_id,
     char *following_id);
 
+
+//=== GETTER ===
+/**
+ * @brief Mengambil elemen following_id dari tipe bentukan social
+ * @param social
+ */
+char* getSocialFollowingId(Social social);
+
+/**
+ * @brief Mengambil elemen follower_id dari tipe bentukan social
+ * @param social
+ */
+char* getSocialFollowerId(Social social);
+
+//=== SETTER ===
+/*Pada Social operasi yang dibuat meliputi pembuatan dan penghapusan, terutama karena operasi yang
+  diterapkan pada social melibatkan tree, jadi setter tidak begitu dibutuhkan pada tipe bentukan ini*/
+
 #endif
