@@ -4,41 +4,42 @@
 #include "datetime.h"
 #include "../../boolean.h"
 #include "../adt-list-linier/list-linier.h"
+#include "../../utils/string/stringOperation.h"
 
 typedef struct User
 {
-    char *user_id;
+    char *userId;
     char *username;
     char *password;
     int karma;
-    DateTime created_at;
+    DateTime createdAt;
 } User;
 
 typedef struct IsLoggedUser
 {
     boolean isLoggedIn;
     User LoggedUser;
-} isLoggedUser;
+} IsLoggedUser;
 
 typedef struct UserList
 {
-    List user_list;
+    List userList;
 } UserList;
 
 //=== KONSTRUKTOR ===
 /**
  * Konstruktor akan digunakan pada registrasi dan load data.
- * @param user_id urutan registrasi dari user dengan prefix "USER"
+ * @param userId urutan registrasi dari user dengan prefix "USER"
  * @param username
  * @param password
  * @param karma
- * @param created_at
+ * @param createdAt
  */
-User makeuser (char* user_id, char* username, char* password, int karma, DateTime created_at);
+User makeuser (char* userId, char* username, char* password, int karma, DateTime createdAt);
 
 //=== GETTER ===
 /**
- * @brief Mengambil elemen user_id dari tipe bentukan User
+ * @brief Mengambil elemen userId dari tipe bentukan User
  * @param user
  */
 char* getUserUserId(User user);
@@ -62,7 +63,7 @@ char* getUserPassword(User user);
 int getUserKarma(User user);
 
 /**
- * @brief Mengambil elemen created_at dari tipe bentukan User
+ * @brief Mengambil elemen createdAt dari tipe bentukan User
  * @param user
  */
 DateTime getUserCreatedAt(User user);
@@ -95,7 +96,7 @@ void setUserKarma(User* user, int newKarma);
  * @brief Menampilkan setiap elemen tipe bentukan
  * @param user
  */
-void displayUser (Vote user);
+void displayUser (User user);
 
 /**
  * @brief Memebebaskan memori user pada saat user dihapus

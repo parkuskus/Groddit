@@ -3,15 +3,16 @@
 
 #include "datetime.h"
 #include "../adt-list-linier/list-linier.h"
+#include "../../utils/string/stringOperation.h"
 
 typedef struct Post
 {
-    char *post_id;
-    char *subgroddit_id;
-    char *author_id;
+    char *postId;
+    char *subgrodditId;
+    char *authorId;
     char *title;
     char *content;
-    DateTime created_at;
+    DateTime createdAt;
     int upvotes;
     int downvotes;
 } Post;
@@ -22,46 +23,46 @@ typedef struct Post
  */
 typedef struct PostList
 {
-    List post_list;
+    List postList;
 } PostList;
 
 //=== KONSTRUKTOR ===
 /**
  * @brief Membuat tipe data post
- * @param post_id id dari post merupakan increment dari post sebelumnya
- * @param subgroddit_id
- * @param author_id
+ * @param postId id dari post merupakan increment dari post sebelumnya
+ * @param subgrodditId
+ * @param authorId
  * @param title
  * @param content
- * @param created_at
+ * @param createdAt
  * @param upvotes
  * @param downvotes
  */
 Post makePost(
-    char *post_id,
-    char *subgroddit_id,
-    char *author_id,
+    char *postId,
+    char *subgrodditId,
+    char *authorId,
     char *title,
     char *content,
-    DateTime created_at,
+    DateTime createdAt,
     int upvotes,
     int downvotes);
 
 //=== GETTER ===
 /**
- * @brief Mengambil elemen post_id dari tipe bentukan Post
+ * @brief Mengambil elemen postId dari tipe bentukan Post
  * @param post
  */
 char* getPostId(Post post);
 
 /**
- * @brief Mengambil elemen subgroddit_id dari tipe bentukan Post
+ * @brief Mengambil elemen subgrodditId dari tipe bentukan Post
  * @param post
  */
 char* getPostSubgrodditId(Post post);
 
 /**
- * @brief Mengambil elemen author_id dari tipe bentukan Post
+ * @brief Mengambil elemen authorId dari tipe bentukan Post
  * @param post
  */
 char* getPostAuthorId(Post post);
@@ -79,7 +80,7 @@ char* getPostTitle(Post post);
 char* getPostContent(Post post);
 
 /**
- * @brief Mengambil elemen created_at dari tipe bentukan Post
+ * @brief Mengambil elemen createdAt dari tipe bentukan Post
  * @param post
  */
 DateTime getPostCreatedAt(Post post);

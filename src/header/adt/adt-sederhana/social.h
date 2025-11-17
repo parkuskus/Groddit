@@ -2,38 +2,39 @@
 #define SOCIAL_H
 
 #include "../adt-list-linier/list-linier.h"
+#include "../../utils/string/stringOperation.h"
 
 typedef struct Social
 {
-    char *follower_id;
-    char *following_id;
+    char *followerId;
+    char *followingId;
 } Social;
 
 typedef struct SocialList
 {
-    List social_list;
+    List socialList;
 } SocialList;
 
 //=== KONSTRUKTOR ===
 /**
  * @brief Membuat tipe data social
- * @param follower_id
- * @param following_id
+ * @param follwerId
+ * @param followingId
  */
 Social makeSocial(
-    char *follower_id,
-    char *following_id);
+    char *followerId,
+    char *followingId);
 
 
 //=== GETTER ===
 /**
- * @brief Mengambil elemen following_id dari tipe bentukan social
+ * @brief Mengambil elemen followingId dari tipe bentukan social
  * @param social
  */
 char* getSocialFollowingId(Social social);
 
 /**
- * @brief Mengambil elemen follower_id dari tipe bentukan social
+ * @brief Mengambil elemen follwerId dari tipe bentukan social
  * @param social
  */
 char* getSocialFollowerId(Social social);

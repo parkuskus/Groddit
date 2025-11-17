@@ -2,13 +2,14 @@
 #define VOTE_H
 
 #include "../adt-list-linier/list-linier.h"
+#include "../../utils/string/stringOperation.h"
 
 typedef struct Vote
 {
-    char *user_id;
-    char *target_type;
-    char target_id;
-    char *vote_type;
+    char *userId;
+    char *targetType;
+    char *targetId;
+    char *voteType;
 } Vote;
 
 typedef struct VoteList
@@ -19,46 +20,46 @@ typedef struct VoteList
 //=== KONSTRUKTOR ===
 /**
  * @brief Menghasilkan tipe bentukan vote
- * @param user_id
- * @param target_type POST atau COMMENT
- * @param target_id ID dari post atau comment
- * @param vote_type UPVOTE atau DOWNVOTE
+ * @param userId
+ * @param targetType POST atau COMMENT
+ * @param targetId ID dari post atau comment
+ * @param voteType UPVOTE atau DOWNVOTE
  */
-Vote makeVote(char *user_id, char *target_type, char *target_id, char *vote_type);
+Vote makeVote(char *userId, char *targetType, char *targetId, char *voteType);
 
 //=== GETTER ===
 /**
- * @brief Mengambil elemen user_id dari tipe bentukan vote
+ * @brief Mengambil elemen userId dari tipe bentukan vote
  * @param vote
  */
 char* getVoteUserId(Vote vote);
 
 /**
- * @brief Mengambil elemen target_type dari tipe bentukan vote
+ * @brief Mengambil elemen targetType dari tipe bentukan vote
  * @param vote
  */
 char* getVoteTargetType(Vote vote);
 
 /**
- * @brief Mengambil elemen target_id dari tipe bentukan vote
+ * @brief Mengambil elemen targetId dari tipe bentukan vote
  * @param vote
  */
 char* getVoteTargetId(Vote vote);
 
 /**
- * @brief Mengambil elemen vote_type dari tipe bentukan vote
+ * @brief Mengambil elemen voteType dari tipe bentukan vote
  * @param vote
  */
 char* getVoteType(Vote vote);
 
 //=== SETTER ===
-/*Setter pada user hanya meliputi vote_type*/
+/*Setter pada user hanya meliputi voteType*/
 /**
- * @brief Menetapkan elemen vote_type pada tipe bentukan vote
+ * @brief Menetapkan elemen voteType pada tipe bentukan vote
  * @param user
  * @param newUsername
  */
-void setVoteType(Vote* vote, char* vote_type);
+void setVoteType(Vote* vote, char* voteType);
 
 //=== OPERATION ===
 /**

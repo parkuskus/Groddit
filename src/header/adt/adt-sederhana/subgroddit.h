@@ -2,29 +2,30 @@
 #define SUBGRODDIT_H
 
 #include "../adt-list-linier/list-linier.h"
+#include "../../utils/string/stringOperation.h"
 
 typedef struct Subgroddit
 {
-    char *subgroddit_id;
+    char *subgrodditId;
     char *name;
 } Subgroddit;
 
 typedef struct SubgrodditList
 {
-    List subgroddit_list;
+    List subgrodditList;
 } SubgrodditList;
 
 //=== KONSTRUKTOR ===
 /**
  * @brief Membuat tipe bentuka subgroddit
- * @param subgroddit_id id yang menandakan urutan dari pembuatan subgroddit
+ * @param subgrodditId id yang menandakan urutan dari pembuatan subgroddit
  * @param name
  */
-Subgroddit makeSubgroddit (char* subgroddit_id, char* name);
+Subgroddit makeSubgroddit (char* subgrodditId, char* name);
 
 //=== GETTER ===
 /**
- * @brief Mengambil elemen subgroddit_id dari tipe bentukan subgroddit
+ * @brief Mengambil elemen subgrodditId dari tipe bentukan subgroddit
  * @param User
  */
 char* getSubgrodditId(Subgroddit subgroddit);
