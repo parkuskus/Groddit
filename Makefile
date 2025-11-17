@@ -1,61 +1,51 @@
-# This is a makefile for compiling your whole project.
-# It is used to compile all the source files in the src directory and link them together.
-# It is also used to clean up the build directory and remove all the object files and the executable.
-# The makefile is used to compile the project using the gcc compiler.
+# ============================================================
+# Makefile for IF2110 Tubes 2025
+# Compile all .c files inside src/ recursively
+# ============================================================
 
-# Things to explore:
-# - Linux, MacOS, WSL for Windows
-# - Makefile variables
-# - Makefile rules
-# - Makefile targets
-# - Makefile dependencies
-# - Makefile commands
-
-# NOTE: YOU MAY CHANGE THIS MAKEFILE TO YOUR NEED
 TARGET      := bin/main
 SRC_DIR     := src
 BUILD_DIR   := build
 
-SRC_FILES   := $(shell find $(SRC_DIR) -name "*.c")
+# collect all .c files recursively
+SRC_FILES   := $(shell find $(SRC_DIR) -type f -name "*.c")
 OBJ_FILES   := $(patsubst $(SRC_DIR)/%.c, $(BUILD_DIR)/%.o, $(SRC_FILES))
 
-# Compiler and Flags
+# Compiler settings
 CC          := gcc
-CFLAGS      := -Wall -Wextra -I$(SRC_DIR)
-DEBUG_FLAGS := -g
+CFLAGS      := -Wall -Wextra -Isrc -Isrc/header -g
 
-# Define phony targets
-.PHONY: all debug run clean clean-bin clean-all
+# Phony
+.PHONY: all run clean clean-bin clean-all debug
 
-# Build the program
+# Default
 all: $(TARGET)
 
-# link the final executable
+# Build executable
 $(TARGET): $(OBJ_FILES)
 	@mkdir -p $(dir $@)
 	$(CC) $(OBJ_FILES) -o $@
 
-# compile each .c into .o under build/
+# Compile .c → .o
 $(BUILD_DIR)/%.o: $(SRC_DIR)/%.c
 	@mkdir -p $(dir $@)
-	$(CC) $(CFLAGS) $(DEBUG_FLAGS) -c $< -o $@
-
-# Debug build
+	$(CC) $(CFLAGS) -c $< -o $@
+			
+# Debug mode
 debug: CFLAGS += -DDEBUG
 debug: all
 
-# Run the program
+# Run program
 run: all
-	@./$(TARGET)
+	./$(TARGET)
 
-# Clean build files
+# Clean only build files
 clean:
-	@echo "Cleaning build files..."
-	rm -rf $(BUILD_DIR) $(TARGET)
+	rm -rf $(BUILD_DIR)
 
-# Clean binary file
+# Clean binary folder
 clean-bin:
-	@echo "Removing bin directory..."
 	rm -rf bin
 
+# Clean everything
 clean-all: clean clean-bin
