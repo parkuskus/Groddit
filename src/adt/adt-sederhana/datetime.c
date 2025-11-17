@@ -39,9 +39,9 @@ DateTime getTimeNow(){
     return *nowDateTime;
 }
 
-void displayDateTime(DateTime date_time){
+void displayDateTime(DateTime dateTime){
     char *buffer[100];
 
-    strftime(buffer, sizeof(buffer), "%Y-%m-%d %H:%M:%S", &date_time);
+    strftime(buffer, sizeof(buffer), "%Y-%m-%d %H:%M:%S", &dateTime);
     printf("Time: %s\n", buffer);
 }

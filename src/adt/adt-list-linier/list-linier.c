@@ -225,32 +225,32 @@ List concat(List l1, List l2)
 
 boolean isEqualPost(Post p1, Post p2)
 {
-    return isEqualString(p1.post_id, p2.post_id);
+    return isEqualString(p1.postId, p2.postId);
 }
 
 boolean isEqualComment(Comment p1, Comment p2)
 {
-    return isEqualString(p1.comment_id, p2.comment_id);
+    return isEqualString(p1.commentId, p2.commentId);
 }
 
 boolean isEqualSocial(Social p1, Social p2)
 {
-    return isEqualString(p1.following_id, p2.following_id) && isEqualString(p1.follower_id, p2.follower_id);
+    return isEqualString(p1.followingId, p2.followingId) && isEqualString(p1.followerId, p2.followerId);
 }
 
 boolean isEqualUser(User p1, User p2)
 {
-    return isEqualString(p1.user_id, p2.user_id);
+    return isEqualString(p1.userId, p2.userId);
 }
 
 boolean isEqualVote(Vote p1, Vote p2)
 {
-    return isEqualString(p1.user_id, p2.user_id) && isEqualString(p1.vote_type, p2.vote_type) && isEqualString(p1.target_id, p2.target_id) && isEqualString(p1.target_type, p2.target_type);
+    return isEqualString(p1.userId, p2.userId) && isEqualString(p1.voteType, p2.voteType) && isEqualString(p1.targetId, p2.targetId) && isEqualString(p1.targetType, p2.targetType);
 }
 
 boolean isEqualSubgroddit(Subgroddit p1, Subgroddit p2)
 {
-    return isEqualString(p1.subgroddit_id, p2.subgroddit_id);
+    return isEqualString(p1.subgrodditId, p2.subgrodditId);
 }
 
 boolean isEqualInt(int p1, int p2)
