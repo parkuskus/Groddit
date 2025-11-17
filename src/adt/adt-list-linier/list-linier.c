@@ -49,21 +49,6 @@ void setElmt(List *l, int idx, ElType val)
     }
 }
 
-int indexOf(List l, ElType val)
-{
-    int idx = 0;
-    while (l != NULL)
-    {
-        if (isEqualElType(INFO(l), val))
-        {
-            return idx;
-        }
-        l = NEXT(l);
-        idx++;
-    }
-    return IDX_UNDEF;
-}
-
 void insertFirst(List *l, ElType val)
 {
     Address p = newNode(val);
@@ -223,6 +208,28 @@ List concat(List l1, List l2)
     return l3;
 }
 
+boolean isEqualInt(int p1, int p2)
+{
+    return (p1 == p2);
+}
+
+boolean isEqualString(char *w1, char *w2)
+{
+    int idx = 0;
+    while (w1[idx] != '\0' && w2[idx] != '\0')
+    {
+        if (w1[idx] != w2[idx])
+        {
+            return false;
+        }
+    }
+    if (w1[idx] != w2[idx])
+    {
+        return false;
+    }
+    return true;
+}
+
 boolean isEqualPost(Post p1, Post p2)
 {
     return isEqualString(p1.postId, p2.postId);
@@ -251,28 +258,6 @@ boolean isEqualVote(Vote p1, Vote p2)
 boolean isEqualSubgroddit(Subgroddit p1, Subgroddit p2)
 {
     return isEqualString(p1.subgrodditId, p2.subgrodditId);
-}
-
-boolean isEqualInt(int p1, int p2)
-{
-    return (p1 == p2);
-}
-
-boolean isEqualString(char *w1, char *w2)
-{
-    int idx = 0;
-    while (w1[idx] != '\0' && w2[idx] != '\0')
-    {
-        if (w1[idx] != w2[idx])
-        {
-            return false;
-        }
-    }
-    if (w1[idx] != w2[idx])
-    {
-        return false;
-    }
-    return true;
 }
 
 boolean isEqualElType(ElType x1, ElType x2)
@@ -315,4 +300,19 @@ boolean isEqualElType(ElType x1, ElType x2)
     }
     else
         return false;
+}
+
+int indexOf(List l, ElType val)
+{
+    int idx = 0;
+    while (l != NULL)
+    {
+        if (isEqualElType(INFO(l), val))
+        {
+            return idx;
+        }
+        l = NEXT(l);
+        idx++;
+    }
+    return IDX_UNDEF;
 }

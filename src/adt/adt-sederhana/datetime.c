@@ -1,6 +1,6 @@
 #include "../../header/adt/adt-sederhana/datetime.h"
-
-//Atribut dalam struct tm
+#include <stdio.h>
+// Atribut dalam struct tm
 /**
 struct tm {
     int tm_sec;   // detik (0–60, 60 untuk leap second)
@@ -14,12 +14,13 @@ struct tm {
     int tm_isdst; // daylight saving time flag
 };
 */
-DateTime makeTime(int date, int month, int year, int hour, int minutes){
+DateTime makeTime(int date, int month, int year, int hour, int minutes)
+{
     DateTime date_time;
     time_t validated_time;
 
     date_time.tm_mday = date;
-    date_time.tm_mon = month - 1 ;
+    date_time.tm_mon = month - 1;
     date_time.tm_year = year - 1900;
     date_time.tm_hour = hour;
     date_time.tm_min = minutes;
@@ -30,7 +31,8 @@ DateTime makeTime(int date, int month, int year, int hour, int minutes){
     return date_time;
 }
 
-DateTime getTimeNow(){
+DateTime getTimeNow()
+{
     time_t timeNow;
     DateTime *nowDateTime;
 
@@ -39,7 +41,8 @@ DateTime getTimeNow(){
     return *nowDateTime;
 }
 
-void displayDateTime(DateTime dateTime){
+void displayDateTime(DateTime dateTime)
+{
     char *buffer[100];
 
     strftime(buffer, sizeof(buffer), "%Y-%m-%d %H:%M:%S", &dateTime);

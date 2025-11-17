@@ -1,9 +1,9 @@
 #include "../../header/adt/adt-sederhana/user.h"
 #include <stdlib.h>
-
+#include <stdio.h>
 
 //=== KONSTRUKTOR ===
-User makeuser(char* userId, char* username, char* password, int karma, DateTime createdAt)
+User makeuser(char *userId, char *username, char *password, int karma, DateTime createdAt)
 {
     User u;
     int len;
@@ -31,28 +31,34 @@ User makeuser(char* userId, char* username, char* password, int karma, DateTime 
 }
 
 //=== GETTER ===
-char* getUserUserId(User user) {
+char *getUserUserId(User user)
+{
     return user.userId;
 }
 
-char* getUserUsername(User user) {
+char *getUserUsername(User user)
+{
     return user.username;
 }
 
-char* getUserPassword(User user) {
+char *getUserPassword(User user)
+{
     return user.password;
 }
 
-int getUserKarma(User user) {
+int getUserKarma(User user)
+{
     return user.karma;
 }
 
-DateTime getUserCreatedAt(User user) {
+DateTime getUserCreatedAt(User user)
+{
     return user.createdAt;
 }
 
 //=== SETTER ===
-void setUserUsername(User* user, char* newUsername) {
+void setUserUsername(User *user, char *newUsername)
+{
     int len = str_length(newUsername);
 
     free(user->username);
@@ -61,7 +67,8 @@ void setUserUsername(User* user, char* newUsername) {
     str_copy(user->username, newUsername);
 }
 
-void setUserPassword(User* user, char* newPassword) {
+void setUserPassword(User *user, char *newPassword)
+{
     int len = str_length(newPassword);
 
     free(user->password);
@@ -70,23 +77,26 @@ void setUserPassword(User* user, char* newPassword) {
     str_copy(user->password, newPassword);
 }
 
-void setUserKarma(User* user, int newKarma) {
+void setUserKarma(User *user, int newKarma)
+{
     user->karma = newKarma;
 }
 
 //=== OPERATION ===
-void displayUser(User user) {
+void displayUser(User user)
+{
     printf("User ID     : %s\n", user.userId);
     printf("Username    : %s\n", user.username);
     printf("Password    : %s\n", user.password);
     printf("Karma       : %d\n", user.karma);
 
-    printf("Created At  : "); displayDateTime(user.createdAt);
+    printf("Created At  : ");
+    displayDateTime(user.createdAt);
 }
 
-void freeUser(User user) {
+void freeUser(User user)
+{
     free(user.userId);
     free(user.username);
     free(user.password);
 }
-

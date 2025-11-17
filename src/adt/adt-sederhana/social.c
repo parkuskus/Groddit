@@ -1,11 +1,11 @@
 #include "../../header/adt/adt-sederhana/social.h"
 #include <stdlib.h>
-
+#include <stdio.h>
 
 //=== KONSTRUKTOR ===
 Social makeSocial(
-    char* followerId,
-    char* followingId)
+    char *followerId,
+    char *followingId)
 {
     Social s;
 
@@ -25,21 +25,25 @@ Social makeSocial(
 }
 
 //=== GETTER ===
-char* getSocialFollowingId(Social social) {
+char *getSocialFollowingId(Social social)
+{
     return social.followingId;
 }
 
-char* getSocialFollowerId(Social social) {
+char *getSocialFollowerId(Social social)
+{
     return social.followerId;
 }
 
 //=== OPERATION ===
-void displaySocial(Social social) {
+void displaySocial(Social social)
+{
     printf("Follower ID  : %s\n", social.followerId);
     printf("Following ID : %s\n", social.followingId);
 }
 
-void freeSocial(Social social) {
+void freeSocial(Social social)
+{
     free(social.followerId);
     free(social.followingId);
 }

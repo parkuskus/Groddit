@@ -1,16 +1,20 @@
 #include "../../header/adt/adt-sederhana/post.h"
 #include <stdlib.h>
+#include <stdio.h>
 
-
-int str_length(const char* s) {
+int str_length(const char *s)
+{
     int len = 0;
-    while (s[len] != '\0') len++;
+    while (s[len] != '\0')
+        len++;
     return len;
 }
 
-void str_copy(char* dest, const char* src) {
+void str_copy(char *dest, const char *src)
+{
     int i = 0;
-    while (src[i] != '\0') {
+    while (src[i] != '\0')
+    {
         dest[i] = src[i];
         i++;
     }
@@ -66,53 +70,64 @@ Post makePost(
 
 //=== GETTER ===
 
-char* getPostId(Post post) {
+char *getPostId(Post post)
+{
     return post.postId;
 }
 
-char* getPostSubgrodditId(Post post) {
+char *getPostSubgrodditId(Post post)
+{
     return post.subgrodditId;
 }
 
-char* getPostAuthorId(Post post) {
+char *getPostAuthorId(Post post)
+{
     return post.authorId;
 }
 
-char* getPostTitle(Post post) {
+char *getPostTitle(Post post)
+{
     return post.title;
 }
 
-char* getPostContent(Post post) {
+char *getPostContent(Post post)
+{
     return post.content;
 }
 
-DateTime getPostCreatedAt(Post post) {
+DateTime getPostCreatedAt(Post post)
+{
     return post.createdAt;
 }
 
-int getPostUpvote(Post post) {
+int getPostUpvote(Post post)
+{
     return post.upvotes;
 }
 
-int getPostDownvote(Post post) {
+int getPostDownvote(Post post)
+{
     return post.downvotes;
 }
 
 //=== OPERATION ===
-void displayPost(Post post) {
+void displayPost(Post post)
+{
     printf("Post ID        : %s\n", post.postId);
     printf("Subgroddit ID  : %s\n", post.subgrodditId);
     printf("Author ID      : %s\n", post.authorId);
     printf("Title          : %s\n", post.title);
     printf("Content        : %s\n", post.content);
 
-    printf("Created At     : "); displayDateTime(post.createdAt); 
+    printf("Created At     : ");
+    displayDateTime(post.createdAt);
 
     printf("Upvotes        : %d\n", post.upvotes);
     printf("Downvotes      : %d\n", post.downvotes);
 }
 
-void freePost(Post post) {
+void freePost(Post post)
+{
     free(post.postId);
     free(post.subgrodditId);
     free(post.authorId);

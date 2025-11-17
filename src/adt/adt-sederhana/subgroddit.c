@@ -1,10 +1,10 @@
 #include "../../header/adt/adt-sederhana/subgroddit.h"
 #include <stdlib.h>
-
+#include <stdio.h>
 
 //=== KONSTRUKTOR ===
 
-Subgroddit makeSubgroddit(char* subgrodditId, char* name)
+Subgroddit makeSubgroddit(char *subgrodditId, char *name)
 {
     Subgroddit s;
     int len;
@@ -23,12 +23,12 @@ Subgroddit makeSubgroddit(char* subgrodditId, char* name)
 }
 
 //=== GETTER ===
-char* getSubgrodditId(Subgroddit subgroddit)
+char *getSubgrodditId(Subgroddit subgroddit)
 {
     return subgroddit.subgrodditId;
 }
 
-char* getSubgrodditName(Subgroddit subgroddit)
+char *getSubgrodditName(Subgroddit subgroddit)
 {
     return subgroddit.name;
 }

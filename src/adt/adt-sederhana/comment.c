@@ -1,5 +1,6 @@
 #include "../../header/adt/adt-sederhana/comment.h"
 #include <stdlib.h>
+#include <stdio.h>
 
 //=== KONSTRUKTOR ===
 Comment makeComment(
@@ -34,38 +35,45 @@ Comment makeComment(
     return c;
 }
 
-
 //=== GETTER ===
-int getCommentId(Comment comment) {
+int getCommentId(Comment comment)
+{
     return comment.commentId;
 }
 
-char* getCommentPostId(Comment comment) {
+char *getCommentPostId(Comment comment)
+{
     return comment.postId;
 }
 
-char* getCommentAuthorId(Comment comment) {
+char *getCommentAuthorId(Comment comment)
+{
     return comment.authorId;
 }
 
-char* getParentCommentId(Comment comment) {
+char *getParentCommentId(Comment comment)
+{
     return comment.parentCommentId;
 }
 
-char* getCommentContent(Comment comment) {
+char *getCommentContent(Comment comment)
+{
     return comment.content;
 }
 
-int getCommentUpvote(Comment comment) {
+int getCommentUpvote(Comment comment)
+{
     return comment.upvotes;
 }
 
-int getCommentDownvote(Comment comment) {
+int getCommentDownvote(Comment comment)
+{
     return comment.downvotes;
 }
 
 //=== OPERATION ===
-void displayComment(Comment comment) {
+void displayComment(Comment comment)
+{
     printf("Comment ID       : %d\n", comment.commentId);
     printf("Post ID          : %s\n", comment.postId);
     printf("Author ID        : %s\n", comment.authorId);
@@ -80,10 +88,9 @@ void displayComment(Comment comment) {
     printf("Downvotes        : %d\n", comment.downvotes);
 }
 
-void freeComment(Comment *c) {
+void freeComment(Comment *c)
+{
     free(c->postId);
     free(c->authorId);
     free(c->content);
 }
-
-
