@@ -1,7 +1,6 @@
 #ifndef SOCIAL_H
 #define SOCIAL_H
 
-#include "../adt-list-linier/list-linier.h"
 #include "../../utils/string/stringOperation.h"
 
 typedef struct Social
@@ -10,10 +9,6 @@ typedef struct Social
     char *followingId;
 } Social;
 
-typedef struct SocialList
-{
-    List socialList;
-} SocialList;
 
 //=== KONSTRUKTOR ===
 /**

@@ -3,7 +3,6 @@
 
 #include "datetime.h"
 #include "../../boolean.h"
-#include "../adt-list-linier/list-linier.h"
 #include "../../utils/string/stringOperation.h"
 
 typedef struct User
@@ -20,11 +19,6 @@ typedef struct IsLoggedUser
     boolean isLoggedIn;
     User LoggedUser;
 } IsLoggedUser;
-
-typedef struct UserList
-{
-    List userList;
-} UserList;
 
 //=== KONSTRUKTOR ===
 /**

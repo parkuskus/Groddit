@@ -1,7 +1,6 @@
 #ifndef SUBGRODDIT_H
 #define SUBGRODDIT_H
 
-#include "../adt-list-linier/list-linier.h"
 #include "../../utils/string/stringOperation.h"
 
 typedef struct Subgroddit
@@ -9,11 +8,6 @@ typedef struct Subgroddit
     char *subgrodditId;
     char *name;
 } Subgroddit;
-
-typedef struct SubgrodditList
-{
-    List subgrodditList;
-} SubgrodditList;
 
 //=== KONSTRUKTOR ===
 /**

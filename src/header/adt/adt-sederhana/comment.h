@@ -1,7 +1,6 @@
 #ifndef COMMENT_H
 #define COMMENT_H
 
-#include "../adt-list-linier/list-linier.h"
 #include "../../utils/string/stringOperation.h"
 
 typedef struct Comment
@@ -14,15 +13,6 @@ typedef struct Comment
     int upvotes;
     int downvotes;
 } Comment;
-
-/**
- * Comment List menjadi tipe data bentukan yang
- * menyimpan daftar komentar selama program berjalan.
- */
-typedef struct CommentList
-{
-    List commentList;
-} CommentList;
 
 //=== KONSTRUKTOR ===
 /**

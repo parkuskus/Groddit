@@ -2,7 +2,6 @@
 #define POST_H
 
 #include "datetime.h"
-#include "../adt-list-linier/list-linier.h"
 #include "../../utils/string/stringOperation.h"
 
 typedef struct Post
@@ -16,15 +15,6 @@ typedef struct Post
     int upvotes;
     int downvotes;
 } Post;
-
-/**
- * Post List menjadi tipe data bentukan yang
- * menyimpan daftar post selama program berjalan.
- */
-typedef struct PostList
-{
-    List postList;
-} PostList;
 
 //=== KONSTRUKTOR ===
 /**

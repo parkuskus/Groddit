@@ -8,7 +8,6 @@
 
 #include "../../boolean.h"
 #include "../adt-sederhana/adt-sederhana.h"
-#include "../../utils/mesin/mesinkata.h"
 
 /* Definisi Node : */
 
@@ -54,6 +53,43 @@ typedef Address List;
 
 #define IDX_UNDEF (-1)
 #define FIRST(l) (l)
+
+//=== Tipe Bentukan Dengan Elemen ADT Sederhana ===
+/**
+ * List ini menjadi tipe data bentukan yang
+ * menyimpan daftar komentar selama program berjalan.
+ */
+typedef struct CommentList
+{
+    List commentList;
+} CommentList;
+
+typedef struct PostList
+{
+    List postList;
+} PostList;
+
+
+typedef struct SocialList
+{
+    List socialList;
+} SocialList;
+
+typedef struct SubgrodditList
+{
+    List subgrodditList;
+} SubgrodditList;
+
+typedef struct UserList
+{
+    List userList;
+} UserList;
+
+typedef struct VoteList
+{
+    List vote_list;
+} VoteList;
+
 
 /* PROTOTYPE */
 /****************** PEMBUATAN LIST KOSONG ******************/
