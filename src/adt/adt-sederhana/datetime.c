@@ -1,4 +1,4 @@
-#include "../../header/adt/adt-sederhana/datetime.h"
+#include "adt/adt-sederhana/datetime.h"
 #include <stdio.h>
 // Atribut dalam struct tm
 /**
@@ -41,9 +41,8 @@ DateTime getTimeNow()
     return *nowDateTime;
 }
 
-void displayDateTime(DateTime dateTime)
-{
-    char *buffer[100];
+void displayDateTime(DateTime dateTime){
+    char buffer[100];
 
     strftime(buffer, sizeof(buffer), "%Y-%m-%d %H:%M:%S", &dateTime);
     printf("Time: %s\n", buffer);
