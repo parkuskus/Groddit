@@ -17,7 +17,6 @@ struct tm {
 DateTime makeTime(int date, int month, int year, int hour, int minutes)
 {
     DateTime date_time;
-    time_t validated_time;
 
     date_time.tm_mday = date;
     date_time.tm_mon = month - 1;
@@ -41,7 +40,8 @@ DateTime getTimeNow()
     return *nowDateTime;
 }
 
-void displayDateTime(DateTime dateTime){
+void displayDateTime(DateTime dateTime)
+{
     char buffer[100];
 
     strftime(buffer, sizeof(buffer), "%Y-%m-%d %H:%M:%S", &dateTime);

@@ -163,6 +163,43 @@ void deleteAt(List *l, int idx, ElType *val)
     }
 }
 
+void displayEltype(ElType element)
+{
+    switch (element.data_type)
+    {
+    case ENUM_TYPE_POST:
+        displayPost(element.Element.post);
+        break;
+
+    case ENUM_TYPE_COMMENT:
+        displayComment(element.Element.comment);
+        break;
+
+    case ENUM_TYPE_USER:
+        displayUser(element.Element.user);
+        break;
+
+    case ENUM_TYPE_VOTE:
+        displayVote(element.Element.vote);
+        break;
+
+    case ENUM_TYPE_SOCIAL:
+        displaySocial(element.Element.social);
+        break;
+
+    case ENUM_TYPE_SUBGGRODDIT:
+        displaySubgroddit(element.Element.subgroddit);
+        break;
+
+    case ENUM_TYPE_INT:
+        printf("%d\n", element.Element.num);
+        break;
+
+    default:
+        break;
+    }
+}
+
 void displayList(List l)
 {
     printf("[");
@@ -295,7 +332,7 @@ boolean isEqualElType(ElType x1, ElType x2)
             break;
 
         default:
-            break;
+            return false;
         }
     }
     else
@@ -315,40 +352,4 @@ int indexOf(List l, ElType val)
         idx++;
     }
     return IDX_UNDEF;
-}
-
-void displayEltype(ElType element){
-    switch (element.data_type)
-    {
-    case ENUM_TYPE_POST:
-        displayPost(element.Element.post);
-        break;
-
-    case ENUM_TYPE_COMMENT:
-        displayComment(element.Element.comment);
-        break;
-
-    case ENUM_TYPE_USER:
-        displayUser(element.Element.user);
-        break;
-
-    case ENUM_TYPE_VOTE:
-        displayVote(element.Element.vote);
-        break;
-
-    case ENUM_TYPE_SOCIAL:
-        displaySocial(element.Element.social);
-        break;
-
-    case ENUM_TYPE_SUBGGRODDIT:
-        displaySubgroddit(element.Element.subgroddit);
-        break;
-
-    case ENUM_TYPE_INT:
-        printf("%d\n", element.Element.post);
-        break;
-
-    default:
-        break;
-    }
 }
