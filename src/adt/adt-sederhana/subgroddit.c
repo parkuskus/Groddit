@@ -1,4 +1,4 @@
-#include "../../header/adt/adt-sederhana/subgroddit.h"
+#include "adt/adt-sederhana/subgroddit.h"
 #include <stdlib.h>
 #include <stdio.h>
 

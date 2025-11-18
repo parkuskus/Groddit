@@ -1,4 +1,4 @@
-#include "../../header/adt/adt-sederhana/post.h"
+#include "adt/adt-sederhana/post.h"
 #include <stdlib.h>
 #include <stdio.h>
 
