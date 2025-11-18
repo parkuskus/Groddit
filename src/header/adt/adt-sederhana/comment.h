@@ -57,7 +57,7 @@ char* getCommentAuthorId(Comment comment);
  * @brief Mengambil elemen parentCommentId dari tipe bentukan Comment
  * @param comment
  */
-char* getParentCommentId(Comment comment);
+int getParentCommentId(Comment comment);
 
 /**
  * @brief Mengambil elemen content dari tipe bentukan Comment
@@ -93,7 +93,5 @@ void displayComment (Comment comment);
  * @param comment
  */
 void freeComment(Comment* comment);
-
-
 
 #endif

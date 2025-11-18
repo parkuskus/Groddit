@@ -1,4 +1,4 @@
-#include "../../header/adt/adt-sederhana/user.h"
+#include "adt/adt-sederhana/user.h"
 #include <stdlib.h>
 #include <stdio.h>
 

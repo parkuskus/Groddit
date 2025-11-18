@@ -1,4 +1,4 @@
-#include "../../header/adt/adt-sederhana/comment.h"
+#include "adt/adt-sederhana/comment.h"
 #include <stdlib.h>
 #include <stdio.h>
 
@@ -51,8 +51,7 @@ char *getCommentAuthorId(Comment comment)
     return comment.authorId;
 }
 
-char *getParentCommentId(Comment comment)
-{
+int getParentCommentId(Comment comment) {
     return comment.parentCommentId;
 }
 

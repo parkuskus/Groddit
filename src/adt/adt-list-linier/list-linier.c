@@ -1,6 +1,6 @@
 #include <stdio.h>
 #include <stdlib.h>
-#include "../../header/adt/adt-list-linier/list-linier.h"
+#include "adt/adt-list-linier/list-linier.h"
 
 Address newNode(ElType val)
 {
@@ -163,12 +163,49 @@ void deleteAt(List *l, int idx, ElType *val)
     }
 }
 
+void displayEltype(ElType element)
+{
+    switch (element.data_type)
+    {
+    case ENUM_TYPE_POST:
+        displayPost(element.Element.post);
+        break;
+
+    case ENUM_TYPE_COMMENT:
+        displayComment(element.Element.comment);
+        break;
+
+    case ENUM_TYPE_USER:
+        displayUser(element.Element.user);
+        break;
+
+    case ENUM_TYPE_VOTE:
+        displayVote(element.Element.vote);
+        break;
+
+    case ENUM_TYPE_SOCIAL:
+        displaySocial(element.Element.social);
+        break;
+
+    case ENUM_TYPE_SUBGGRODDIT:
+        displaySubgroddit(element.Element.subgroddit);
+        break;
+
+    case ENUM_TYPE_INT:
+        printf("%d\n", element.Element.num);
+        break;
+
+    default:
+        break;
+    }
+}
+
 void displayList(List l)
 {
     printf("[");
     while (l != NULL)
     {
-        printf("%d", INFO(l));
+        displayEltype(INFO(l));
         if (NEXT(l) != NULL)
         {
             printf(",");
@@ -237,7 +274,7 @@ boolean isEqualPost(Post p1, Post p2)
 
 boolean isEqualComment(Comment p1, Comment p2)
 {
-    return isEqualString(p1.commentId, p2.commentId);
+    return isEqualInt(p1.commentId, p2.commentId);
 }
 
 boolean isEqualSocial(Social p1, Social p2)
@@ -295,7 +332,7 @@ boolean isEqualElType(ElType x1, ElType x2)
             break;
 
         default:
-            break;
+            return false;
         }
     }
     else
