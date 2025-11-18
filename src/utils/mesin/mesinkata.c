@@ -1,30 +1,32 @@
 #include <stdio.h>
-#include "../../header/utils/mesin/mesinkata.h"
+#include "header/utils/mesin/mesinkata.h"
 
 boolean EndWord;
 Word currentWord;
 
-void IgnoreBlanks(){
+void IgnoreBlanks()
+{
     while (currentChar == BLANK)
     {
         ADV();
     }
 }
 
-void STARTWORD(int inputMode, char* stringInput, FILE *fileInput){
+void STARTWORD(int inputMode, char *stringInput, FILE *fileInput)
+{
     switch (inputMode)
     {
-    case 0: 
+    case 0:
         START();
         break;
-    case 1: 
-        
+    case 1:
+
         STARTFromStrings(stringInput);
         break;
-    case 2: 
+    case 2:
         STARTFromFile(fileInput);
         break;
-    
+
     default:
         break;
     }
@@ -41,7 +43,8 @@ void STARTWORD(int inputMode, char* stringInput, FILE *fileInput){
     }
 }
 
-void ADVWORD(){
+void ADVWORD()
+{
     IgnoreBlanks();
     if (currentChar == MARK)
     {
@@ -55,7 +58,8 @@ void ADVWORD(){
     }
 }
 
-void CopyWord(){
+void CopyWord()
+{
     currentWord.Length = 0;
     while (currentChar != BLANK && currentChar != MARK)
     {

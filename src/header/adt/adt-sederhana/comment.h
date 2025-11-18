@@ -1,17 +1,17 @@
 #ifndef COMMENT_H
 #define COMMENT_H
 
-#include "../../utils/string/stringOperation.h"
+#include "utils/string/stringOperation.h"
 
 typedef struct Comment
 {
-    int commentId;
-    char *postId;
-    char *authorId;
-    int parentCommentId;
-    char *content;
-    int upvotes;
-    int downvotes;
+  int commentId;
+  char *postId;
+  char *authorId;
+  int parentCommentId;
+  char *content;
+  int upvotes;
+  int downvotes;
 } Comment;
 
 //=== KONSTRUKTOR ===
@@ -45,13 +45,13 @@ int getCommentId(Comment comment);
  * @brief Mengambil elemen postId dari tipe bentukan Comment
  * @param comment
  */
-char* getCommentPostId(Comment comment);
+char *getCommentPostId(Comment comment);
 
 /**
  * @brief Mengambil elemen authorId dari tipe bentukan Comment
  * @param comment
  */
-char* getCommentAuthorId(Comment comment);
+char *getCommentAuthorId(Comment comment);
 
 /**
  * @brief Mengambil elemen parentCommentId dari tipe bentukan Comment
@@ -63,7 +63,7 @@ int getParentCommentId(Comment comment);
  * @brief Mengambil elemen content dari tipe bentukan Comment
  * @param comment
  */
-char* getCommentContent(Comment comment);
+char *getCommentContent(Comment comment);
 
 /**
  * @brief Mengambil elemen upvote dari tipe bentukan Comment
@@ -86,12 +86,12 @@ int getCommentDownvote(Comment comment);
  * @brief Menampilkan setiap elemen tipe bentukan
  * @param comment
  */
-void displayComment (Comment comment);
+void displayComment(Comment comment);
 
 /**
  * @brief Memebebaskan memori komentar pada saat komentar dihapus
  * @param comment
  */
-void freeComment(Comment* comment);
+void freeComment(Comment *comment);
 
 #endif

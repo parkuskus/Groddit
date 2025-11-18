@@ -4,13 +4,13 @@
 #ifndef __MESIN_KAR_H_
 #define __MESIN_KAR_H_
 
-#include "../../boolean.h"
+#include "boolean.h"
 #include <stdio.h>
 
 #define MARK ';'
-#define USER_INPUT      0    
-#define STRING_INPUT    1
-#define FILE_INPUT      2
+#define USER_INPUT 0
+#define STRING_INPUT 1
+#define FILE_INPUT 2
 
 /* State Mesin */
 extern char currentChar;
@@ -25,7 +25,7 @@ void START();
           Jika currentChar != MARK maka EOP akan padam (false)
           Jika currentChar = MARK maka EOP akan menyala (true) */
 
-void STARTFromStrings(char* string);
+void STARTFromStrings(char *string);
 /* Mesin siap dioperasikan. Pita disiapkan untuk dibaca. Pita adalah masukan strings
    Karakter pertama yang ada pada pita posisinya adalah pada jendela.
    I.S. : sembarang
@@ -33,7 +33,7 @@ void STARTFromStrings(char* string);
           Jika currentChar != MARK maka EOP akan padam (false)
           Jika currentChar = MARK maka EOP akan menyala (true) */
 
-void STARTFromFile(FILE* file);
+void STARTFromFile(FILE *file);
 /* Mesin siap dioperasikan. Pita disiapkan untuk dibaca. Pita adalah masukan file
    Karakter pertama yang ada pada pita posisinya adalah pada jendela.
    I.S. : sembarang

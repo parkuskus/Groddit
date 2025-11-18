@@ -2,18 +2,18 @@
 #define POST_H
 
 #include "datetime.h"
-#include "../../utils/string/stringOperation.h"
+#include "utils/string/stringOperation.h"
 
 typedef struct Post
 {
-    char *postId;
-    char *subgrodditId;
-    char *authorId;
-    char *title;
-    char *content;
-    DateTime createdAt;
-    int upvotes;
-    int downvotes;
+  char *postId;
+  char *subgrodditId;
+  char *authorId;
+  char *title;
+  char *content;
+  DateTime createdAt;
+  int upvotes;
+  int downvotes;
 } Post;
 
 //=== KONSTRUKTOR ===
@@ -43,31 +43,31 @@ Post makePost(
  * @brief Mengambil elemen postId dari tipe bentukan Post
  * @param post
  */
-char* getPostId(Post post);
+char *getPostId(Post post);
 
 /**
  * @brief Mengambil elemen subgrodditId dari tipe bentukan Post
  * @param post
  */
-char* getPostSubgrodditId(Post post);
+char *getPostSubgrodditId(Post post);
 
 /**
  * @brief Mengambil elemen authorId dari tipe bentukan Post
  * @param post
  */
-char* getPostAuthorId(Post post);
+char *getPostAuthorId(Post post);
 
 /**
  * @brief Mengambil elemen title dari tipe bentukan Post
  * @param post
  */
-char* getPostTitle(Post post);
+char *getPostTitle(Post post);
 
 /**
  * @brief Mengambil elemen content dari tipe bentukan Post
  * @param post
  */
-char* getPostContent(Post post);
+char *getPostContent(Post post);
 
 /**
  * @brief Mengambil elemen createdAt dari tipe bentukan Post
@@ -96,12 +96,12 @@ int getPostDownvote(Post post);
  * @brief Menampilkan setiap elemen tipe bentukan
  * @param post
  */
-void displayPost (Post post);
+void displayPost(Post post);
 
 /**
  * @brief Memebebaskan memori post pada saat post dihapus
  * @param post
  */
-void freePost (Post post);
+void freePost(Post post);
 
 #endif

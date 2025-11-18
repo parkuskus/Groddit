@@ -1,4 +1,4 @@
-#include "../../header/adt/adt-list-linier/list-linier.h"
+#include "header/adt/adt-list-linier/list-linier.h"
 #include <stdio.h>
 
 int main()

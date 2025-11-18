@@ -1,7 +1,7 @@
 #ifndef VOTE_H
 #define VOTE_H
 
-#include "../../utils/string/stringOperation.h"
+#include "utils/string/stringOperation.h"
 
 typedef struct Vote
 {
@@ -26,25 +26,25 @@ Vote makeVote(char *userId, char *targetType, char *targetId, char *voteType);
  * @brief Mengambil elemen userId dari tipe bentukan vote
  * @param vote
  */
-char* getVoteUserId(Vote vote);
+char *getVoteUserId(Vote vote);
 
 /**
  * @brief Mengambil elemen targetType dari tipe bentukan vote
  * @param vote
  */
-char* getVoteTargetType(Vote vote);
+char *getVoteTargetType(Vote vote);
 
 /**
  * @brief Mengambil elemen targetId dari tipe bentukan vote
  * @param vote
  */
-char* getVoteTargetId(Vote vote);
+char *getVoteTargetId(Vote vote);
 
 /**
  * @brief Mengambil elemen voteType dari tipe bentukan vote
  * @param vote
  */
-char* getVoteType(Vote vote);
+char *getVoteType(Vote vote);
 
 //=== SETTER ===
 /*Setter pada user hanya meliputi voteType*/
@@ -53,20 +53,19 @@ char* getVoteType(Vote vote);
  * @param user
  * @param newUsername
  */
-void setVoteType(Vote* vote, char* voteType);
+void setVoteType(Vote *vote, char *voteType);
 
 //=== OPERATION ===
 /**
  * @brief Menampilkan setiap elemen tipe bentukan
  * @param vote
  */
-void displayVote (Vote vote);
+void displayVote(Vote vote);
 
 /**
  * @brief Memebebaskan memori vote pada saat vote dihapus
  * @param vote
  */
-void freeVote (Vote vote);
-
+void freeVote(Vote vote);
 
 #endif
