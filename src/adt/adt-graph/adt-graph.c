@@ -1,6 +1,7 @@
 #include <stdio.h>
 #include <stdlib.h>
 #include "header/adt/adt-graph/adt-graph.h"
+#include <string.h>
 
 Graph createGraph(int V)
 {
@@ -295,10 +296,11 @@ char **bfsAlgorithm(Graph G, char Vi, int *numLevels, int **levelSize)
     return final;
 }
 
-
-UserMapping loadUsers(const char *filename) {
+UserMapping loadUsers(const char *filename)
+{
     FILE *f = fopen(filename, "r");
-    if (!f) {
+    if (!f)
+    {
         printf("Error membuka file user.csv\n");
         exit(1);
     }
@@ -306,27 +308,29 @@ UserMapping loadUsers(const char *filename) {
     UserMapping map;
     map.count = 0;
     char buffer[256];
-    fgets(buffer, sizeof(buffer), f); 
+    fgets(buffer, sizeof(buffer), f);
 
-    while (fgets(buffer, sizeof(buffer), f)) {
+    while (fgets(buffer, sizeof(buffer), f))
+    {
         map.count++;
     }
 
     rewind(f);
-    fgets(buffer, sizeof(buffer), f); 
+    fgets(buffer, sizeof(buffer), f);
 
     map.listUserString = malloc(map.count * sizeof(char *));
-    map.listUserChar   = malloc(map.count * sizeof(char));
+    map.listUserChar = malloc(map.count * sizeof(char));
 
     int i = 0;
-    while (fgets(buffer, sizeof(buffer), f)) {
+    while (fgets(buffer, sizeof(buffer), f))
+    {
         char user_id[32];
 
         // Ambil kolom 1 saja (pisahinhy pake koma)
         sscanf(buffer, "%31[^,]", user_id);
 
         map.listUserString[i] = strdup(user_id);
-        map.listUserChar[i] = (char)('0' + i);  // mapping char: 0,1,2...
+        map.listUserChar[i] = (char)('0' + i); // mapping char: 0,1,2...
 
         i++;
     }
@@ -335,100 +339,121 @@ UserMapping loadUsers(const char *filename) {
     return map;
 }
 
-Graph initGraphFromUserList(UserMapping map) {
+Graph initGraphFromUserList(UserMapping map)
+{
     Graph G = createGraph(map.count);
-    for (int i = 0; i < map.count; i++) {
+    for (int i = 0; i < map.count; i++)
+    {
         G.daftarVertex[i] = map.listUserChar[i];
     }
     return G;
 }
 
-int findUserIndex(UserMapping map, const char *user) {
-    for (int i = 0; i < map.count; i++) {
-        if (strcmp(map.listUserString[i], user) == 0) {
+int findUserIndex(UserMapping map, const char *user)
+{
+    for (int i = 0; i < map.count; i++)
+    {
+        if (strcmp(map.listUserString[i], user) == 0)
+        {
             return i;
         }
     }
     return -1;
 }
 
-
-void loadEdgesFromCSV(Graph *G,UserMapping map,const char *filename){
-    FILE *f = fopen(filename,"r");
-    if(!f){
-        printf("Error saat membuka CSV\n");return;
+void loadEdgesFromCSV(Graph *G, UserMapping map, const char *filename)
+{
+    FILE *f = fopen(filename, "r");
+    if (!f)
+    {
+        printf("Error saat membuka CSV\n");
+        return;
     }
-    char user[50],following[50];
+    char user[50], following[50];
     char header[100];
-    fgets(header,sizeof(header),f);
-    while(fscanf(f,"%[^,],%s\n",user,following)==2){
-        int u = findUserIndex(map,user);
-        int v = findUserIndex(map,following);
-        if(u!=-1 && v!=-1){
-            *G=addEdge(*G,map.listUserChar[u],map.listUserChar[v]);
+    fgets(header, sizeof(header), f);
+    while (fscanf(f, "%[^,],%s\n", user, following) == 2)
+    {
+        int u = findUserIndex(map, user);
+        int v = findUserIndex(map, following);
+        if (u != -1 && v != -1)
+        {
+            *G = addEdge(*G, map.listUserChar[u], map.listUserChar[v]);
         }
     }
     fclose(f);
 }
 
-
-int isFollowing(Graph G,UserMapping map, const char *user1, const char *user2){
-    int idx1 = findUserIndex(map,user1);
-    int idx2 = findUserIndex(map,user2);
-    if(idx1 == -1 || idx2 == -1){
+int isFollowing(Graph G, UserMapping map, const char *user1, const char *user2)
+{
+    int idx1 = findUserIndex(map, user1);
+    int idx2 = findUserIndex(map, user2);
+    if (idx1 == -1 || idx2 == -1)
+    {
         return 0;
     }
     char v1 = map.listUserChar[idx1];
     char v2 = map.listUserChar[idx2];
-    int i = findVertexIndex(G,v1);
-    int j = findVertexIndex(G,v2);
-    if(i==-1 || j==-1){
+    int i = findVertexIndex(G, v1);
+    int j = findVertexIndex(G, v2);
+    if (i == -1 || j == -1)
+    {
         return 0;
     }
     return (G.matriksTetangga[i][j] == 1);
 }
 
-
-int isFollower(Graph G,UserMapping map, const char *user1, const char *user2){
-    int idx1 = findUserIndex(map,user1);
-    int idx2 = findUserIndex(map,user2);
-    if(idx1 == -1 || idx2 == -1){
+int isFollower(Graph G, UserMapping map, const char *user1, const char *user2)
+{
+    int idx1 = findUserIndex(map, user1);
+    int idx2 = findUserIndex(map, user2);
+    if (idx1 == -1 || idx2 == -1)
+    {
         return 0;
     }
     char v1 = map.listUserChar[idx1];
     char v2 = map.listUserChar[idx2];
-    int i = findVertexIndex(G,v1);
-    int j = findVertexIndex(G,v2);
-    if(i==-1 || j==-1){
+    int i = findVertexIndex(G, v1);
+    int j = findVertexIndex(G, v2);
+    if (i == -1 || j == -1)
+    {
         return 0;
     }
     return (G.matriksTetangga[j][i] == 1);
 }
 
-int countFollowing(Graph G, UserMapping map, const char *user){
-    int idx = findUserIndex(map,user);
-    if(idx == -1){
+int countFollowing(Graph G, UserMapping map, const char *user)
+{
+    int idx = findUserIndex(map, user);
+    if (idx == -1)
+    {
         return 0;
     }
     char v = map.listUserChar[idx];
-    int i = findVertexIndex(G,v);
+    int i = findVertexIndex(G, v);
     int count = 0;
-    for(int k = 0 ;k  < G.numVertex ; k++){
-        if(G.matriksTetangga[i][k]==1) count++;
+    for (int k = 0; k < G.numVertex; k++)
+    {
+        if (G.matriksTetangga[i][k] == 1)
+            count++;
     }
     return count;
 }
 
-int countFollower(Graph G, UserMapping map, const char *user){
-    int idx = findUserIndex(map,user);
-    if(idx == -1){
+int countFollower(Graph G, UserMapping map, const char *user)
+{
+    int idx = findUserIndex(map, user);
+    if (idx == -1)
+    {
         return 0;
     }
     char v = map.listUserChar[idx];
-    int i = findVertexIndex(G,v);
+    int i = findVertexIndex(G, v);
     int count = 0;
-    for(int k = 0 ; k < G.numVertex ; k++){
-        if(G.matriksTetangga[k][i]==1) count++;
+    for (int k = 0; k < G.numVertex; k++)
+    {
+        if (G.matriksTetangga[k][i] == 1)
+            count++;
     }
     return count;
 }
