@@ -2,6 +2,8 @@
     "files.associations": {
         "adtgraph.h": "c",
         "list-linier.h": "c",
-        "stringoperation.h": "c"
+        "stringoperation.h": "c",
+        "datetime.h": "c",
+        "time.h": "c"
     }
 }
