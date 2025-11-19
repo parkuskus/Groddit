@@ -4,6 +4,7 @@
         "list-linier.h": "c",
         "stringoperation.h": "c",
         "datetime.h": "c",
-        "time.h": "c"
+        "time.h": "c",
+        "adt-sederhana.h": "c"
     }
 }
