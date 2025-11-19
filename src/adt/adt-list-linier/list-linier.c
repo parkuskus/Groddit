@@ -1,6 +1,6 @@
 #include <stdio.h>
 #include <stdlib.h>
-#include "../../header/adt/adt-list-linier/list-linier.h"
+#include "adt/adt-list-linier/list-linier.h"
 
 Address newNode(ElType val)
 {
@@ -47,21 +47,6 @@ void setElmt(List *l, int idx, ElType val)
     {
         INFO(p) = val;
     }
-}
-
-int indexOf(List l, ElType val)
-{
-    int idx = 0;
-    while (l != NULL)
-    {
-        if (isEqualElType(INFO(l), val))
-        {
-            return idx;
-        }
-        l = NEXT(l);
-        idx++;
-    }
-    return IDX_UNDEF;
 }
 
 void insertFirst(List *l, ElType val)
@@ -178,12 +163,49 @@ void deleteAt(List *l, int idx, ElType *val)
     }
 }
 
+void displayEltype(ElType element)
+{
+    switch (element.data_type)
+    {
+    case ENUM_TYPE_POST:
+        displayPost(element.Element.post);
+        break;
+
+    case ENUM_TYPE_COMMENT:
+        displayComment(element.Element.comment);
+        break;
+
+    case ENUM_TYPE_USER:
+        displayUser(element.Element.user);
+        break;
+
+    case ENUM_TYPE_VOTE:
+        displayVote(element.Element.vote);
+        break;
+
+    case ENUM_TYPE_SOCIAL:
+        displaySocial(element.Element.social);
+        break;
+
+    case ENUM_TYPE_SUBGGRODDIT:
+        displaySubgroddit(element.Element.subgroddit);
+        break;
+
+    case ENUM_TYPE_INT:
+        printf("%d\n", element.Element.num);
+        break;
+
+    default:
+        break;
+    }
+}
+
 void displayList(List l)
 {
     printf("[");
     while (l != NULL)
     {
-        printf("%d", INFO(l));
+        displayEltype(INFO(l));
         if (NEXT(l) != NULL)
         {
             printf(",");
@@ -223,36 +245,6 @@ List concat(List l1, List l2)
     return l3;
 }
 
-boolean isEqualPost(Post p1, Post p2)
-{
-    return isEqualString(p1.post_id, p2.post_id);
-}
-
-boolean isEqualComment(Comment p1, Comment p2)
-{
-    return isEqualString(p1.comment_id, p2.comment_id);
-}
-
-boolean isEqualSocial(Social p1, Social p2)
-{
-    return isEqualString(p1.following_id, p2.following_id) && isEqualString(p1.follower_id, p2.follower_id);
-}
-
-boolean isEqualUser(User p1, User p2)
-{
-    return isEqualString(p1.user_id, p2.user_id);
-}
-
-boolean isEqualVote(Vote p1, Vote p2)
-{
-    return isEqualString(p1.user_id, p2.user_id) && isEqualString(p1.vote_type, p2.vote_type) && isEqualString(p1.target_id, p2.target_id) && isEqualString(p1.target_type, p2.target_type);
-}
-
-boolean isEqualSubgroddit(Subgroddit p1, Subgroddit p2)
-{
-    return isEqualString(p1.subgroddit_id, p2.subgroddit_id);
-}
-
 boolean isEqualInt(int p1, int p2)
 {
     return (p1 == p2);
@@ -273,6 +265,36 @@ boolean isEqualString(char *w1, char *w2)
         return false;
     }
     return true;
+}
+
+boolean isEqualPost(Post p1, Post p2)
+{
+    return isEqualString(p1.postId, p2.postId);
+}
+
+boolean isEqualComment(Comment p1, Comment p2)
+{
+    return isEqualInt(p1.commentId, p2.commentId);
+}
+
+boolean isEqualSocial(Social p1, Social p2)
+{
+    return isEqualString(p1.followingId, p2.followingId) && isEqualString(p1.followerId, p2.followerId);
+}
+
+boolean isEqualUser(User p1, User p2)
+{
+    return isEqualString(p1.userId, p2.userId);
+}
+
+boolean isEqualVote(Vote p1, Vote p2)
+{
+    return isEqualString(p1.userId, p2.userId) && isEqualString(p1.voteType, p2.voteType) && isEqualString(p1.targetId, p2.targetId) && isEqualString(p1.targetType, p2.targetType);
+}
+
+boolean isEqualSubgroddit(Subgroddit p1, Subgroddit p2)
+{
+    return isEqualString(p1.subgrodditId, p2.subgrodditId);
 }
 
 boolean isEqualElType(ElType x1, ElType x2)
@@ -310,9 +332,24 @@ boolean isEqualElType(ElType x1, ElType x2)
             break;
 
         default:
-            break;
+            return false;
         }
     }
     else
         return false;
+}
+
+int indexOf(List l, ElType val)
+{
+    int idx = 0;
+    while (l != NULL)
+    {
+        if (isEqualElType(INFO(l), val))
+        {
+            return idx;
+        }
+        l = NEXT(l);
+        idx++;
+    }
+    return IDX_UNDEF;
 }

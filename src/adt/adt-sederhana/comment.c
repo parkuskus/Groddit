@@ -1,25 +1,95 @@
-#include "../../header/adt/adt-sederhana/comment.h"
+#include "adt/adt-sederhana/comment.h"
+#include <stdlib.h>
+#include <stdio.h>
 
 //=== KONSTRUKTOR ===
-/**
- * @brief Konstruktf dari tipe bentukan user
- * @param comment_id urutan dari pembuatan komentar di dalam post
- * @param post_id
- * @param author_id
- * @param parent_comment_id jika parent_comment_id adalah -1, maka komentar tersebut bukanlah komentar dari sebuat komentar
- * @param content
- * @param upvotes
- * @param downvotes
- */
-Comment makeComment (
-    int comment_id,
-    char* post_id,
-    char* author_id,
-    int parent_comment_id,
-    char* content,
+Comment makeComment(
+    int commentId,
+    char *postId,
+    char *authorId,
+    int parentCommentId,
+    char *content,
     int upvotes,
-    int downvotes
-){
-    Comment newComment;
-     
+    int downvotes)
+{
+    Comment c;
+
+    c.commentId = commentId;
+
+    int post_len = str_length(postId);
+    c.postId = malloc(post_len + 1);
+    str_copy(c.postId, postId);
+
+    int author_len = str_length(authorId);
+    c.authorId = malloc(author_len + 1);
+    str_copy(c.authorId, authorId);
+
+    int content_len = str_length(content);
+    c.content = malloc(content_len + 1);
+    str_copy(c.content, content);
+
+    c.parentCommentId = parentCommentId;
+    c.upvotes = upvotes;
+    c.downvotes = downvotes;
+
+    return c;
+}
+
+//=== GETTER ===
+int getCommentId(Comment comment)
+{
+    return comment.commentId;
+}
+
+char *getCommentPostId(Comment comment)
+{
+    return comment.postId;
+}
+
+char *getCommentAuthorId(Comment comment)
+{
+    return comment.authorId;
+}
+
+int getParentCommentId(Comment comment) {
+    return comment.parentCommentId;
+}
+
+char *getCommentContent(Comment comment)
+{
+    return comment.content;
+}
+
+int getCommentUpvote(Comment comment)
+{
+    return comment.upvotes;
+}
+
+int getCommentDownvote(Comment comment)
+{
+    return comment.downvotes;
+}
+
+//=== OPERATION ===
+void displayComment(Comment comment)
+{
+    printf("Comment ID       : %d\n", comment.commentId);
+    printf("Post ID          : %s\n", comment.postId);
+    printf("Author ID        : %s\n", comment.authorId);
+
+    if (comment.parentCommentId == -1)
+        printf("Parent Comment   : (none)\n");
+    else
+        printf("Parent Comment   : %d\n", comment.parentCommentId);
+
+    printf("Content          : %s\n", comment.content);
+    printf("Upvotes          : %d\n", comment.upvotes);
+    printf("Downvotes        : %d\n", comment.downvotes);
+}
+
+void freeComment(Comment *c)
+{
+    free(c->postId);
+    free(c->authorId);
+    free(c->content);
 }

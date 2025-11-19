@@ -4,7 +4,7 @@
 #ifndef __MESINKATA_H__
 #define __MESINKATA_H__
 
-#include "../../boolean.h"
+#include "header/boolean.h"
 #include "mesinkarakter.h"
 
 #define NMax 255
@@ -25,17 +25,16 @@ void IgnoreBlanks();
    I.S. : currentChar sembarang
    F.S. : currentChar ≠ BLANK atau currentChar = MARK */
 
-void STARTWORD(int inputMode, char* stringInput, FILE* fileInput);
+void STARTWORD(int inputMode, char *stringInput, FILE *fileInput);
 /* I.S. : currentChar sembarang, sesuai dengan input modenya
    F.S. : EndWord = true, dan currentChar = MARK;
           atau EndWord = false, currentWord adalah kata yang sudah diakuisisi,
-          currentChar karakter pertama sesudah karakter terakhir kata 
+          currentChar karakter pertama sesudah karakter terakhir kata
    Parameter selain inputMode boleh tidak digunakan.
    Jika demikian silahkan masukkan:
    char* stringInput = NULL;
-   FILE* fileInput = NULL; 
+   FILE* fileInput = NULL;
 */
-   
 
 void ADVWORD();
 /* I.S. : currentChar adalah karakter pertama kata yang akan diakuisisi
@@ -51,7 +50,5 @@ void CopyWord();
           currentChar = BLANK atau currentChar = MARK;
           currentChar adalah karakter sesudah karakter terakhir yang diakuisisi.
           Jika panjang kata melebihi NMax, maka sisa kata "dipotong" */
-
-
 
 #endif

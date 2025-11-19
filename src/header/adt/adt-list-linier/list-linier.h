@@ -6,23 +6,24 @@
 #ifndef LISTLINIER_H
 #define LISTLINIER_H
 
-#include "../../boolean.h"
-#include "../adt-sederhana/adt-sederhana.h"
-#include "../../utils/mesin/mesinkata.h"
+#include "boolean.h"
+#include "adt/adt-sederhana/adt-sederhana.h"
 
 /* Definisi Node : */
 
-#define ENUM_TYPE_POST          0
-#define ENUM_TYPE_COMMENT       1
-#define ENUM_TYPE_SOCIAL        2
-#define ENUM_TYPE_SUBGGRODDIT   3
-#define ENUM_TYPE_USER          4
-#define ENUM_TYPE_VOTE          5
-#define ENUM_TYPE_INT           6
+#define ENUM_TYPE_POST 0
+#define ENUM_TYPE_COMMENT 1
+#define ENUM_TYPE_SOCIAL 2
+#define ENUM_TYPE_SUBGGRODDIT 3
+#define ENUM_TYPE_USER 4
+#define ENUM_TYPE_VOTE 5
+#define ENUM_TYPE_INT 6
 
-typedef struct Eltype {
+typedef struct Eltype
+{
     int data_type;
-    union {
+    union
+    {
         Post post;
         Comment comment;
         Social social;
@@ -30,12 +31,12 @@ typedef struct Eltype {
         User user;
         Vote vote;
         int num;
-    }Element;
-}ElType;
+    } Element;
+} ElType;
 
-
-typedef struct node* Address;
-typedef struct node {
+typedef struct node *Address;
+typedef struct node
+{
     ElType info;
     Address next;
 } Node;
@@ -54,6 +55,41 @@ typedef Address List;
 
 #define IDX_UNDEF (-1)
 #define FIRST(l) (l)
+
+//=== Tipe Bentukan Dengan Elemen ADT Sederhana ===
+/**
+ * List ini menjadi tipe data bentukan yang
+ * menyimpan daftar komentar selama program berjalan.
+ */
+typedef struct CommentList
+{
+    List commentList;
+} CommentList;
+
+typedef struct PostList
+{
+    List postList;
+} PostList;
+
+typedef struct SocialList
+{
+    List socialList;
+} SocialList;
+
+typedef struct SubgrodditList
+{
+    List subgrodditList;
+} SubgrodditList;
+
+typedef struct UserList
+{
+    List userList;
+} UserList;
+
+typedef struct VoteList
+{
+    List vote_list;
+} VoteList;
 
 /* PROTOTYPE */
 /****************** PEMBUATAN LIST KOSONG ******************/
@@ -115,7 +151,6 @@ void deleteAt(List *l, int idx, ElType *val);
 /* F.S. val diset dengan elemen l pada indeks ke-idx. */
 /*      Elemen l pada indeks ke-idx dihapus dari l */
 
-
 /****************** PROSES SEMUA ELEMEN LIST ******************/
 void displayList(List l);
 // void printInfo(List l);
@@ -129,7 +164,7 @@ int length(List l);
 /* Mengirimkan banyaknya elemen list; mengirimkan 0 jika list kosong */
 
 /****************** PROSES TERHADAP LIST ******************/
-List concat(List l1, List l2) ;
+List concat(List l1, List l2);
 /* I.S. l1 dan l2 sembarang */
 /* F.S. l1 dan l2 kosong, l3 adalah hasil konkatenasi l1 & l2 */
 /* Konkatenasi dua buah list : l1 dan l2    */

@@ -43,8 +43,8 @@ DateTime getTimeNow();
 
 /**
  * @brief Menampilkan format waktu YYYY-MM-DD HH:MM
- * @param date_time tipe bentukan DateTime
+ * @param dateTime tipe bentukan DateTime
  */
-void displayDateTime(DateTime date_time);
+void displayDateTime(DateTime dateTime);
 
 #endif

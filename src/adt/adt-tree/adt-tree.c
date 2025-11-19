@@ -1,6 +1,6 @@
 #include <stdio.h>
 #include <stdlib.h>
-#include "../../header/adt/adt-tree/adt-tree.h"
+#include "header/adt/adt-tree/adt-tree.h"
 #include <string.h>
 Tree *createTree(char c)
 {
