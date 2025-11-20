@@ -1,0 +1,168 @@
+#include "../../header/core/fitur-subgroddit.h"
+
+// ======== Subgroddit Sementara
+
+// Anggapan: Case Insensitive
+
+// Fungsi/Prosedur yang harus diimplementasi:
+// 1. Fungsi Create SUBGRODDIT baru
+// 2. Fungsi View Post dari suatu Kategori SUBGRODDIT
+
+int findSubgrodditByName(SubgrodditList *s, char *name)
+{
+    if (isEmpty(s->subgrodditList))
+    {
+        return 0;
+    }
+    
+    Address p = FIRST(s->subgrodditList);
+    int idx = 0;
+    
+    while (p != NULL)
+    {
+        if (INFO(p).data_type == ENUM_TYPE_SUBGGRODDIT)
+        {
+            Subgroddit s = INFO(p).Element.subgroddit;
+            if (strcasecmp(s.name, name) == 0)
+            {
+                return idx;
+            }
+        }
+        p = NEXT(p);
+        idx++;
+    }
+    
+    return 0;
+}
+
+void createSubgroddit(SubgrodditList *s, char *name)
+{
+    if (strncmp(name, "r/", 2) != 0)
+    {
+        printf("Nama Subgroddit harus diawali dengan \"r/\"!\n");
+        return;
+    }
+    
+    if (findSubgrodditByName(s, name) != 0)
+    {
+        printf("Subgroddit %s sudah ada!\n", name);
+        printf("Gunakan nama lain untuk Subgroddit baru.\n");
+        return;
+    }
+    
+    // Apakah mungkin subgroddit dihapus? Kalau iya, tidak boleh pakai length huhu
+    char id[20];
+    sprintf(id, "S%03d", length(s->subgrodditList) + 1);
+    
+    Subgroddit new_sub = makeSubgroddit(id, name);
+    
+    ElType el;
+    el.data_type = ENUM_TYPE_SUBGGRODDIT;
+    el.Element.subgroddit = new_sub;
+    
+    insertLast(&(s->subgrodditList), el);
+    
+    printf("Subgroddit %s berhasil dibuat!\n", name);
+    printf("Kamu dapat mulai membuat post di dalamnya dengan perintah POST.\n");
+    // Implementasi nanti, sekalian implementasi buat graf
+}
+
+Subgroddit* getSubgrodditAt(List l, int idx)
+{
+    if (isEmpty(l) || idx < 0)
+    {
+        return NULL;
+    }
+    
+    Address p = FIRST(l);
+    int i = 0;
+    
+    while (p != NULL && i < idx)
+    {
+        p = NEXT(p);
+        i++;
+    }
+    
+    if (p != NULL && INFO(p).data_type == ENUM_TYPE_SUBGGRODDIT)
+    {
+        return &(INFO(p).Element.subgroddit);
+    }
+    
+    return NULL;
+}
+
+void viewSubgroddit(SubgrodditList *s, PostList *l, char *name, char *mode, char *order)
+{
+    int idx = findSubgrodditByName(s, name);
+    
+    if (idx == -1)
+    {
+        printf("Subgroddit %s belum ditemukan!\n", name);
+        printf("Gunakan perintah CREATE_SUBGRODDIT untuk membuatnya terlebih dahulu.\n");
+        return;
+    }
+    
+    if (strcmp(mode, "HOT") != 0 && strcmp(mode, "NEW") != 0)
+    {
+        printf("Mode %s tidak dikenali!\n", mode);
+        printf("Gunakan HOT atau NEW sebagai mode yang valid.\n");
+        return;
+    }
+    
+    if (strcmp(order, "INCR") != 0 && strcmp(order, "DECR") != 0)
+    {
+        printf("Order %s tidak dikenali!\n", order);
+        printf("Gunakan INCR atau DECR sebagai order yang valid.\n");
+        return;
+    }
+    
+    Subgroddit *sub = getSubgrodditAt(s->subgrodditList, idx);
+    
+    if (sub == NULL)
+    {
+        printf("Error: Segmentation Fault\n");
+        printf("Tidak dapat mengakses subgroddit!\n");
+        return;
+    }
+    
+    // Tampilkan header
+    printf("=========================================\n");
+    if (strcmp(mode, "HOT") == 0)
+    {
+        printf("Subgroddit: %s (sorted by HOT)\n", name);
+    }
+    else
+    {
+        printf("Subgroddit: %s (sorted by NEW %s)\n", name);
+    }
+    printf("=========================================\n");
+    
+    
+
+    printf("=========================================\n");
+    printf("Gunakan VIEW_POST <ID> untuk melihat detail postingan.\n");
+}
+
+void freeSubgrodditList(SubgrodditList *s)
+{
+    Address p = FIRST(s->subgrodditList);
+    Address temp;
+    
+    while (p != NULL)
+    {
+        if (INFO(p).data_type == ENUM_TYPE_SUBGGRODDIT)
+        {
+            freeSubgroddit((INFO(p).Element.subgroddit));
+        }
+        temp = p;
+        p = NEXT(p);
+        free(temp);
+    }
+    
+    FIRST(s->subgrodditList) = NULL;
+}
+
+void initSubgrodditList(SubgrodditList *s)
+{
+    CreateList(&(s->subgrodditList));
+}
