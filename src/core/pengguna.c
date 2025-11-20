@@ -1,0 +1,154 @@
+#include <stdio.h>
+#include <stdlib.h>
+
+#include "header/utils/mesin/mesinkata.h"
+#include "header/adt/adt-sederhana/user.h"
+#include "header/adt/adt-list-linier/list-linier.h"
+#include "header/adt/adt-sederhana/datetime.h"
+
+#include "header/core/pengguna.h"
+#include "header/core/database.h"
+#include "header/utils/wordutils.h"
+#include "header/utils/stringutils.h"
+#include "header/core/profil.h"
+
+static void genNextUserId(char *outId, int outSize) {
+    int n = GLOBAL_USER_ID_COUNTER++;
+
+    char tmp[16];
+    int d1 = (n / 100) % 10;
+    int d2 = (n / 10) % 10;
+    int d3 = n % 10;
+
+    tmp[0] = 'U'; tmp[1] = 'S'; tmp[2] = 'E'; tmp[3] = 'R';
+    tmp[4] = '0' + d1;
+    tmp[5] = '0' + d2;
+    tmp[6] = '0' + d3;
+    tmp[7] = '\0';
+
+    myStrCpy(outId, tmp);
+}
+
+static int usernameValid(const char *username) {
+    if (username == NULL) return 0;
+    int len = myStrLen(username);
+    if (len == 0 || len > 255) return 0;
+
+    for (int i = 0; i < len; i++) {
+        if (username[i] == ' ' || username[i] == '\t' || username[i] == '\n') {
+            return 0;
+        }
+    }
+    return 1;
+}
+
+static int passwordValid(const char *password) {
+    int len = myStrLen(password);
+    return (len >= 8 && len <= 20);
+}
+
+void handleRegister() {
+    printf("Masukkan username:\n");
+    STARTWORD(USER_INPUT, NULL, NULL);
+
+    char uname[256];
+    wordToString(&currentWord, uname, sizeof(uname));
+
+    if (!usernameValid(uname)) {
+        printf("Input username tidak valid!\n");
+        return;
+    }
+    if (isUserExistInList(DB_USERS, uname)) {
+        printf("Maaf, username %s sudah terdaftar :(. Harap pilih username yang lain.\n", uname);
+        return;
+    }
+
+    printf("Masukkan kata sandi:\n");
+    STARTWORD(USER_INPUT, NULL, NULL);
+
+    char pwd[64];
+    wordToString(&currentWord, pwd, sizeof(pwd));
+
+    if (!passwordValid(pwd)) {
+        printf("Panjang kata sandi harus antara 8 sampai 20 karakter!\n");
+        return;
+    }
+
+    char newId[16];
+    genNextUserId(newId, sizeof(newId));
+    DateTime createdAt = getTimeNow();
+
+    User newUser = makeuser(newId, uname, pwd, 0, createdAt);
+
+    ElType e;
+    e.data_type = ENUM_TYPE_USER;
+    e.Element.user = newUser;
+    insertLast(&DB_USERS.userList, e);
+
+    printf("Akun dengan username %s berhasil didaftarkan! Silahkan gunakan perintah LOGIN untuk mengakses fitur-fitur Groddit\n", uname);
+}
+
+void handleLogin() {
+    if (DB_SESSION.isLoggedIn) {
+        printf("Anda sudah login sebagai %s\n", DB_SESSION.LoggedUser.username);
+        return;
+    }
+
+    printf("Masukkan username:\n");
+    STARTWORD(USER_INPUT, NULL, NULL);
+
+    char uname[256];
+    wordToString(&currentWord, uname, sizeof(uname));
+
+    printf("Masukkan kata sandi:\n");
+    STARTWORD(USER_INPUT, NULL, NULL);
+
+    char pwd[64];
+    wordToString(&currentWord, pwd, sizeof(pwd));
+
+    if (!isUserExistInList(DB_USERS, uname)) {
+        printf("Username atau password salah!\n");
+        return;
+    }
+
+    User temp;
+    copyProfil(DB_USERS, uname, &temp);
+
+    if (myStrCmp(temp.password, pwd) != 0) {
+        printf("Username atau password salah!\n");
+        return;
+    }
+
+    DB_SESSION.isLoggedIn = 1;
+    DB_SESSION.LoggedUser = makeuser(
+        temp.userId,
+        temp.username,
+        temp.password,
+        temp.karma,
+        temp.createdAt
+    );
+
+    printf("Login berhasil, selamat datang di Groddit!\n");
+}
+
+void handleLogout() {
+    if (!DB_SESSION.isLoggedIn) {
+        printf("Anda belum login! Masuk terlebih dahulu untuk dapat mengakses Groddit.\n");
+        return;
+    }
+
+    freeUser(DB_SESSION.LoggedUser);
+    DB_SESSION.isLoggedIn = 0;
+
+    printf("Anda berhasil logout.\n");
+}
+
+void handleQuit() {
+    if (DB_SESSION.isLoggedIn) {
+        freeUser(DB_SESSION.LoggedUser);
+        DB_SESSION.isLoggedIn = 0;
+    }
+
+    printf("Anda telah keluar dari program Groddit.\n");
+    exit(0);
+}
