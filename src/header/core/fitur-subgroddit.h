@@ -8,6 +8,8 @@
 #include <time.h>
 #include <ctype.h>
 
+#define MAX_LENGTH_SUBGRODDIT 255
+
 int findSubgrodditByName(SubgrodditList *s, char *name);
 
 int findSubgrodditByName(SubgrodditList *s, char *name);
