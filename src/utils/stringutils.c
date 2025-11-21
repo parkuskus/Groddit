@@ -1,5 +1,5 @@
-#include "header/utils/stringutils.h"
-#include "header/utils/string/stringOperation.h" 
+#include "../header/utils/stringutils.h"
+#include "../header/utils/string/stringOperation.h" 
 #include <stdio.h>
 
 int myStrLen(const char *s) {
@@ -59,7 +59,7 @@ char toLowerChar(char c) {
     return c;
 }
 
-char* toLowerStr(char* s){
+void toLowerStr(char* s){
     if (!s){
         return;
     }
@@ -68,6 +68,7 @@ char* toLowerStr(char* s){
         s[i] = toLowerChar(s[i]);
         i++;
     }
+    return;
 }
 
 int myStrNCmp(const char *s1, const char *s2, int n){
@@ -97,7 +98,6 @@ int myStrCaseCmp(const char *s1, const char *s2){
     }
     return toLowerChar(s1[i]) - toLowerChar(s2[i]);
 }
-
 
 // Recheck, possible segmentation fault
 void concatString(char *dest, const char *src) {

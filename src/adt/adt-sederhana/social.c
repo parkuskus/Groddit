@@ -1,4 +1,4 @@
-#include "adt/adt-sederhana/social.h"
+#include "../../header/adt/adt-sederhana/social.h"
 #include <stdlib.h>
 #include <stdio.h>
 

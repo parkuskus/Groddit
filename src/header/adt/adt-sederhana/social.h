@@ -1,7 +1,7 @@
 #ifndef SOCIAL_H
 #define SOCIAL_H
 
-#include "utils/string/stringOperation.h"
+#include "..\..\utils\string\stringOperation.h"
 
 typedef struct Social
 {
