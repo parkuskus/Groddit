@@ -1,7 +1,7 @@
 #ifndef VOTE_H
 #define VOTE_H
 
-#include "utils/string/stringOperation.h"
+#include "..\..\utils\string\stringOperation.h"
 
 typedef struct Vote
 {

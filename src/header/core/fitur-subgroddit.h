@@ -4,15 +4,13 @@
 #include "../adt/adt-list-linier/list-linier.h"
 #include <stdio.h>
 #include <stdlib.h>
-#include <string.h>
 #include <time.h>
-#include <ctype.h>
 
 #define MAX_LENGTH_SUBGRODDIT 255
 
 int findSubgrodditByName(SubgrodditList *s, char *name);
 
-int findSubgrodditByName(SubgrodditList *s, char *name);
+int findSubgrodditById(SubgrodditList *s, char *id);
 
 void createSubgroddit(SubgrodditList *s, char *name);
 

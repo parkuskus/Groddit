@@ -4,7 +4,7 @@
 #ifndef __MESINKATA_H__
 #define __MESINKATA_H__
 
-#include "header/boolean.h"
+#include "..\..\boolean.h"
 #include "mesinkarakter.h"
 
 #define NMax 255

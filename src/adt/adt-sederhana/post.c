@@ -1,5 +1,5 @@
-#include "adt/adt-sederhana/post.h"
-#include "utils/string/stringOperation.h"
+#include "../../header/adt/adt-sederhana/post.h"
+#include "../../header/utils/string/stringOperation.h"
 #include <stdlib.h>
 #include <stdio.h>
 

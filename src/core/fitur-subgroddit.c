@@ -1,4 +1,4 @@
-#include "../../header/core/fitur-subgroddit.h"
+#include "..\header\core\fitur-subgroddit.h"
 
 // ======== Subgroddit Sementara
 
@@ -12,7 +12,7 @@ int findSubgrodditByName(SubgrodditList *s, char *name)
 {
     if (isEmpty(s->subgrodditList))
     {
-        return 0;
+        return -1;
     }
     
     Address p = FIRST(s->subgrodditList);
@@ -23,7 +23,7 @@ int findSubgrodditByName(SubgrodditList *s, char *name)
         if (INFO(p).data_type == ENUM_TYPE_SUBGGRODDIT)
         {
             Subgroddit s = INFO(p).Element.subgroddit;
-            if (strcasecmp(s.name, name) == 0)
+            if (myStrCaseCmp(s.name, name) == 0)
             {
                 return idx;
             }
@@ -32,18 +32,43 @@ int findSubgrodditByName(SubgrodditList *s, char *name)
         idx++;
     }
     
-    return 0;
+    return -1;
 }
+
+int findSubgrodditById(SubgrodditList *s, char *id) {
+    if (isEmpty(s->subgrodditList)) {
+        return -1;
+    }
+
+    Address p = FIRST(s->subgrodditList);
+    int idx = 0;
+
+    while (p != NULL) {
+        if (INFO(p).data_type == ENUM_TYPE_SUBGGRODDIT) {
+            Subgroddit sg = INFO(p).Element.subgroddit;
+
+            if (myStrCaseCmp(sg.subgrodditId, id) == 0) {
+                return idx;
+            }
+        }
+        p = NEXT(p);
+        idx++;
+    }
+
+    return -1; 
+}
+
 
 void createSubgroddit(SubgrodditList *s, char *name)
 {
-    if (strncmp(name, "r/", 2) != 0)
+    if (!isValidSubgrodditName(name))
     {
-        printf("Nama Subgroddit harus diawali dengan \"r/\"!\n");
+        printf("Nama Subgroddit tidak valid!\n");
+        printf("Nama harus diawali dengan \"r/\" dan hanya mengandung alfanumerik dan underscore.\n");
         return;
     }
     
-    if (findSubgrodditByName(s, name) != 0)
+    if (findSubgrodditByName(s, name) != -1)
     {
         printf("Subgroddit %s sudah ada!\n", name);
         printf("Gunakan nama lain untuk Subgroddit baru.\n");
@@ -102,14 +127,14 @@ void viewSubgroddit(SubgrodditList *s, PostList *l, char *name, char *mode, char
         return;
     }
     
-    if (strcmp(mode, "HOT") != 0 && strcmp(mode, "NEW") != 0)
+    if (myStrCmp(mode, "HOT") != 0 && myStrCmp(mode, "NEW") != 0)
     {
         printf("Mode %s tidak dikenali!\n", mode);
         printf("Gunakan HOT atau NEW sebagai mode yang valid.\n");
         return;
     }
     
-    if (strcmp(order, "INCR") != 0 && strcmp(order, "DECR") != 0)
+    if (myStrCmp(order, "INCR") != 0 && myStrCmp(order, "DECR") != 0)
     {
         printf("Order %s tidak dikenali!\n", order);
         printf("Gunakan INCR atau DECR sebagai order yang valid.\n");
@@ -127,13 +152,13 @@ void viewSubgroddit(SubgrodditList *s, PostList *l, char *name, char *mode, char
     
     // Tampilkan header
     printf("=========================================\n");
-    if (strcmp(mode, "HOT") == 0)
+    if (myStrCmp(mode, "HOT") == 0)
     {
         printf("Subgroddit: %s (sorted by HOT)\n", name);
     }
     else
     {
-        printf("Subgroddit: %s (sorted by NEW %s)\n", name);
+        printf("Subgroddit: %s (sorted by NEW)\n", name);
     }
     printf("=========================================\n");
     

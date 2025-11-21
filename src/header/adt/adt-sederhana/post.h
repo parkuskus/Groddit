@@ -2,7 +2,7 @@
 #define POST_H
 
 #include "datetime.h"
-#include "utils/string/stringOperation.h"
+#include "..\..\utils\string\stringOperation.h"
 
 typedef struct Post
 {
