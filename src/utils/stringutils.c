@@ -1,5 +1,5 @@
-#include "../header/utils/stringutils.h"
-#include "../header/utils/string/stringOperation.h" 
+#include "utils/stringutils.h"
+#include "utils/string/stringOperation.h"
 #include <stdio.h>
 
 int myStrLen(const char *s) {

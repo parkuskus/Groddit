@@ -6,8 +6,8 @@
 #ifndef LISTLINIER_H
 #define LISTLINIER_H
 
-#include "..\..\boolean.h"
-#include "..\adt-sederhana\adt-sederhana.h"
+#include "boolean.h"
+#include "adt/adt-sederhana/adt-sederhana.h"
 
 /* Definisi Node : */
 

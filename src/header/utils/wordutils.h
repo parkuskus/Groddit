@@ -1,7 +1,7 @@
 #ifndef WORDUTILS_H
 #define WORDUTILS_H
 
-#include "mesin\mesinkata.h"
+#include "utils/mesin/mesinkata.h"
 
 void wordToString(Word *w, char *out, int outSize);
 

@@ -1,4 +1,4 @@
-#include "..\header\core\fitur-post.h"
+#include "core/fitur-post.h"
 
 // Fungsi/Prosedur yang perlu diimplementasi:
 /*

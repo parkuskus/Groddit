@@ -1,7 +1,7 @@
 #ifndef COMMENT_H
 #define COMMENT_H
 
-#include "..\..\utils\string\stringOperation.h"
+#include "utils/string/stringOperation.h"
 
 typedef struct Comment
 {

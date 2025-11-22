@@ -1,4 +1,4 @@
-#include "..\header\core\fitur-subgroddit.h"
+#include "core/fitur-subgroddit.h"
 
 // ======== Subgroddit Sementara
 

@@ -1,8 +1,8 @@
-#include "header/core/database.h"
-#include "header/adt/adt-list-linier/list-linier.h"
-#include "header/adt/adt-sederhana/adt-sederhana.h"
-#include "header/adt/adt-sederhana/user.h"
-#include "header/adt/adt-sederhana/datetime.h"
+#include "core/database.h"
+#include "adt/adt-list-linier/list-linier.h"
+#include "adt/adt-sederhana/adt-sederhana.h"
+#include "adt/adt-sederhana/user.h"
+#include "adt/adt-sederhana/datetime.h"
 
 UserList DB_USERS;
 IsLoggedUser DB_SESSION;

@@ -2,8 +2,8 @@
 #define USER_H
 
 #include "datetime.h"
-#include "..\..\boolean.h"
-#include "..\..\utils\string\stringOperation.h"
+#include "boolean.h"
+#include "utils/string/stringOperation.h"
 
 typedef struct User
 {

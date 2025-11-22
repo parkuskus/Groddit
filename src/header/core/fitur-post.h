@@ -1,11 +1,11 @@
 #ifndef FITURPOST_H
 #define FITURPOST_H
 
-#include "../adt/adt-list-linier/list-linier.h"
-#include "../core/fitur-subgroddit.h"
-#include "../utils/mesin/mesinkata.h"
-#include "../utils/stringutils.h"
-#include "../utils/wordutils.h"
+#include "adt/adt-list-linier/list-linier.h"
+#include "core/fitur-subgroddit.h"
+#include "utils/mesin/mesinkata.h"
+#include "utils/stringutils.h"
+#include "utils/wordutils.h"
 #include <stdio.h>
 #include <stdlib.h>
 #include <time.h>

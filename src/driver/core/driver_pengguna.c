@@ -1,10 +1,10 @@
 #include <stdio.h>
 
-#include "header/utils/mesin/mesinkata.h"
-#include "header/utils/stringutils.h"
-#include "header/utils/wordutils.h"
-#include "header/core/database.h"
-#include "header/core/pengguna.h"
+#include "utils/mesin/mesinkata.h"
+#include "utils/stringutils.h"
+#include "utils/wordutils.h"
+#include "core/database.h"
+#include "core/pengguna.h"
 
 int main() {
     printf("DRIVER PENGGUNA\n");

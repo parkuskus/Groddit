@@ -1,8 +1,8 @@
 #ifndef SUBGRODDIT_H
 #define SUBGRODDIT_H
 
-#include "..\..\utils\string\stringOperation.h"
-#include "..\..\utils\stringutils.h"
+#include "utils/string/stringOperation.h"
+#include "utils/stringutils.h"
 
 typedef struct Subgroddit
 {

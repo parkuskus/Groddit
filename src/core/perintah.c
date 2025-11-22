@@ -1,9 +1,9 @@
 #include <stdio.h>
 
-#include "header/utils/mesin/mesinkata.h"
-#include "header/utils/stringutils.h"
-#include "header/core/database.h"
-#include "header/core/pengguna.h"
+#include "utils/mesin/mesinkata.h"
+#include "utils/stringutils.h"
+#include "core/database.h"
+#include "core/pengguna.h"
 
 void main_loop() {
     init_database();

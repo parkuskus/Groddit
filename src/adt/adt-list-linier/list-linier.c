@@ -1,6 +1,6 @@
 #include <stdio.h>
 #include <stdlib.h>
-#include "..\..\header\adt\adt-list-linier\list-linier.h"
+#include "adt/adt-list-linier/list-linier.h"
 
 Address newNode(ElType val)
 {

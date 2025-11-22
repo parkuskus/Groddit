@@ -1,7 +1,7 @@
 #ifndef FITURSUBGRODDIT_H
 #define FITURSUBGRODDIT_H
 
-#include "../adt/adt-list-linier/list-linier.h"
+#include "adt/adt-list-linier/list-linier.h"
 #include <stdio.h>
 #include <stdlib.h>
 #include <time.h>
