@@ -12,22 +12,48 @@
 #include "header/utils/stringutils.h"
 #include "header/core/profil.h"
 
-static void genNextUserId(char *outId, int outSize) {
-    int n = GLOBAL_USER_ID_COUNTER++;
+boolean userIdExists(char *id) {
+    Address p = DB_USERS.userList;
 
+    while (p != NULL) {
+        if (myStrCmp(INFO(p).Element.user.userId, id) == 0) {
+            return true;
+        }
+        p = NEXT(p);
+    }
+
+    return false;
+}
+
+static void genNextUserId(char *outId, int outSize)
+{
     char tmp[16];
-    int d1 = (n / 100) % 10;
-    int d2 = (n / 10) % 10;
-    int d3 = n % 10;
+    int n;
 
-    tmp[0] = 'U'; tmp[1] = 'S'; tmp[2] = 'E'; tmp[3] = 'R';
-    tmp[4] = '0' + d1;
-    tmp[5] = '0' + d2;
-    tmp[6] = '0' + d3;
-    tmp[7] = '\0';
+    while (true) {
+        n = GLOBAL_USER_ID_COUNTER++;
+
+        int d1 = (n / 100) % 10;
+        int d2 = (n / 10) % 10;
+        int d3 = n % 10;
+
+        tmp[0] = 'U';
+        tmp[1] = 'S';
+        tmp[2] = 'E';
+        tmp[3] = 'R';
+        tmp[4] = '0' + d1;
+        tmp[5] = '0' + d2;
+        tmp[6] = '0' + d3;
+        tmp[7] = '\0';
+
+        if (!userIdExists(tmp)) {
+            break;
+        }
+    }
 
     myStrCpy(outId, tmp);
 }
+
 
 static int usernameValid(const char *username) {
     if (username == NULL) return 0;
@@ -35,8 +61,8 @@ static int usernameValid(const char *username) {
     if (len == 0 || len > 255) return 0;
 
     for (int i = 0; i < len; i++) {
-        if (username[i] == ' ' || username[i] == '\t' || username[i] == '\n') {
-            return 0;
+        if (!((username[i] >= 'A' && username[i] <= 'Z') || (username[i] >= 'a' && username[i] <= 'z') || (username[i] >= '0' && username[i] <= '9') || username[i] == '_')) {
+        return 0;
         }
     }
     return 1;
