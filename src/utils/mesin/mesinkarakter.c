@@ -43,7 +43,10 @@ void ADV()
         EOP = (currentChar == MARK);
         if (EOP)
         {
-            fclose(pita);
+            if (inputMode == FILE_INPUT && pita != NULL)
+            {
+                fclose(pita);
+            }
         }
     }
     else
