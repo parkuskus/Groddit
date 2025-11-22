@@ -6,7 +6,7 @@ Word currentWord;
 
 void IgnoreBlanks()
 {
-    while (currentChar == BLANK)
+    while (currentChar == BLANK || currentChar == '\n' || currentChar == '\r' || currentChar == '\t')
     {
         ADV();
     }
@@ -52,7 +52,6 @@ void ADVWORD()
     }
     else
     {
-        EndWord = false;
         CopyWord();
         IgnoreBlanks();
     }
@@ -68,7 +67,8 @@ void CopyWord()
             currentWord.TabWord[currentWord.Length++] = currentChar;
             ADV();
         }
-        else
+        else{
             break;
+        }
     }
 }
