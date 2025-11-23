@@ -29,8 +29,11 @@ void addCommentList(Comment commentNew, CommentList *commentList);
 
 /**
  * @brief Menambahkan sebuah comment terhadap suatu post (jika commentID = -1) ATAU menambahkan sebuah reply terhadap suatu komentar (jika commentID != -1 dan komentar ada).
+ * @param postID
+ * @param commentID
+ * @param creatorCredential
  * @param commentList
- * @param commentNew
+ * @param postList
  */
 void addCommentReply(char *postID, int commentID, User creatorCredential, CommentList *commentList, PostList postList);
 #endif
