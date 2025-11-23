@@ -29,6 +29,16 @@ int generateCommentID(CommentList commentList);
 void addCommentList(Comment commentNew, CommentList *commentList);
 
 /**
+ * @brief Menghapus komentar (dan reply-nya) dari CommentList berdasarkan commentID
+ */
+void deleteCommentList(int commentID, CommentList *commentList);
+
+/**
+ * @brief Menghapus komentar (atau menolak jika post/comment tidak valid)
+ */
+void deleteCommentReply(char *postID, int commentID, User creatorCredential, CommentList *commentList, PostList postList);
+
+/**
  * @brief Menambahkan sebuah comment terhadap suatu post (jika commentID = -1) ATAU menambahkan sebuah reply terhadap suatu komentar (jika commentID != -1 dan komentar ada).
  * @param postID
  * @param commentID

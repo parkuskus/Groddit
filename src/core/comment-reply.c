@@ -5,18 +5,14 @@
 
 boolean isUniqueCommentID(int commentID, CommentList commentList)
 {
-    if (commentList.commentList->info.data_type == ENUM_TYPE_COMMENT)
+    List p = commentList.commentList;
+    while (p != NULL)
     {
-        List p = commentList.commentList;
-        while (p != NULL)
-        {
-            if (p->info.Element.comment.commentId == commentID)
-                return false;
-            p = NEXT(p);
-        }
-        return true;
+        if (p->info.data_type == ENUM_TYPE_COMMENT && p->info.Element.comment.commentId == commentID)
+            return false;
+        p = NEXT(p);
     }
-    return false;
+    return true;
 }
 
 boolean isExistPostID(char *postID, PostList p)
@@ -52,7 +48,10 @@ void addCommentList(Comment commentNew, CommentList *commentList)
     newComment.data_type = ENUM_TYPE_COMMENT;
     newComment.Element.comment = commentNew;
 
-    insertLast(&commentList, newComment);
+    /* insertLast expects a List* (Address*). The CommentList struct
+       stores the actual List in its member 'commentList', so pass
+       its address. */
+    insertLast(&commentList->commentList, newComment);
 }
 
 void deleteCommentList(int commentID, CommentList *commentList)
@@ -63,7 +62,7 @@ void deleteCommentList(int commentID, CommentList *commentList)
     {
         if (getCommentId(p->info.Element.comment) == commentID || p->info.Element.comment.parentCommentId == commentID)
         {
-            deleteFirst(&commentList, &dummyComment);
+            deleteFirst(&commentList->commentList, &dummyComment);
         }
         p = NEXT(p);
     }
@@ -74,15 +73,37 @@ void addCommentReply(char *postID, int commentID, User creatorCredential, Commen
     printf("Masukkan isi komentar: ");
     STARTWORD(USER_INPUT, NULL, NULL);
 
-    char comment[256];
+    char comment[1024];
+    comment[0] = '\0';
     Comment commentNew;
     int commentIDNew;
-    wordToString(&currentWord, comment, sizeof(comment));
+    // collect words until MARK is reached to allow multi-word comments
+    if (!EndWord)
+    {
+        char buf[256];
+        wordToString(&currentWord, buf, sizeof(buf));
+        strcpy(comment, buf);
+        while (!EndWord)
+        {
+            ADVWORD();
+            if (!EndWord)
+            {
+                wordToString(&currentWord, buf, sizeof(buf));
+                strcat(comment, " ");
+                strcat(comment, buf);
+            }
+        }
+    }
+    else
+    {
+        // empty comment
+        comment[0] = '\0';
+    }
     commentIDNew = generateCommentID(*commentList);
 
     if (commentID == -1)
     {
-        if (isExistPostID(postID, postList))
+        if (!isExistPostID(postID, postList))
         {
             printf("Post yang anda masukkan tidak ada!\n");
             printf("Silahkan masukkan Post ID yang valid\n");
@@ -90,18 +111,18 @@ void addCommentReply(char *postID, int commentID, User creatorCredential, Commen
         else
         {
             commentNew = makeComment(commentIDNew, postID, creatorCredential.userId, -1, comment, 0, 0);
-            addCommentList(commentNew, &commentList);
+            addCommentList(commentNew, commentList);
             printf("Komentar berhasil ditambahkan ke post %s\n", postID);
         }
     }
     else
     {
-        if (isExistPostID(postID, postList))
+        if (!isExistPostID(postID, postList))
         {
             printf("Post yang anda masukkan tidak ada!\n");
             printf("Silahkan masukkan Post ID yang valid\n");
         }
-        else if (!isUniqueCommentID(commentID, *commentList))
+        else if (isUniqueCommentID(commentID, *commentList))
         {
             printf("Comment yang anda masukkan tidak ada!\n");
             printf("Silahkan masukkan comment ID yang valid\n");
@@ -109,7 +130,7 @@ void addCommentReply(char *postID, int commentID, User creatorCredential, Commen
         else
         {
             commentNew = makeComment(commentIDNew, postID, creatorCredential.userId, commentID, comment, 0, 0);
-            addCommentList(commentNew, &commentList);
+            addCommentList(commentNew, commentList);
             printf("Komentar berhasil ditambahkan ke post %s\n", postID);
         }
     }
@@ -133,7 +154,7 @@ void deleteCommentReply(char *postID, int commentID, User creatorCredential, Com
         }
         else
         {
-            deleteCommentList(commentID, &commentList);
+            deleteCommentList(commentID, commentList);
             printf("Komentar #%d dan semua reply di bawahnya berhasil dihapus.\n", commentID);
         }
     }
