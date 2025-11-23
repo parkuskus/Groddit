@@ -5,6 +5,7 @@
 #include "adt/adt-sederhana/adt-sederhana.h"
 #include "adt/adt-list-linier/list-linier.h"
 #include "utils/mesin/mesinkata.h"
+#include "utils/wordutils.h"
 
 /**
  * *@brief Mengecek apakah sebuah commentId sudah diambil oleh sebuah komentar pada CommentList
