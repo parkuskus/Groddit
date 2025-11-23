@@ -230,9 +230,38 @@ void addCommentReply(char *postID, int commentID, User creatorCredential, Commen
         }
         else
         {
-            commentNew = makeComment(commentIDNew, postID, creatorCredential.userId, commentID, comment, 0, 0);
-            addCommentList(commentNew, commentList);
-            printf("Komentar berhasil ditambahkan ke post %s\n", postID);
+            // find the parent comment to ensure it exists and belongs to the same post
+            List p = commentList->commentList;
+            Comment parentComment;
+            boolean parentFound = false;
+            while (p != NULL)
+            {
+                if (p->info.Element.comment.commentId == commentID)
+                {
+                    parentComment = p->info.Element.comment;
+                    parentFound = true;
+                    break;
+                }
+                p = NEXT(p);
+            }
+            if (!parentFound)
+            {
+                printf("Comment yang anda masukkan tidak ada!\n");
+                printf("Silahkan masukkan comment ID yang valid\n");
+            }
+            else if (strcmp(parentComment.postId, postID) != 0)
+            {
+                // Parent belongs to a different post — reject
+                printf("Parent comment tidak berada pada post yang sama.\n");
+                printf("Silahkan gunakan Post ID yang sama dengan parent comment\n");
+            }
+            else
+            {
+                // Use parent's postId to guarantee consistency
+                commentNew = makeComment(commentIDNew, parentComment.postId, creatorCredential.userId, commentID, comment, 0, 0);
+                addCommentList(commentNew, commentList);
+                printf("Komentar berhasil ditambahkan ke post %s\n", parentComment.postId);
+            }
         }
     }
 }
