@@ -94,4 +94,9 @@ void displayComment(Comment comment);
  */
 void freeComment(Comment *comment);
 
+/**
+ * *@brief Mengecek apakah sebuah commentId sudah diambil oleh sebuah komentar pada CommentList
+ * @param commentId
+ * @param CommentList
+ */
 #endif
