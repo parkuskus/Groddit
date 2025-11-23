@@ -2,7 +2,6 @@
 #include <stdlib.h>
 #include <string.h>
 #include "core/comment-reply.h"
-#include "utils/wordutils.h"
 
 boolean isUniqueCommentID(int commentID, CommentList commentList)
 {
@@ -56,6 +55,20 @@ void addCommentList(Comment commentNew, CommentList *commentList)
     insertLast(&commentList, newComment);
 }
 
+void deleteCommentList(int commentID, CommentList *commentList)
+{
+    ElType dummyComment;
+    List p = commentList->commentList;
+    while (p != NULL)
+    {
+        if (getCommentId(p->info.Element.comment) == commentID || p->info.Element.comment.parentCommentId == commentID)
+        {
+            deleteFirst(&commentList, &dummyComment);
+        }
+        p = NEXT(p);
+    }
+}
+
 void addCommentReply(char *postID, int commentID, User creatorCredential, CommentList *commentList, PostList postList)
 {
     printf("Masukkan isi komentar: ");
@@ -98,6 +111,30 @@ void addCommentReply(char *postID, int commentID, User creatorCredential, Commen
             commentNew = makeComment(commentIDNew, postID, creatorCredential.userId, commentID, comment, 0, 0);
             addCommentList(commentNew, &commentList);
             printf("Komentar berhasil ditambahkan ke post %s\n", postID);
+        }
+    }
+}
+
+void deleteCommentReply(char *postID, int commentID, User creatorCredential, CommentList *commentList, PostList postList)
+{
+    // Kasus ketika POST ID yang dimasukkan salah
+    if (!isExistPostID(postID, postList))
+    {
+        printf("Post yang anda masukkan tidak ada!\n");
+        printf("Silahkan masukkan Post ID yang valid\n");
+    }
+    else
+    {
+        // Kasus ketika CommentID tidak ada
+        if (isUniqueCommentID(commentID, *commentList))
+        {
+            printf("Comment yang anda masukkan tidak ada!\n");
+            printf("Silahkan masukkan comment ID yang valid\n");
+        }
+        else
+        {
+            deleteCommentList(commentID, &commentList);
+            printf("Komentar #%d dan semua reply di bawahnya berhasil dihapus.\n", commentID);
         }
     }
 }
