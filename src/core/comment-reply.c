@@ -54,18 +54,119 @@ void addCommentList(Comment commentNew, CommentList *commentList)
     insertLast(&commentList->commentList, newComment);
 }
 
-void deleteCommentList(int commentID, CommentList *commentList)
+boolean isParentIDinRemoveList(List removeList, Comment c)
 {
-    ElType dummyComment;
-    List p = commentList->commentList;
+    List p = removeList;
     while (p != NULL)
     {
-        if (getCommentId(p->info.Element.comment) == commentID || p->info.Element.comment.parentCommentId == commentID)
+        if (c.parentCommentId == p->info.Element.num)
         {
-            deleteFirst(&commentList->commentList, &dummyComment);
+            return true;
         }
         p = NEXT(p);
     }
+    return false;
+}
+
+void deleteCommentList(int commentID, CommentList *commentList)
+{
+    /* Build a set of comment IDs to remove (cascading): start with commentID,
+       then add any comment whose parentCommentId is in the set, repeat until
+       stable. Then remove all nodes with IDs in the set from the linked list,
+       freeing their content. */
+    if (commentList == NULL || commentList->commentList == NULL)
+        return;
+
+    // dynamic array for remove ids
+    int *removeIds = NULL;
+    int removeCount = 0;
+
+    // add initial id
+    removeIds = (int *)malloc(sizeof(int));
+    removeIds[0] = commentID;
+    removeCount = 1;
+
+    int added = 1;
+    while (added)
+    {
+        added = 0;
+        List p = commentList->commentList;
+        while (p != NULL)
+        {
+            int pid = p->info.Element.comment.parentCommentId;
+            int cid = p->info.Element.comment.commentId;
+            int i;
+            int parentFound = 0;
+            for (i = 0; i < removeCount; ++i)
+            {
+                if (removeIds[i] == pid)
+                {
+                    parentFound = 1;
+                    break;
+                }
+            }
+            if (parentFound)
+            {
+                int already = 0;
+                for (i = 0; i < removeCount; ++i)
+                    if (removeIds[i] == cid)
+                    {
+                        already = 1;
+                        break;
+                    }
+                if (!already)
+                {
+                    removeIds = (int *)realloc(removeIds, sizeof(int) * (removeCount + 1));
+                    removeIds[removeCount++] = cid;
+                    added = 1;
+                }
+            }
+            p = NEXT(p);
+        }
+    }
+
+    // Now remove nodes whose commentId is in removeIds
+    List p = commentList->commentList;
+    List newHead = NULL;
+    List tail = NULL;
+    while (p != NULL)
+    {
+        List next = NEXT(p);
+        int cid = p->info.Element.comment.commentId;
+        int found = 0;
+        for (int i = 0; i < removeCount; ++i)
+            if (removeIds[i] == cid)
+            {
+                found = 1;
+                break;
+            }
+        if (found)
+        {
+            // free comment content and node
+            freeComment(&p->info.Element.comment);
+            free(p);
+        }
+        else
+        {
+            // keep node -> append to new list
+            if (newHead == NULL)
+            {
+                newHead = p;
+                tail = p;
+                NEXT(tail) = NULL;
+            }
+            else
+            {
+                NEXT(tail) = p;
+                tail = p;
+                NEXT(tail) = NULL;
+            }
+        }
+        p = next;
+    }
+
+    commentList->commentList = newHead;
+    free(removeIds);
 }
 
 void addCommentReply(char *postID, int commentID, User creatorCredential, CommentList *commentList, PostList postList)
@@ -154,6 +255,33 @@ void deleteCommentReply(char *postID, int commentID, User creatorCredential, Com
         }
         else
         {
+            // Verify that the requester is the author of the comment
+            List p = commentList->commentList;
+            Comment target;
+            boolean found = false;
+            while (p != NULL)
+            {
+                if (p->info.Element.comment.commentId == commentID)
+                {
+                    target = p->info.Element.comment;
+                    found = true;
+                    break;
+                }
+                p = NEXT(p);
+            }
+            if (!found)
+            {
+                printf("Comment yang anda masukkan tidak ada!\n");
+                printf("Silahkan masukkan comment ID yang valid\n");
+                return;
+            }
+
+            if (strcmp(target.authorId, creatorCredential.userId) != 0)
+            {
+                printf("Anda tidak berhak menghapus komentar ini.\n");
+                return;
+            }
+
             deleteCommentList(commentID, commentList);
             printf("Komentar #%d dan semua reply di bawahnya berhasil dihapus.\n", commentID);
         }
