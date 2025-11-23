@@ -17,6 +17,7 @@ boolean isUniqueCommentID(int commentID, CommentList commentList)
         }
         return true;
     }
+    return false;
 }
 
 boolean isExistPostID(char *postID, PostList p)
@@ -86,6 +87,11 @@ void addCommentReply(char *postID, int commentID, User creatorCredential, Commen
         {
             printf("Post yang anda masukkan tidak ada!\n");
             printf("Silahkan masukkan Post ID yang valid\n");
+        }
+        else if (!isUniqueCommentID(commentID, *commentList))
+        {
+            printf("Comment yang anda masukkan tidak ada!\n");
+            printf("Silahkan masukkan comment ID yang valid\n");
         }
         else
         {
