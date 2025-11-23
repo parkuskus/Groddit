@@ -75,6 +75,44 @@ int main(void)
     // Prepare a test user
     User u = makeuser("USER1", "tester", "password", 0, dt);
 
+    /*************** Automated tests ****************/
+    printf("\n=== Automated tests ===\n");
+
+    // Test 1: non-author (USER1) tries to delete comment #2 (author USER2)
+    printf("Test 1: non-author (USER1) attempts to delete comment #2 (expect rejection)\n");
+    deleteCommentReply("P001", 2, u, &comments, posts);
+
+    // Test 2: author (USER2) deletes their own comment #2
+    User u2 = makeuser("USER2", "user2", "pwd", 0, dt);
+    printf("Test 2: author (USER2) deletes comment #2 (expect success)\n");
+    deleteCommentReply("P001", 2, u2, &comments, posts);
+
+    // Show comments after test 2
+    printf("After Test 2, comments:\n");
+    List pnode_after = comments.commentList;
+    while (pnode_after != NULL)
+    {
+        Comment c = pnode_after->info.Element.comment;
+        printf("  #%d post=%s author=%s parent=%d text=%s\n",
+               c.commentId, c.postId, c.authorId, c.parentCommentId, c.content);
+        pnode_after = NEXT(pnode_after);
+    }
+
+    // Test 3: cascading delete — USER1 deletes comment #1 which has reply #4
+    printf("Test 3: cascading delete by USER1 on comment #1 (expect #1 and its replies removed)\n");
+    deleteCommentReply("P001", 1, u, &comments, posts);
+    printf("After Test 3, comments:\n");
+    pnode_after = comments.commentList;
+    while (pnode_after != NULL)
+    {
+        Comment c = pnode_after->info.Element.comment;
+        printf("  #%d post=%s author=%s parent=%d text=%s\n",
+               c.commentId, c.postId, c.authorId, c.parentCommentId, c.content);
+        pnode_after = NEXT(pnode_after);
+    }
+
+    printf("=== End automated tests ===\n\n");
+
     printf("Available commands:\n");
     printf("  COMMENT <POST_ID> <COMMENT_ID>    - add comment (use -1 for new top-level comment)\n");
     printf("  DELETE_COMMENT <POST_ID> <COMMENT_ID> - delete a comment and its replies\n");
