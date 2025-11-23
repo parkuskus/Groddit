@@ -3,6 +3,34 @@
 #include <stdio.h>
 #include <stdlib.h>
 #include "adt/adt-sederhana/adt-sederhana.h"
+#include "adt/adt-list-linier/list-linier.h"
 #include "utils/mesin/mesinkata.h"
 
+/**
+ * *@brief Mengecek apakah sebuah commentId sudah diambil oleh sebuah komentar pada CommentList
+ * @param commentID
+ * @param CommentList
+ */
+boolean isUniqueCommentID(int commentID, CommentList commentList);
+
+/**
+ * @brief Mengenerate sebuah commentID yang dijamin unik dengan commentID >= 1.
+ * @param commentList
+ */
+
+int generateCommentID(CommentList commentList);
+
+/**
+ * @brief Menambahkan sebuah comment ke dalam CommentList.
+ * @param commentList
+ * @param commentNew
+ */
+void addCommentList(Comment commentNew, CommentList *commentList);
+
+/**
+ * @brief Menambahkan sebuah comment terhadap suatu post (jika commentID = -1) ATAU menambahkan sebuah reply terhadap suatu komentar (jika commentID != -1 dan komentar ada).
+ * @param commentList
+ * @param commentNew
+ */
+void addCommentReply(char *postID, int commentID, User creatorCredential, CommentList *commentList, PostList postList);
 #endif
