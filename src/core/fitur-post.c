@@ -61,10 +61,14 @@ int scanConsole(char* content, int maxLength, int* out){
     content[0] = '\0'; 
     STARTWORD(USER_INPUT, NULL, NULL);
     while (!EndWord && x < maxLength){
-        wordToString(&currentWord, content + myStrLen(content), currentWord.Length);
-        concatString(content, " ");
-        ADVWORD();
+        char temp[NMax + 1];
+        wordToString(&currentWord, temp, sizeof(temp));
+        concatString(content, temp);
         x++;
+        ADVWORD();
+        if (!EndWord && x < maxLength) {
+            concatString(content, " ");
+        }
     }
     if (x >= maxLength){
         printf("Telah mencapai maksimum kata. Silakan masukan dibawah %d kata.\n", maxLength);
@@ -84,11 +88,15 @@ int scanConsoleLower(char* content, int maxLength, int* out){
     STARTWORD(USER_INPUT, NULL, NULL);
     
     while (!EndWord && x < maxLength){
-        wordToString(&currentWord, content + myStrLen(content), currentWord.Length);
-        toLowerStr(content);
-        concatString(content, " ");
-        ADVWORD();
+        char temp[NMax + 1];
+        wordToString(&currentWord, temp, sizeof(temp));
+        toLowerStr(temp);
+        concatString(content, temp);
         x++;
+        ADVWORD();
+        if (!EndWord && x < maxLength) {
+            concatString(content, " ");
+        }
     }
     
     if (x >= maxLength){
