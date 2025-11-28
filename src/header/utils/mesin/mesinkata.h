@@ -7,6 +7,10 @@
 #include "header/boolean.h"
 #include "mesinkarakter.h"
 
+#define INPUT_STDIN 0
+#define INPUT_STRING 1
+#define INPUT_FILE 2
+
 #define NMax 255
 #define BLANK ' '
 
