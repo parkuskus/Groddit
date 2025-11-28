@@ -5,6 +5,7 @@
         "stringoperation.h": "c",
         "datetime.h": "c",
         "time.h": "c",
-        "adt-sederhana.h": "c"
+        "adt-sederhana.h": "c",
+        "comment-reply.h": "c"
     }
 }
