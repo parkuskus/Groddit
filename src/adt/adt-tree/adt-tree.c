@@ -2,23 +2,26 @@
 #include <stdlib.h>
 #include "header/adt/adt-tree/adt-tree.h"
 #include <string.h>
-Tree *createTree(char c)
+Tree *createTree(char *c)
 {
     Tree *T = (Tree *)malloc(sizeof(Tree));
-    T->data = c;
+    T->data = malloc(strlen(c)+1);
+    strcpy(T->data,c);
+
     T->numChildren = 0;
     T->children = NULL;
     return T;
 }
 
-Tree *foundTree(Tree *T, char p)
+Tree *foundTree(Tree *T, char *p)
 {
     if (T == NULL)
         return NULL;
-    if (T->data == p)
-    {
-        return T;
-    }
+    // if (T->data == p)
+    // {
+    //     return T;
+    // }
+    if(strcmp(T->data,p) == 0 ) return T;
     for (int i = 0; i < T->numChildren; i++)
     {
         Tree *found = foundTree(T->children[i], p);
@@ -30,7 +33,7 @@ Tree *foundTree(Tree *T, char p)
     return NULL;
 }
 
-Tree *addChild(Tree *T, char parent, char newChild)
+Tree *addChild(Tree *T, char *parent, char *newChild)
 {
     if (T == NULL)
         return NULL;
@@ -56,16 +59,17 @@ void deleteSubTree(Tree *T)
     {
         deleteSubTree(T->children[i]);
     }
+    free(T->data);
     free(T->children);
     free(T);
 }
 
-Tree *removeTree(Tree *T, char target)
+Tree *removeTree(Tree *T, char *target)
 {
     if (T == NULL)
         return NULL;
 
-    if (T->data == target)
+    if (strcmp(T->data,target)==0)
     {
         deleteSubTree(T);
         return NULL;
@@ -73,7 +77,7 @@ Tree *removeTree(Tree *T, char target)
     for (int i = 0; i < T->numChildren; i++)
     {
         Tree *child = T->children[i];
-        if (child->data == target)
+        if (strcmp(child->data,target) == 0)
         {
             deleteSubTree(child);
 
@@ -110,7 +114,7 @@ void printTree(Tree *T, int depth)
         printf("  ");
     }
 
-    printf("%c\n", T->data);
+    printf("%s\n", T->data);
 
     for (int i = 0; i < T->numChildren; i++)
     {
@@ -146,7 +150,7 @@ void printPrefix(Tree *T)
 {
     if (T == NULL)
         return;
-    printf("%c ", T->data);
+    printf("%s\n", T->data);
     for (int i = 0; i < T->numChildren; i++)
     {
         printPrefix(T->children[i]);
@@ -171,8 +175,9 @@ Tree *loadTreeFromFile(const char *filename)
         return NULL;
     }
 
-    char rootChar = line[0];
-    Tree *root = createTree(rootChar);
+    char rootStr[256];
+    sscanf(line,"%s",rootStr);
+    Tree *root = createTree(rootStr);
 
     // Buffer untuk parent dan children
     while (fgets(line, sizeof(line), f))
@@ -181,16 +186,19 @@ Tree *loadTreeFromFile(const char *filename)
             continue;
 
         char *token = strtok(line, " \n");
-        char parent = token[0];
+        if(!token) continue;
+        char parentStr[256];
+        strcpy(parentStr,token);
 
-        Tree *parentNode = foundTree(root, parent);
-        if (!parentNode)
+        ///Tree *parentNode = foundTree(root, parentStr);
+        if (!parentStr)
             continue;
 
         while ((token = strtok(NULL, " \n")) != NULL)
         {
-            char child = token[0];
-            addChild(root, parent, child);
+            char childStr[256];
+            strcpy(childStr,token);
+            addChild(root, parentStr, childStr);
         }
     }
     fclose(f);
@@ -202,11 +210,11 @@ void saveNode(FILE *f, Tree *T)
     if (T == NULL)
         return;
 
-    fprintf(f, "%c", T->data);
+    fprintf(f, "%s", T->data);
 
     for (int i = 0; i < T->numChildren; i++)
     {
-        fprintf(f, " %c", T->children[i]->data);
+        fprintf(f, " %s", T->children[i]->data);
     }
     fprintf(f, "\n");
 
@@ -226,7 +234,7 @@ void saveTreeToFile(Tree *T, const char *filename)
     }
 
     // Tulis root dulu
-    fprintf(f, "%c\n", T->data);
+    fprintf(f, "%s\n", T->data);
 
     // Tulis subtree
     for (int i = 0; i < T->numChildren; i++)
