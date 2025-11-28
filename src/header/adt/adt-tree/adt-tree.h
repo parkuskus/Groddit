@@ -21,7 +21,6 @@ Tree *createTree(char *c);
 Menkonstruksi sebuah Tree kosong (data kosong, numChildren = 0 dan Children = NULL)
 */
 
-/* New constructors/selectors/predicates to support Comment data */
 /**
  * @brief Buat Tree node dari objek Comment (deep-copy)
  */

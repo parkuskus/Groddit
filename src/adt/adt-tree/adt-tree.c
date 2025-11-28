@@ -2,6 +2,7 @@
 #include <stdlib.h>
 #include "header/adt/adt-tree/adt-tree.h"
 #include <string.h>
+#include "header/utils/mesin/mesinkata.h"
 // createTree keeps API compatible: accepts a string label and constructs a Comment
 Tree *createTree(char *c)
 {
@@ -145,7 +146,7 @@ Tree *removeTree(Tree *T, char *target)
     if (T == NULL)
         return NULL;
 
-        if (strcmp(T->data.content, target) == 0)
+    if (strcmp(T->data.content, target) == 0)
     {
         deleteSubTree(T);
         return NULL;
@@ -242,44 +243,77 @@ Tree *loadTreeFromFile(const char *filename)
         return NULL;
     }
 
-    char line[256];
+    char line[512];
 
-    // Baris pertama = root
-    if (!fgets(line, sizeof(line), f))
-    {
-        fclose(f);
-        return NULL;
-    }
-
-    char rootStr[256];
-    sscanf(line, "%s", rootStr);
-    Tree *root = createTree(rootStr);
-
-    // Buffer untuk parent dan children
+    // Read first non-empty line and parse root label using mesin kata (string input)
     while (fgets(line, sizeof(line), f))
     {
-        if (line[0] == '\n' || line[0] == '\0')
+        // skip lines that are all whitespace
+        int k = 0;
+        while (line[k] && (line[k] == ' ' || line[k] == '\t' || line[k] == '\r' || line[k] == '\n'))
+            k++;
+        if (line[k] == '\0')
             continue;
 
-        char *token = strtok(line, " \n");
-        if (!token)
-            continue;
-        char parentStr[256];
-        strcpy(parentStr, token);
-
-        /// Tree *parentNode = foundTree(root, parentStr);
-        if (!parentStr)
-            continue;
-
-        while ((token = strtok(NULL, " \n")) != NULL)
+        // tokenize the line as a string input to mesinkata
+        STARTWORD(STRING_INPUT, line, NULL);
+        if (EndWord)
         {
-            char childStr[256];
-            strcpy(childStr, token);
-            addChild(root, parentStr, childStr);
+            fclose(f);
+            return NULL;
         }
+
+        char rootStr[256];
+        int len = currentWord.Length;
+        if (len >= (int)sizeof(rootStr))
+            len = sizeof(rootStr) - 1;
+        memcpy(rootStr, currentWord.TabWord, len);
+        rootStr[len] = '\0';
+
+        Tree *root = createTree(rootStr);
+
+        // Now parse remaining lines: each line => parent followed by children
+        while (fgets(line, sizeof(line), f))
+        {
+            int m = 0;
+            while (line[m] && (line[m] == ' ' || line[m] == '\t' || line[m] == '\r' || line[m] == '\n'))
+                m++;
+            if (line[m] == '\0')
+                continue;
+
+            STARTWORD(STRING_INPUT, line, NULL);
+            if (EndWord)
+                continue;
+
+            char parentStr[256];
+            int plen = currentWord.Length;
+            if (plen >= (int)sizeof(parentStr))
+                plen = sizeof(parentStr) - 1;
+            memcpy(parentStr, currentWord.TabWord, plen);
+            parentStr[plen] = '\0';
+
+            // read child tokens until EndWord
+            while (!EndWord)
+            {
+                ADVWORD();
+                if (EndWord)
+                    break;
+                char childStr[256];
+                int clen = currentWord.Length;
+                if (clen >= (int)sizeof(childStr))
+                    clen = sizeof(childStr) - 1;
+                memcpy(childStr, currentWord.TabWord, clen);
+                childStr[clen] = '\0';
+                addChild(root, parentStr, childStr);
+            }
+        }
+
+        fclose(f);
+        return root;
     }
+
     fclose(f);
-    return root;
+    return NULL;
 }
 
 void saveNode(FILE *f, Tree *T)
