@@ -4,6 +4,7 @@
 #include <stdlib.h>
 #include "adt/adt-sederhana/adt-sederhana.h"
 #include "adt/adt-list-linier/list-linier.h"
+#include "adt/adt-tree/adt-tree.h"
 #include "utils/mesin/mesinkata.h"
 #include "utils/wordutils.h"
 
@@ -12,31 +13,31 @@
  * @param commentID
  * @param CommentList
  */
-boolean isUniqueCommentID(int commentID, CommentList commentList);
+boolean isUniqueCommentID(int commentID, Tree *commentTree);
 
 /**
  * @brief Mengenerate sebuah commentID yang dijamin unik dengan commentID >= 1.
  * @param commentList
  */
 
-int generateCommentID(CommentList commentList);
+int generateCommentID(Tree *commentTree);
 
 /**
  * @brief Menambahkan sebuah comment ke dalam CommentList.
  * @param commentList
  * @param commentNew
  */
-void addCommentList(Comment commentNew, CommentList *commentList);
+void addCommentList(Comment commentNew, Tree **commentTree);
 
 /**
  * @brief Menghapus komentar (dan reply-nya) dari CommentList berdasarkan commentID
  */
-void deleteCommentList(int commentID, CommentList *commentList);
+void deleteCommentList(int commentID, Tree **commentTree);
 
 /**
  * @brief Menghapus komentar (atau menolak jika post/comment tidak valid)
  */
-void deleteCommentReply(char *postID, int commentID, User creatorCredential, CommentList *commentList, PostList postList);
+void deleteCommentReply(char *postID, int commentID, User creatorCredential, Tree **commentTree, PostList postList);
 
 /**
  * @brief Menambahkan sebuah comment terhadap suatu post (jika commentID = -1) ATAU menambahkan sebuah reply terhadap suatu komentar (jika commentID != -1 dan komentar ada).
@@ -46,5 +47,5 @@ void deleteCommentReply(char *postID, int commentID, User creatorCredential, Com
  * @param commentList
  * @param postList
  */
-void addCommentReply(char *postID, int commentID, User creatorCredential, CommentList *commentList, PostList postList);
+void addCommentReply(char *postID, int commentID, User creatorCredential, Tree **commentTree, PostList postList);
 #endif

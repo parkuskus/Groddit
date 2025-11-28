@@ -9,6 +9,21 @@
 // This driver creates minimal PostList and CommentList structures,
 // then allows the user to test addCommentReply and deleteCommentReply interactively.
 
+// helper to print all comments stored in a Tree (skips dummy root id==0)
+static void printTreeComments(Tree *T)
+{
+    if (T == NULL)
+        return;
+    if (T->data.commentId != 0)
+    {
+        Comment c = T->data;
+        printf("  #%d post=%s author=%s parent=%d text=%s\n",
+               c.commentId, c.postId, c.authorId, c.parentCommentId, c.content);
+    }
+    for (int i = 0; i < T->numChildren; ++i)
+        printTreeComments(T->children[i]);
+}
+
 /*
 run the following command to test comment_reply.c
 
@@ -56,9 +71,8 @@ int main(void)
     ePost4.Element.post = p4;
     insertLast(&posts.postList, ePost4);
 
-    // Prepare an empty CommentList
-    CommentList comments;
-    comments.commentList = NULL;
+    // Prepare an empty comment tree (uses Tree ADT)
+    Tree *comments = NULL;
 
     // Pre-populate comments for testing
     // Three top-level comments and one reply
@@ -87,28 +101,28 @@ int main(void)
     printf("Test 2: author (USER2) deletes comment #2 (expect success)\n");
     deleteCommentReply("P001", 2, u2, &comments, posts);
 
-    // Show comments after test 2
+    // Show comments after test 2 (traverse tree and print nodes)
     printf("After Test 2, comments:\n");
-    List pnode_after = comments.commentList;
-    while (pnode_after != NULL)
+    if (comments == NULL)
     {
-        Comment c = pnode_after->info.Element.comment;
-        printf("  #%d post=%s author=%s parent=%d text=%s\n",
-               c.commentId, c.postId, c.authorId, c.parentCommentId, c.content);
-        pnode_after = NEXT(pnode_after);
+        printf("(no comments)\n");
+    }
+    else
+    {
+        printTreeComments(comments);
     }
 
     // Test 3: cascading delete — USER1 deletes comment #1 which has reply #4
     printf("Test 3: cascading delete by USER1 on comment #1 (expect #1 and its replies removed)\n");
     deleteCommentReply("P001", 1, u, &comments, posts);
     printf("After Test 3, comments:\n");
-    pnode_after = comments.commentList;
-    while (pnode_after != NULL)
+    if (comments == NULL)
     {
-        Comment c = pnode_after->info.Element.comment;
-        printf("  #%d post=%s author=%s parent=%d text=%s\n",
-               c.commentId, c.postId, c.authorId, c.parentCommentId, c.content);
-        pnode_after = NEXT(pnode_after);
+        printf("(no comments)\n");
+    }
+    else
+    {
+        printTreeComments(comments);
     }
 
     printf("=== End automated tests ===\n\n");
@@ -159,18 +173,10 @@ int main(void)
             char idStr[32];
             wordToString(&currentWord, idStr, sizeof(idStr));
             int cid = atoi(idStr);
-            // check existence of comment before calling delete
+            // check existence using tree helper
             boolean exists = false;
-            List scan = comments.commentList;
-            while (scan != NULL)
-            {
-                if (scan->info.Element.comment.commentId == cid)
-                {
-                    exists = true;
-                    break;
-                }
-                scan = NEXT(scan);
-            }
+            if (comments != NULL)
+                exists = !isUniqueCommentID(cid, comments);
             deleteCommentReply(postID, cid, u, &comments, posts);
             if (!exists)
             {
@@ -179,22 +185,15 @@ int main(void)
         }
         else if (myStrCmp(cmd, "LIST") == 0)
         {
-            // Iterate comments and print basic info
-            List pnode = comments.commentList;
-            if (pnode == NULL)
+            // Iterate comments and print basic info using tree traversal
+            if (comments == NULL)
             {
                 printf("(no comments)\n");
             }
             else
             {
                 printf("Comments:\n");
-                while (pnode != NULL)
-                {
-                    Comment c = pnode->info.Element.comment;
-                    printf("  #%d post=%s author=%s parent=%d text=%s\n",
-                           c.commentId, c.postId, c.authorId, c.parentCommentId, c.content);
-                    pnode = NEXT(pnode);
-                }
+                printTreeComments(comments);
             }
         }
         else if (myStrCmp(cmd, "QUIT") == 0)
