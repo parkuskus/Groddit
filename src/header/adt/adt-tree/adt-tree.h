@@ -8,22 +8,22 @@ dan Children yang merupakan tree juga.
 */
 
 typedef struct Tree{
-    char data; // Untuk sekarang, digunakan char
+    char *data; // Untuk sekarang, digunakan char
     int numChildren;
     struct Tree **children;
 }Tree;
 
-Tree* createTree(char c);
+Tree* createTree(char *c);
 /*
 Menkonstruksi sebuah Tree kosong (data kosong, numChildren = 0 dan Children = NULL)
 */
 
-Tree* foundTree(Tree *T,char p);
+Tree* foundTree(Tree *T,char *p);
 /*
 Mencari lokasi Tree dengan parent p
 */
 
-Tree* addChild(Tree *T, char parent, char newChild);
+Tree* addChild(Tree *T, char *parent, char *newChild);
 /*
 Menambahkan child pada titik data tertentu. 
 */
@@ -38,7 +38,7 @@ void deleteSubTree(Tree*T);
 Prosedur untuk menghapus sub pohon T
 */
 
-Tree* removeTree(Tree *T, char target);
+Tree* removeTree(Tree *T, char *target);
 /*
 Prosedur untuk menghapus subpohon T dengan titik data target
 */
