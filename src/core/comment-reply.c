@@ -111,7 +111,7 @@ void deleteCommentList(int commentID, Tree **commentTree)
 
     Tree *root = *commentTree;
 
-    // If root itself is target -> delete whole tree
+    // If root itself is target, delete whole tree
     if (root->data.commentId == commentID)
     {
         deleteSubTree(root);
@@ -120,7 +120,6 @@ void deleteCommentList(int commentID, Tree **commentTree)
     }
 
     // Recursive helper to find and remove child with commentId
-    // We'll implement a simple recursive loop here
     for (int i = 0; i < root->numChildren; ++i)
     {
         if (root->children[i]->data.commentId == commentID)
@@ -175,7 +174,6 @@ void addCommentReply(char *postID, int commentID, User creatorCredential, Tree *
     }
     else
     {
-        // empty comment
         comment[0] = '\0';
     }
     commentIDNew = generateCommentID(*commentTree);
@@ -257,7 +255,7 @@ void addCommentReply(char *postID, int commentID, User creatorCredential, Tree *
 
 void deleteCommentReply(char *postID, int commentID, User creatorCredential, Tree **commentTree, PostList postList)
 {
-    // Kasus ketika POST ID yang dimasukkan salah
+    // case when POST ID does not exist
     if (!isExistPostID(postID, postList))
     {
         printf("Post yang anda masukkan tidak ada!\n");
@@ -265,7 +263,7 @@ void deleteCommentReply(char *postID, int commentID, User creatorCredential, Tre
     }
     else
     {
-        // Kasus ketika CommentID tidak ada
+        // case when COMMENT ID does not exist
         if (isUniqueCommentID(commentID, *commentTree))
         {
             printf("Comment yang anda masukkan tidak ada!\n");
