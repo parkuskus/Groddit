@@ -12,6 +12,9 @@
 #include "header/utils/mesin/mesinkata.h"
 #include "header/adt/adt-sederhana/datetime.h"
 
+void simulateInput(const char *text) {
+    STARTWORD(INPUT_STRING, (char *)text, NULL);
+}
 
 void addDummyUser(char *id, char *username) {
     User u = makeuser(id, username, "password123", 0, getTimeNow());
@@ -45,12 +48,12 @@ void addDummyPost(char *postId, char *authorId) {
 void addDummyComment(int commentId, char *authorId, char *parentPostId) {
     Comment c = makeComment(
         commentId,
-        parentPostId,    
-        authorId,        
-        -1,              
+        parentPostId,
+        authorId,
+        -1,
         "isi komentar dummy",
-        0,               
-        0                
+        0,
+        0
     );
 
     ElType e;
@@ -59,8 +62,6 @@ void addDummyComment(int commentId, char *authorId, char *parentPostId) {
 
     insertLast(&DB_COMMENTS.commentList, e);
 }
-
-
 
 int main() {
     printf("DRIVER VOTING\n");
@@ -80,44 +81,32 @@ int main() {
     printf("USER001 akan melakukan voting pada POST001 dan komentar 1.\n\n");
 
     printf("Test Upvote POST001\n");
-    {
-        char input[] = "POST001";
-        STARTWORD(STRING_INPUT, input, NULL);
-        handleUpvote();
+    simulateInput("POST001");
+    handleUpvote();
 
-        Address p = DB_POSTS.postList;
-        printf("Post upvotes: %d\n", INFO(p).Element.post.upvotes);
+    Address p = DB_POSTS.postList;
+    printf("Post upvotes: %d\n", INFO(p).Element.post.upvotes);
 
-        Address user2 = DB_USERS.userList->next;
-        printf("USER002 karma: %d\n\n", INFO(user2).Element.user.karma);
-    }
+    Address user2 = DB_USERS.userList->next;
+    printf("USER002 karma: %d\n\n", INFO(user2).Element.user.karma);
 
     printf("Test Downvote Comment 1\n");
-    {
-        char input[] = "1";
-        STARTWORD(STRING_INPUT, input, NULL);
-        handleDownvote();
+    simulateInput("1");
+    handleDownvote();
 
-        Address c = DB_COMMENTS.commentList;
-        printf("Comment downvotes: %d\n", INFO(c).Element.comment.downvotes);
+    Address c = DB_COMMENTS.commentList;
+    printf("Comment downvotes: %d\n", INFO(c).Element.comment.downvotes);
 
-        Address user2 = DB_USERS.userList->next;
-        printf("USER002 karma: %d\n\n", INFO(user2).Element.user.karma);
-    }
+    user2 = DB_USERS.userList->next;
+    printf("USER002 karma: %d\n\n", INFO(user2).Element.user.karma);
 
     printf("Test Unvote POST001\n");
-    {
-        char input[] = "POST001";
-        STARTWORD(STRING_INPUT, input, NULL);
-        handleUnvote();
+    simulateInput("POST001");
+    handleUnvote();
 
-        Address p = DB_POSTS.postList;
-        printf("Post upvotes (after unvote): %d\n", INFO(p).Element.post.upvotes);
+    printf("Post upvotes (after unvote): %d\n", INFO(p).Element.post.upvotes);
+    printf("USER002 karma: %d\n\n", INFO(user2).Element.user.karma);
 
-        Address user2 = DB_USERS.userList->next;
-        printf("USER002 karma: %d\n\n", INFO(user2).Element.user.karma);
-    }
-
-    printf("DRIVER SELESAI \n");
+    printf("DRIVER SELESAI\n");
     return 0;
 }
