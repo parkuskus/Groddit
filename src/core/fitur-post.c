@@ -1,4 +1,7 @@
 #include "core/fitur-post.h"
+#include "core/comment-reply.h"
+#include "core/fitur-subgroddit.h"
+#include "core/profil.h"    
 
 // Fungsi/Prosedur yang perlu diimplementasi:
 /*
@@ -112,7 +115,7 @@ int scanConsoleLower(char* content, int maxLength, int* out){
 int findPostById(PostList *s, char *id){
     if (isEmpty(s->postList))
     {
-        return 0;
+        return -1;
     }
     
     Address p = FIRST(s->postList);
@@ -132,13 +135,13 @@ int findPostById(PostList *s, char *id){
         idx++;
     }
     
-    return 0;
+    return -1;
 }
 
 int findPostBySubgrodditId(PostList *s, char *subgrodditId){
     if (isEmpty(s->postList))
     {
-        return 0;
+        return -1;
     }
     
     Address p = FIRST(s->postList);
@@ -158,7 +161,7 @@ int findPostBySubgrodditId(PostList *s, char *subgrodditId){
         idx++;
     }
     
-    return 0;
+    return -1;
 }
 
 Post* getPostAt(List l, int idx){
@@ -238,10 +241,43 @@ void createPost(SubgrodditList *s, PostList *pl){
 // View
 
 void printSeparator(){
-    printf("========================================\n");
+    printf("=================================\n");
 }
 
-void viewPost(SubgrodditList *sl, PostList *pl){
+void printCommentTree(Tree *node, int level, const char *prefix) {
+    if (node == NULL || node->data.commentId == 0) {
+        if (node != NULL && node->numChildren > 0) {
+            for (int i = 0; i < node->numChildren; i++) {
+                printCommentTree(node->children[i], 0, "");
+            }
+        }
+        return;
+    }
+    
+    Comment c = node->data;
+    
+    if (level == 0) {
+        printf("%d. [%d] (%s) %s\n", c.commentId, c.commentId, 
+               c.authorId ? c.authorId : "Unknown", c.content);
+    } else {
+        printf("%s└── [%d] (%s) %s\n", prefix, c.commentId, 
+               c.authorId ? c.authorId : "Unknown", c.content);
+    }
+    
+    printf("%s    ↑ %d  ↓ %d\n", level > 0 ? prefix : "", c.upvotes, c.downvotes);
+    
+    for (int i = 0; i < node->numChildren; i++) {
+        char newPrefix[256];
+        if (level == 0) {
+            snprintf(newPrefix, sizeof(newPrefix), "   ");
+        } else {
+            snprintf(newPrefix, sizeof(newPrefix), "%s    ", prefix);
+        }
+        printCommentTree(node->children[i], level + 1, newPrefix);
+    }
+}
+
+void viewPost(SubgrodditList *sl, PostList *pl, UserList *ul, Tree *commentTree){
     char id[50];
     int out = 0;
 
@@ -249,7 +285,7 @@ void viewPost(SubgrodditList *sl, PostList *pl){
     scanConsole(id, 3, &out);
 
     int idx = findPostById(pl, id);
-    if (idx == 0) {
+    if (idx == -1) {
         printf("Post dengan ID %s tidak ditemukan\n", id);
         return;
     }
@@ -263,17 +299,41 @@ void viewPost(SubgrodditList *sl, PostList *pl){
     int sgIdx = findSubgrodditById(sl, p->subgrodditId);
     Subgroddit *sg = getSubgrodditAt(sl->subgrodditList, sgIdx);
     
-    // Print User Author, gatau, harus bisa pakai authorId
+    char timeBuffer[100];
+    strftime(timeBuffer, sizeof(timeBuffer), "%Y-%m-%d %H:%M:%S", &(p->createdAt));
+    
     printSeparator();
     printf("[%s] %s\n", sg->name, p->title);
-    printf("oleh: ()\n");
+    printf("oleh: %s (%s)\n", p->authorId ? getUsernameById(*ul, p->authorId) : "Unknown", timeBuffer);
+
     printSeparator();
 
     printf("%s\n\n", p->content);
 
     printf("↑ %d   ↓ %d\n\n", p->upvotes, p->downvotes);
+
+    printf("Komentar:\n");
     
-    // Komentar nanti
+    if (commentTree != NULL) {
+        boolean hasComments = false;
+        
+        if (commentTree->numChildren > 0) {
+            for (int i = 0; i < commentTree->numChildren; i++) {
+                Tree *child = commentTree->children[i];
+                if (child != NULL && child->data.postId != NULL && 
+                    myStrCaseCmp(child->data.postId, id) == 0) {
+                    printCommentTree(child, 0, "");
+                    hasComments = true;
+                }
+            }
+        }
+        
+        if (!hasComments) {
+            printf("Belum ada komentar.\n");
+        }
+    } else {
+        printf("Belum ada komentar.\n");
+    }
 
     printSeparator();
 }
@@ -284,7 +344,7 @@ void viewPost(SubgrodditList *sl, PostList *pl){
 // TO DO: Cari tahu bagaimana User disimpan di main
 // ===== FUNGSI INI MASIH BELUM BISA DIPAKAI =====
 
-void deletePost(PostList *pl, char *currentUserId){
+void deletePost(PostList *pl, char *currentUserId, Tree **commentTree){
     if (isEmpty(pl->postList)){
         printf("Belum ada post yang dapat dihapus.\n");
         return;
@@ -300,17 +360,17 @@ void deletePost(PostList *pl, char *currentUserId){
         printf("ID post tidak boleh kosong.\n");
         return;
     }
-    if (out >= 1){
+    if (out > 1){
         printf("Itu bukanlah ID Post.\nGunakan ID yang benar!\n");
         return;
     }
-    if (myStrNCmp(id,"P",1)){
+    if (myStrNCmp(id,"P",1) != 0){
         printf("Itu bukanlah ID Post.\nGunakan ID yang benar dengan format [PXXX]!\n");
         return;
     }
     
     int idx = findPostById(pl, id);
-    if (idx == 0){
+    if (idx == -1){
         printf("Post [%s] tidak ditemukan!\n", id);
         printf("Anda tidak bisa menghapus fakta bahwa dia tidak dengan mu </3!!\n");
         return;
@@ -328,12 +388,12 @@ void deletePost(PostList *pl, char *currentUserId){
         return;
     }
     
-    char confirmation;
+    char confirmation[10];
     printf("Apakah Anda yakin ingin menghapus post [%s] \"%s\"? (Y/N)\n", id, p->title);
     printf(">> ");
-    confirmation = getchar(); // Jujur apakah ini diperbolehkan?
+    scanConsole(confirmation, 1, &out);
     
-    if (confirmation != 'Y' && confirmation != 'y'){
+    if (out == 0 || (confirmation[0] != 'Y' && confirmation[0] != 'y')){
         printf("Penghapusan dibatalkan.\n");
         return;
     }
@@ -350,6 +410,11 @@ void deletePost(PostList *pl, char *currentUserId){
     
     if (postAddress != NULL && INFO(postAddress).data_type == ENUM_TYPE_POST)
     {
+        if (commentTree != NULL)
+        {
+            deleteCommentsByPostId(id, commentTree);
+        }
+        
         freePost(INFO(postAddress).Element.post);
         
         if (prev == NULL)
@@ -367,6 +432,67 @@ void deletePost(PostList *pl, char *currentUserId){
     }
     else
     {
+        printf("Error: Tidak dapat menghapus post.\n");
+    }
+}
+
+// Abstraksi dari deletePost hehe, nanti lihat lagi
+void deletePostById(PostList *pl, char *postId, char *currentUserId, Tree **commentTree, boolean skipConfirmation) {
+    int idx = findPostById(pl, postId);
+    
+    if (idx == -1) {
+        printf("Post dengan ID %s tidak ditemukan.\n", postId);
+        return;
+    }
+    
+    Post *p = getPostAt(pl->postList, idx);
+    if (p == NULL) {
+        printf("Error: Post tidak dapat diakses.\n");
+        return;
+    }
+    
+    if (myStrCmp(p->authorId, currentUserId) != 0) {
+        printf("Anda tidak memiliki izin untuk menghapus post ini.\n");
+        return;
+    }
+    
+    if (!skipConfirmation) {
+        printf("Apakah Anda yakin ingin menghapus post [%s]? (Y/N): ", postId);
+        char confirm = getchar();
+        getchar();
+        if (confirm != 'Y' && confirm != 'y') {
+            printf("Penghapusan dibatalkan.\n");
+            return;
+        }
+    }
+    
+    Address postAddress = FIRST(pl->postList);
+    Address prev = NULL;
+    int currIndex = 0;
+    
+    while (postAddress != NULL && currIndex < idx) {
+        prev = postAddress;
+        postAddress = NEXT(postAddress);
+        currIndex++;
+    }
+    
+    if (postAddress != NULL && INFO(postAddress).data_type == ENUM_TYPE_POST) {
+        if (commentTree != NULL) {
+            deleteCommentsByPostId(postId, commentTree);
+        }
+        
+        freePost(INFO(postAddress).Element.post);
+        
+        if (prev == NULL) {
+            FIRST(pl->postList) = NEXT(postAddress);
+        } else {
+            NEXT(prev) = NEXT(postAddress);
+        }
+        
+        free(postAddress);
+        
+        printf("Post [%s] dan seluruh komentar terkait berhasil dihapus.\n", postId);
+    } else {
         printf("Error: Tidak dapat menghapus post.\n");
     }
 }
