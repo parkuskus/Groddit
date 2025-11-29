@@ -2,6 +2,21 @@
 #include <stdlib.h>
 #include <stdio.h>
 
+//=== PREDIKAT ===
+int isValidSubgrodditName(char *name) {
+    if (name == NULL || myStrLen(name) < 3) {
+        return 0;
+    }
+    
+    if (myStrNCmp(name, "r/", 2) != 0) {
+        return 0;
+    }
+    
+    // Cek alfanumerik
+    
+    return 1;
+}
+
 //=== KONSTRUKTOR ===
 
 Subgroddit makeSubgroddit(char *subgrodditId, char *name)
