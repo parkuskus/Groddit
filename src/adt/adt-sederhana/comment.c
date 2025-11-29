@@ -1,4 +1,4 @@
-#include "../../header/adt/adt-sederhana/comment.h"
+#include "adt/adt-sederhana/comment.h"
 #include <stdlib.h>
 #include <stdio.h>
 

@@ -1,6 +1,6 @@
 #include <stdio.h>
 #include <stdlib.h>
-#include "..\..\header\adt\adt-list-linier\list-linier.h"
+#include "adt/adt-list-linier/list-linier.h"
 
 Address newNode(ElType val)
 {
@@ -187,7 +187,7 @@ void displayEltype(ElType element)
         displaySocial(element.Element.social);
         break;
 
-    case ENUM_TYPE_SUBGGRODDIT:
+    case ENUM_TYPE_SUBGRODDIT:
         displaySubgroddit(element.Element.subgroddit);
         break;
 
@@ -323,7 +323,7 @@ boolean isEqualElType(ElType x1, ElType x2)
             return isEqualSocial(x1.Element.social, x2.Element.social);
             break;
 
-        case ENUM_TYPE_SUBGGRODDIT:
+        case ENUM_TYPE_SUBGRODDIT:
             return isEqualSubgroddit(x1.Element.subgroddit, x2.Element.subgroddit);
             break;
 

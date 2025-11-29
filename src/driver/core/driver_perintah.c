@@ -1,12 +1,12 @@
 #include <stdio.h>
 
-#include "header/utils/mesin/mesinkata.h"
-#include "header/utils/stringutils.h"
-#include "header/utils/wordutils.h"
+#include "utils/mesin/mesinkata.h"
+#include "utils/stringutils.h"
+#include "utils/wordutils.h"
 
-#include "header/core/database.h"
-#include "header/core/perintah.h"   
-#include "header/core/pengguna.h"   
+#include "core/database.h"
+#include "core/perintah.h"
+#include "core/pengguna.h"
 
 int main() {
     printf("DRIVER PERINTAH\n");

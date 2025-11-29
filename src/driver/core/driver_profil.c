@@ -1,8 +1,8 @@
 #include <stdio.h>
 #include <stdlib.h>
-#include "header/adt/adt-list-linier/list-linier.h"
-#include "header/adt/adt-sederhana/adt-sederhana.h"
-#include "header/core/profil.h"
+#include "adt/adt-list-linier/list-linier.h"
+#include "adt/adt-sederhana/adt-sederhana.h"
+#include "core/profil.h"
 
 // Perintah untuk menjalankan driver test
 // cd 'C:\Users\aufar\OneDrive\Dokumen\if2110-tubes-2025-k02-k-1'; gcc -I src -I src/header -o .\driver_profil.exe src\driver\core\driver_profil.c src\core\profil.c src\adt\adt-list-linier\list-linier.c src\adt\adt-sederhana\user.c src\adt\adt-sederhana\post.c src\adt\adt-sederhana\comment.c src\adt\adt-sederhana\vote.c src\adt\adt-sederhana\social.c src\adt\adt-sederhana\subgroddit.c src\adt\adt-sederhana\datetime.c src\adt\adt-graph\adt-graph.c src\utils\string\stringOperation.c src\utils\mesin\mesinkata.c src\utils\mesin\mesinkarakter.c; .\driver_profil.exe

@@ -1,4 +1,4 @@
-#include "../../header/utils/string/stringOperation.h"
+#include "utils/string/stringOperation.h"
 
 int str_length(const char *s) {
     int len = 0;

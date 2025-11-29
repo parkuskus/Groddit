@@ -1,11 +1,12 @@
 #ifndef FITURPOST_H
 #define FITURPOST_H
 
-#include "../adt/adt-list-linier/list-linier.h"
-#include "../core/fitur-subgroddit.h"
-#include "../utils/mesin/mesinkata.h"
-#include "../utils/stringutils.h"
-#include "../utils/wordutils.h"
+#include "adt/adt-list-linier/list-linier.h"
+#include "adt/adt-tree/adt-tree.h"
+#include "core/fitur-subgroddit.h"
+#include "utils/mesin/mesinkata.h"
+#include "utils/stringutils.h"
+#include "utils/wordutils.h"
 #include <stdio.h>
 #include <stdlib.h>
 #include <time.h>
@@ -31,9 +32,10 @@ void createPost(SubgrodditList *s, PostList *pl);
 // TextUI
 void printSeparator();
 
-void viewPost(SubgrodditList *sl, PostList *pl);
+void viewPost(SubgrodditList *sl, PostList *pl, UserList *ul, Tree *commentTree);
 
 // ===== FUNGSI INI MASIH BELUM BISA DIPAKAI =====
-void deletePost(PostList *pl, char *currentUserId);
+void deletePost(PostList *pl, char *currentUserId, Tree **commentTree);
+void deletePostById(PostList *pl, char *postId, char *currentUserId, Tree **commentTree, boolean skipConfirmation);
 
 #endif

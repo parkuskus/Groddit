@@ -1,4 +1,4 @@
-#include "..\header\utils\wordutils.h"
+#include "utils/wordutils.h"
 
 void wordToString(Word *w, char *out, int outSize) {
     if (outSize <= 0){

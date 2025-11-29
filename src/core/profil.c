@@ -35,6 +35,20 @@ void copyProfil(UserList l, char *usernameSearch, User *user)
     }
 }
 
+char* getUsernameById(UserList l, char *userId)
+{
+    List p = l.userList;
+    while (p != NULL)
+    {
+        if (strcmp(p->info.Element.user.userId, userId) == 0)
+        {
+            return p->info.Element.user.username;
+        }
+        p = NEXT(p);
+    }
+    return "Unknown";
+}
+
 int hitungComment(CommentList l, User userSearch)
 {
     List p = l.commentList;

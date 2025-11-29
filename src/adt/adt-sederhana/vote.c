@@ -1,4 +1,4 @@
-#include "../../header/adt/adt-sederhana/vote.h"
+#include "adt/adt-sederhana/vote.h"
 #include <stdlib.h>
 #include <stdio.h>
 

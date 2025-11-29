@@ -6,15 +6,15 @@
 #ifndef LISTLINIER_H
 #define LISTLINIER_H
 
-#include "..\..\boolean.h"
-#include "..\adt-sederhana\adt-sederhana.h"
+#include "boolean.h"
+#include "adt/adt-sederhana/adt-sederhana.h"
 
 /* Definisi Node : */
 
 #define ENUM_TYPE_POST 0
 #define ENUM_TYPE_COMMENT 1
 #define ENUM_TYPE_SOCIAL 2
-#define ENUM_TYPE_SUBGGRODDIT 3
+#define ENUM_TYPE_SUBGRODDIT 3
 #define ENUM_TYPE_USER 4
 #define ENUM_TYPE_VOTE 5
 #define ENUM_TYPE_INT 6
