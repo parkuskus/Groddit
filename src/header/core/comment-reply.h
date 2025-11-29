@@ -35,6 +35,11 @@ void addCommentList(Comment commentNew, Tree **commentTree);
 void deleteCommentList(int commentID, Tree **commentTree);
 
 /**
+ * @brief Menghapus semua komentar yang terkait dengan postID tertentu
+ */
+void deleteCommentsByPostId(char *postID, Tree **commentTree);
+
+/**
  * @brief Menghapus komentar (atau menolak jika post/comment tidak valid)
  */
 void deleteCommentReply(char *postID, int commentID, User creatorCredential, Tree **commentTree, PostList postList);
