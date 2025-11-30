@@ -6,23 +6,21 @@
 #include "header/adt/adt-sederhana/user.h"
 #include "header/adt/adt-sederhana/post.h"
 #include "header/adt/adt-sederhana/comment.h"
-#include "header/adt/adt-list-linier/list-linier.h"
-#include "header/utils/stringutils.h"
-#include "header/utils/wordutils.h"
-#include "header/utils/mesin/mesinkata.h"
 #include "header/adt/adt-sederhana/datetime.h"
+#include "header/adt/adt-list-linier/list-linier.h"
+#include "header/adt/adt-tree/adt-tree.h"
+#include "header/utils/mesin/mesinkata.h"
+#include "header/utils/stringutils.h"
 
 void simulateInput(const char *text) {
-    STARTWORD(INPUT_STRING, (char *)text, NULL);
+    STARTWORD(STRING_INPUT, (char *)text, NULL);
 }
 
 void addDummyUser(char *id, char *username) {
     User u = makeuser(id, username, "password123", 0, getTimeNow());
-
     ElType e;
     e.data_type = ENUM_TYPE_USER;
     e.Element.user = u;
-
     insertLast(&DB_USERS.userList, e);
 }
 
@@ -37,11 +35,9 @@ void addDummyPost(char *postId, char *authorId) {
         0,
         0
     );
-
     ElType e;
     e.data_type = ENUM_TYPE_POST;
     e.Element.post = p;
-
     insertLast(&DB_POSTS.postList, e);
 }
 
@@ -56,11 +52,11 @@ void addDummyComment(int commentId, char *authorId, char *parentPostId) {
         0
     );
 
-    ElType e;
-    e.data_type = ENUM_TYPE_COMMENT;
-    e.Element.comment = c;
-
-    insertLast(&DB_COMMENTS.commentList, e);
+    if (DB_COMMENTS.commentTree == NULL) {
+        DB_COMMENTS.commentTree = createTreeFromComment(c);
+    } else {
+        addChildToTreeNode(DB_COMMENTS.commentTree, c);
+    }
 }
 
 int main() {
@@ -84,28 +80,69 @@ int main() {
     simulateInput("POST001");
     handleUpvote();
 
-    Address p = DB_POSTS.postList;
-    printf("Post upvotes: %d\n", INFO(p).Element.post.upvotes);
+    Address firstPostAddr = DB_POSTS.postList;
+    if (firstPostAddr != NULL) {
+        printf("Post upvotes: %d\n", INFO(firstPostAddr).Element.post.upvotes);
+    } else {
+        printf("Post tidak ditemukan di DB_POSTS.\n");
+    }
 
-    Address user2 = DB_USERS.userList->next;
-    printf("USER002 karma: %d\n\n", INFO(user2).Element.user.karma);
+    Address uaddr = DB_USERS.userList;
+    if (uaddr != NULL) {
+        Address next = NEXT(uaddr);
+        if (next != NULL) {
+            printf("USER002 karma: %d\n\n", INFO(next).Element.user.karma);
+        } else {
+            printf("USER002 tidak ditemukan di DB_USERS.\n\n");
+        }
+    } else {
+        printf("DB_USERS kosong.\n\n");
+    }
 
     printf("Test Downvote Comment 1\n");
     simulateInput("1");
     handleDownvote();
 
-    Address c = DB_COMMENTS.commentList;
-    printf("Comment downvotes: %d\n", INFO(c).Element.comment.downvotes);
+    if (DB_COMMENTS.commentTree != NULL) {
+        Tree *root = DB_COMMENTS.commentTree;
+        Tree *firstCommentNode = NULL;
+        if (root->numChildren > 0) {
+            firstCommentNode = root->children[0];
+        }
+        if (firstCommentNode != NULL) {
+            printf("Comment downvotes: %d\n", firstCommentNode->data.downvotes);
+        } else {
+            printf("Comment node tidak ditemukan di tree.\n");
+        }
+    } else {
+        printf("DB_COMMENTS.commentTree kosong.\n");
+    }
 
-    user2 = DB_USERS.userList->next;
-    printf("USER002 karma: %d\n\n", INFO(user2).Element.user.karma);
+    uaddr = DB_USERS.userList;
+    if (uaddr != NULL) {
+        Address next = NEXT(uaddr);
+        if (next != NULL) {
+            printf("USER002 karma: %d\n\n", INFO(next).Element.user.karma);
+        } else {
+            printf("USER002 tidak ditemukan di DB_USERS.\n\n");
+        }
+    }
 
     printf("Test Unvote POST001\n");
     simulateInput("POST001");
     handleUnvote();
 
-    printf("Post upvotes (after unvote): %d\n", INFO(p).Element.post.upvotes);
-    printf("USER002 karma: %d\n\n", INFO(user2).Element.user.karma);
+    if (firstPostAddr != NULL) {
+        printf("Post upvotes (after unvote): %d\n", INFO(firstPostAddr).Element.post.upvotes);
+    }
+
+    uaddr = DB_USERS.userList;
+    if (uaddr != NULL) {
+        Address next = NEXT(uaddr);
+        if (next != NULL) {
+            printf("USER002 karma: %d\n\n", INFO(next).Element.user.karma);
+        }
+    }
 
     printf("DRIVER SELESAI\n");
     return 0;

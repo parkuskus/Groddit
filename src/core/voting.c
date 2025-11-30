@@ -1,27 +1,43 @@
 #include <stdio.h>
 #include <stdlib.h>
-#include <string.h>
-#include <ctype.h>
 
 #include "header/core/voting.h"
 #include "header/core/database.h"
+
 #include "header/utils/mesin/mesinkata.h"
 #include "header/utils/stringutils.h"
 #include "header/utils/wordutils.h"
 
-#include "header/adt/adt-sederhana/user.h"
 #include "header/adt/adt-sederhana/post.h"
 #include "header/adt/adt-sederhana/comment.h"
 #include "header/adt/adt-sederhana/vote.h"
-#include "header/adt/adt-list-linier/list-linier.h"
+#include "header/adt/adt-tree/adt-tree.h"
 
-static Address findPostById(const char *postId)
-{
+
+static Tree* findCommentNode(Tree *root, int cid) {
+    if (root == NULL) {
+        return NULL;
+    }
+
+    if (root->data.commentId == cid) {
+        return root;
+    }
+
+    for (int i = 0; i < root->numChildren; i++) {
+        Tree *p = findCommentNode(root->children[i], cid);
+        if (p != NULL) {
+            return p;
+        }
+    }
+
+    return NULL;
+}
+
+
+static Address findPostNode(const char *pid) {
     Address p = DB_POSTS.postList;
-    while (p != NULL)
-    {
-        if (myStrCmp(INFO(p).Element.post.postId, postId) == 0)
-        {
+    while (p != NULL) {
+        if (myStrCmp(INFO(p).Element.post.postId, pid) == 0) {
             return p;
         }
         p = NEXT(p);
@@ -29,308 +45,283 @@ static Address findPostById(const char *postId)
     return NULL;
 }
 
-static Address findCommentById(const char *commentIdStr)
-{
-    int id = atoi(commentIdStr);
-    Address p = DB_COMMENTS.commentList;
-    while (p != NULL)
-    {
-        if (INFO(p).Element.comment.commentId == id)
-        {
-            return p;
+static void applyUpvote(const char *id, int isPost) {
+    if (isPost) {
+        Address p = findPostNode(id);
+        if (p == NULL) {
+            return;
         }
-        p = NEXT(p);
+
+        INFO(p).Element.post.upvotes++;
+
+        Address u = findUserById(INFO(p).Element.post.authorId);
+        if (u != NULL) {
+            INFO(u).Element.user.karma++;
+        }
+
+        return;
     }
-    return NULL;
+
+    int cid = atoi(id);
+    Tree *node = findCommentNode(DB_COMMENTS.commentTree, cid);
+    if (node == NULL) {
+        return;
+    }
+
+    node->data.upvotes++;
+
+    Address a = findUserById(node->data.authorId);
+    if (a != NULL) {
+        INFO(a).Element.user.karma++;
+    }
 }
 
-static Address findUserById(const char *userId)
-{
-    Address p = DB_USERS.userList;
-    while (p != NULL)
-    {
-        if (myStrCmp(INFO(p).Element.user.userId, userId) == 0)
-        {
-            return p;
+
+static void applyDownvote(const char *id, int isPost) {
+    if (isPost) {
+        Address p = findPostNode(id);
+        if (p == NULL) {
+            return;
         }
-        p = NEXT(p);
+
+        INFO(p).Element.post.downvotes++;
+
+        Address u = findUserById(INFO(p).Element.post.authorId);
+        if (u != NULL) {
+            INFO(u).Element.user.karma--;
+        }
+
+        return;
     }
-    return NULL;
+
+    int cid = atoi(id);
+    Tree *node = findCommentNode(DB_COMMENTS.commentTree, cid);
+    if (node == NULL) {
+        return;
+    }
+
+    node->data.downvotes++;
+
+    Address a = findUserById(node->data.authorId);
+    if (a != NULL) {
+        INFO(a).Element.user.karma--;
+    }
 }
 
-static int findVoteIndex(const char *userId, const char *targetId, Address *outNode)
-{
+
+static void undoUpvote(const char *id, int isPost) {
+    if (isPost) {
+        Address p = findPostNode(id);
+        if (p == NULL) {
+            return;
+        }
+
+        if (INFO(p).Element.post.upvotes > 0) {
+            INFO(p).Element.post.upvotes--;
+        }
+
+        Address u = findUserById(INFO(p).Element.post.authorId);
+        if (u != NULL) {
+            INFO(u).Element.user.karma--;
+        }
+
+        return;
+    }
+
+    int cid = atoi(id);
+    Tree *node = findCommentNode(DB_COMMENTS.commentTree, cid);
+    if (node == NULL) {
+        return;
+    }
+
+    if (node->data.upvotes > 0) {
+        node->data.upvotes--;
+    }
+
+    Address a = findUserById(node->data.authorId);
+    if (a != NULL) {
+        INFO(a).Element.user.karma--;
+    }
+}
+
+
+static void undoDownvote(const char *id, int isPost) {
+    if (isPost) {
+        Address p = findPostNode(id);
+        if (p == NULL) {
+            return;
+        }
+
+        if (INFO(p).Element.post.downvotes > 0) {
+            INFO(p).Element.post.downvotes--;
+        }
+
+        Address u = findUserById(INFO(p).Element.post.authorId);
+        if (u != NULL) {
+            INFO(u).Element.user.karma++;
+        }
+
+        return;
+    }
+
+    int cid = atoi(id);
+    Tree *node = findCommentNode(DB_COMMENTS.commentTree, cid);
+    if (node == NULL) {
+        return;
+    }
+
+    if (node->data.downvotes > 0) {
+        node->data.downvotes--;
+    }
+
+    Address a = findUserById(node->data.authorId);
+    if (a != NULL) {
+        INFO(a).Element.user.karma++;
+    }
+}
+
+static int isPost(const char *id) {
+    return findPostNode(id) != NULL;
+}
+
+static int isComment(const char *id) {
+    int cid = atoi(id);
+    if (cid <= 0) {
+        return 0;
+    }
+    return findCommentNode(DB_COMMENTS.commentTree, cid) != NULL;
+}
+
+static void execVote(const char *vtype) {
+    if (!DB_SESSION.isLoggedIn) {
+        printf("Anda harus login!\n");
+        return;
+    }
+
+    printf("Masukkan ID target:\n>> ");
+    STARTWORD(USER_INPUT, NULL, NULL);
+
+    char id[128];
+    wordToString(&currentWord, id, sizeof(id));
+
+    int a = isPost(id);
+    int b = isComment(id);
+
+    if (!a && !b) {
+        printf("Target %s tidak ditemukan!\n", id);
+        return;
+    }
+
+    if (a) {
+        Address p = findPostNode(id);
+        if (myStrCmp(INFO(p).Element.post.authorId,
+                     DB_SESSION.LoggedUser.userId) == 0) {
+            printf("Tidak boleh vote post sendiri!\n");
+            return;
+        }
+    } else {
+        int cid = atoi(id);
+        Tree *C = findCommentNode(DB_COMMENTS.commentTree, cid);
+        if (myStrCmp(C->data.authorId,
+                     DB_SESSION.LoggedUser.userId) == 0) {
+            printf("Tidak boleh vote komentar sendiri!\n");
+            return;
+        }
+    }
+
     Address p = DB_VOTES.voteList;
     int idx = 0;
-    while (p != NULL)
-    {
+    Address found = NULL;
+
+    while (p != NULL) {
         Vote v = INFO(p).Element.vote;
-        if (myStrCmp(v.userId, userId) == 0 && myStrCmp(v.targetId, targetId) == 0)
-        {
-            if (outNode != NULL)
-            {
-                *outNode = p;
-            }
-            return idx;
+
+        if (myStrCmp(v.userId, DB_SESSION.LoggedUser.userId) == 0 &&
+            myStrCmp(v.targetId, id) == 0) {
+
+            found = p;
+            break;
         }
+
         p = NEXT(p);
         idx++;
     }
-    if (outNode != NULL)
-    {
-        *outNode = NULL;
-    }
-    return -1;
-}
 
-static void applyUpvoteToTarget(const char *targetId)
-{
-    Address p = findPostById(targetId);
-    if (p != NULL)
-    {
-        INFO(p).Element.post.upvotes++;
-        Address a = findUserById(INFO(p).Element.post.authorId);
-        if (a != NULL)
-        {
-            INFO(a).Element.user.karma++;
-        }
-        return;
-    }
-
-    Address c = findCommentById(targetId);
-    if (c != NULL)
-    {
-        INFO(c).Element.comment.upvotes++;
-        Address a = findUserById(INFO(c).Element.comment.authorId);
-        if (a != NULL)
-        {
-            INFO(a).Element.user.karma++;
-        }
-    }
-}
-
-static void applyDownvoteToTarget(const char *targetId)
-{
-    Address p = findPostById(targetId);
-    if (p != NULL)
-    {
-        INFO(p).Element.post.downvotes++;
-        Address a = findUserById(INFO(p).Element.post.authorId);
-        if (a != NULL)
-        {
-            INFO(a).Element.user.karma--;
-        }
-        return;
-    }
-
-    Address c = findCommentById(targetId);
-    if (c != NULL)
-    {
-        INFO(c).Element.comment.downvotes++;
-        Address a = findUserById(INFO(c).Element.comment.authorId);
-        if (a != NULL)
-        {
-            INFO(a).Element.user.karma--;
-        }
-    }
-}
-
-static void undoUpvoteOnTarget(const char *targetId)
-{
-    Address p = findPostById(targetId);
-    if (p != NULL)
-    {
-        if (INFO(p).Element.post.upvotes > 0)
-        {
-            INFO(p).Element.post.upvotes--;
-        }
-        Address a = findUserById(INFO(p).Element.post.authorId);
-        if (a != NULL)
-        {
-            INFO(a).Element.user.karma--;
-        }
-        return;
-    }
-
-    Address c = findCommentById(targetId);
-    if (c != NULL)
-    {
-        if (INFO(c).Element.comment.upvotes > 0)
-        {
-            INFO(c).Element.comment.upvotes--;
-        }
-        Address a = findUserById(INFO(c).Element.comment.authorId);
-        if (a != NULL)
-        {
-            INFO(a).Element.user.karma--;
-        }
-    }
-}
-
-static void undoDownvoteOnTarget(const char *targetId)
-{
-    Address p = findPostById(targetId);
-    if (p != NULL)
-    {
-        if (INFO(p).Element.post.downvotes > 0)
-        {
-            INFO(p).Element.post.downvotes--;
-        }
-        Address a = findUserById(INFO(p).Element.post.authorId);
-        if (a != NULL)
-        {
-            INFO(a).Element.user.karma++;
-        }
-        return;
-    }
-
-    Address c = findCommentById(targetId);
-    if (c != NULL)
-    {
-        if (INFO(c).Element.comment.downvotes > 0)
-        {
-            INFO(c).Element.comment.downvotes--;
-        }
-        Address a = findUserById(INFO(c).Element.comment.authorId);
-        if (a != NULL)
-        {
-            INFO(a).Element.user.karma++;
-        }
-    }
-}
-
-static void execVote(const char *type)
-{
-    if (!DB_SESSION.isLoggedIn)
-    {
-        printf("Anda harus login untuk melakukan voting!\n");
-        return;
-    }
-
-    printf("Masukkan ID target:\n");
-    STARTWORD(USER_INPUT, NULL, NULL);
-
-    char targetId[256];
-    wordToString(&currentWord, targetId, sizeof(targetId));
-
-    Address postNode = findPostById(targetId);
-    Address commentNode = findCommentById(targetId);
-
-    if (postNode == NULL && commentNode == NULL)
-    {
-        printf("Target %s tidak ditemukan.\n", targetId);
-        return;
-    }
-
-    const char *userId = DB_SESSION.LoggedUser.userId;
-    if (postNode != NULL)
-    {
-        if (myStrCmp(INFO(postNode).Element.post.authorId, userId) == 0)
-        {
-            printf("Anda tidak dapat memberikan vote pada konten milik Anda sendiri!\n");
-            return;
-        }
-    }
-    else 
-    {
-        if (myStrCmp(INFO(commentNode).Element.comment.authorId, userId) == 0)
-        {
-            printf("Anda tidak dapat memberikan vote pada konten milik Anda sendiri!\n");
-            return;
-        }
-    }
-
-    Address voteNode = NULL;
-    int idx = findVoteIndex(userId, targetId, &voteNode);
-
-    if (myStrCmp(type, "UNVOTE") == 0)
-    {
-        if (idx == -1)
-        {
-            printf("Anda belum memberikan vote pada target ini.\n");
+    if (myStrCmp(vtype, "UNVOTE") == 0) {
+        if (found == NULL) {
+            printf("Anda belum vote.\n");
             return;
         }
 
-        Vote v = INFO(voteNode).Element.vote;
-        if (myStrCmp(v.voteType, "UP") == 0)
-        {
-            undoUpvoteOnTarget(targetId);
-        }
-        else
-        {
-            undoDownvoteOnTarget(targetId);
+        if (myStrCmp(INFO(found).Element.vote.voteType, "UP") == 0) {
+            undoUpvote(id, a);
+        } else {
+            undoDownvote(id, a);
         }
 
-        ElType removed;
-        deleteAt(&DB_VOTES.voteList, idx, &removed);
-        freeVote(removed.Element.vote);
+        ElType del;
+        deleteAt(&DB_VOTES.voteList, idx, &del);
+        freeVote(del.Element.vote);
 
-        printf("Vote berhasil dicabut.\n");
+        printf("Vote dicabut!\n");
         return;
     }
 
-    if (idx != -1)
-    {
-        Vote *existing = &INFO(voteNode).Element.vote;
+    if (found != NULL) {
+        char *old = INFO(found).Element.vote.voteType;
 
-        if (myStrCmp(existing->voteType, (char *) type) == 0)
-        {
+        if (myStrCmp(old, vtype) == 0) {
             printf("Anda sudah memberikan vote yang sama.\n");
             return;
         }
 
-        if (myStrCmp(existing->voteType, "UP") == 0)
-        {
-            undoUpvoteOnTarget(targetId);
-        }
-        else
-        {
-            undoDownvoteOnTarget(targetId);
+        if (myStrCmp(old, "UP") == 0) {
+            undoUpvote(id, a);
+        } else {
+            undoDownvote(id, a);
         }
 
-        if (myStrCmp(type, "UP") == 0)
-        {
-            applyUpvoteToTarget(targetId);
-        }
-        else
-        {
-            applyDownvoteToTarget(targetId);
+        if (myStrCmp(vtype, "UP") == 0) {
+            applyUpvote(id, a);
+        } else {
+            applyDownvote(id, a);
         }
 
-        setVoteType(existing, (char *) type);
-        printf("Vote berhasil diperbarui!\n");
+        setVoteType(&INFO(found).Element.vote, (char*)vtype);
+
+        printf("Vote diperbarui!\n");
         return;
     }
 
-    Vote vnew = makeVote((char *) userId, (char *) (postNode != NULL ? "POST" : "COMMENT"), (char *) targetId, (char *) type);
+    Vote v = makeVote(
+        DB_SESSION.LoggedUser.userId,
+        a ? "POST" : "COMMENT",
+        id,
+        (char*)vtype
+    );
+
     ElType e;
     e.data_type = ENUM_TYPE_VOTE;
-    e.Element.vote = vnew;
+    e.Element.vote = v;
     insertLast(&DB_VOTES.voteList, e);
 
-    if (myStrCmp(type, "UP") == 0)
-    {
-        applyUpvoteToTarget(targetId);
-    }
-    else
-    {
-        applyDownvoteToTarget(targetId);
+    if (myStrCmp(vtype, "UP") == 0) {
+        applyUpvote(id, a);
+    } else {
+        applyDownvote(id, a);
     }
 
-    printf("Vote berhasil dicatat!\n");
+    printf("Vote dicatat!\n");
 }
 
-void handleUpvote()
-{
+void handleUpvote() {
     execVote("UP");
 }
 
-void handleDownvote()
-{
+void handleDownvote() {
     execVote("DOWN");
 }
 
-void handleUnvote()
-{
+void handleUnvote() {
     execVote("UNVOTE");
 }
