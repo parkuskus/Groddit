@@ -1,14 +1,29 @@
 #include <stdio.h>
-#include "header/utils/mesin/mesinkata.h"
+#include "utils/mesin/mesinkata.h"
 
 boolean EndWord;
 Word currentWord;
 
 void IgnoreBlanks()
 {
-    while (currentChar == BLANK || currentChar == '\n' || currentChar == '\r' || currentChar == '\t')
-    {
-        ADV();
+    if (inputMode == USER_INPUT || inputMode == STRING_INPUT){
+        while ( currentChar == BLANK ||
+                currentChar == '\n' || 
+                currentChar == '\r' || 
+                currentChar == '\t')
+        {
+            ADV();
+        }
+    }else{
+        //FILE_INPUT
+        while ( currentChar == ',' || 
+                currentChar == '\n' || 
+                currentChar == '\r' || 
+                currentChar == '\t' ||
+                currentChar == '"')
+        {
+            ADV();
+        }
     }
 }
 
@@ -20,7 +35,6 @@ void STARTWORD(int inputMode, char *stringInput, FILE *fileInput)
         START();
         break;
     case 1:
-
         STARTFromStrings(stringInput);
         break;
     case 2:
@@ -32,7 +46,7 @@ void STARTWORD(int inputMode, char *stringInput, FILE *fileInput)
     }
 
     IgnoreBlanks();
-    if (currentChar == MARK)
+    if (EOP)
     {
         EndWord = true;
     }
@@ -46,7 +60,7 @@ void STARTWORD(int inputMode, char *stringInput, FILE *fileInput)
 void ADVWORD()
 {
     IgnoreBlanks();
-    if (currentChar == MARK)
+    if (EOP)
     {
         EndWord = true;
     }
@@ -60,15 +74,32 @@ void ADVWORD()
 void CopyWord()
 {
     currentWord.Length = 0;
-    while (currentChar != BLANK && currentChar != MARK)
-    {
-        if (currentWord.Length < NMax)
+    if (inputMode == USER_INPUT || inputMode == STRING_INPUT){
+        while ( currentChar != BLANK && 
+                currentChar != MARK && 
+                currentChar != '\n' && 
+                currentChar != '\r')
         {
-            currentWord.TabWord[currentWord.Length++] = currentChar;
+            if (currentWord.Length < NMax)
+            {
+                currentWord.TabWord[currentWord.Length++] = currentChar;
+            }
             ADV();
         }
-        else{
-            break;
+    }else {
+        //inputMode == FILE_INPUT
+        while ( currentChar != '\n' && 
+                currentChar != ',' && 
+                currentChar != '"' && 
+                currentChar != '\r'&&
+                currentChar != MARK)
+        {
+            if (currentWord.Length < NMax)
+            {
+                currentWord.TabWord[currentWord.Length++] = currentChar;
+            }
+            ADV();
         }
+        if (EOP || currentChar == MARK) EndWord = true;
     }
 }
