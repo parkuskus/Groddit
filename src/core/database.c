@@ -1,6 +1,5 @@
 #include <stdio.h>
 #include <stdlib.h>
-
 #include "header/core/database.h"
 
 UserList DB_USERS;
@@ -12,18 +11,18 @@ CommentDB DB_COMMENTS;
 SocialDB DB_SOCIAL;
 VoteDB DB_VOTES;
 
-
 void init_database() {
-    CreateList(&DB_USERS.userList);
 
+    CreateList(&DB_USERS.userList);
     DB_SESSION.isLoggedIn = 0;
-    if (GLOBAL_USER_ID_COUNTER < 1) {
+
+    if (GLOBAL_USER_ID_COUNTER < 1){
         GLOBAL_USER_ID_COUNTER = 1;
     }
 
     CreateList(&DB_POSTS.postList);
 
-    CreateList(&DB_COMMENTS.commentList);
+    DB_COMMENTS.commentTree = NULL;     
 
     CreateList(&DB_SOCIAL.socialList);
 
