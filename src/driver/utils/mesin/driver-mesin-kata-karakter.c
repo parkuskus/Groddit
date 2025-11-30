@@ -7,6 +7,13 @@ void printWord(Word w) {
         putchar(w.TabWord[i]);
     }
 }
+/**
+ * @brief cara menggunakan driver untuk mesin kata-karakter.
+ * gcc -o a ./src/driver/utils/mesin/driver-mesin-kata-karakter.c ./src/utils/mesin/mesinkarakter.c ./src/utils/mesin/mesinkata.c -I src/header
+ * @param namafile nama file yang digunakan harus merupakan alamat absolut dari pemilik laptop
+ * namafile dapat diganti pada line 36, fopen("namafile", "r")
+ */
+
 
 int main() {
     //=== INPUT MODE 3 (STRING_INPUT) === 
