@@ -11,7 +11,6 @@
 #define INPUT_STRING 1
 #define INPUT_FILE 2
 
-
 #define NMax 255
 #define BLANK ' '
 
