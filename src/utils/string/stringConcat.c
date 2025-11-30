@@ -13,10 +13,8 @@ char *strConcat(char *str1, char *str2){
     }
     traverse = 0;
 
-    while (traverse < str_length(str2) - 1){
+    while (traverse < str_length(str2)){
         str3[traverse] = str2[traverse];
     }
-    str3[newStrLen-1] = '\0';
-
     return str3;
 }
