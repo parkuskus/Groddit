@@ -10,6 +10,7 @@ PostDB DB_POSTS;
 CommentDB DB_COMMENTS;
 SocialDB DB_SOCIAL;
 VoteDB DB_VOTES;
+SubgrodditDB DB_SUBGRODDIT;
 
 void init_database()
 {
@@ -27,6 +28,8 @@ void init_database()
     DB_COMMENTS.commentTree = NULL;
 
     DB_SOCIAL.socialGraph = createGraph(0);
+
+    CreateList(&DB_SUBGRODDIT.subgrodditList);
 
     CreateList(&DB_VOTES.voteList);
 

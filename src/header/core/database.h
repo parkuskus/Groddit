@@ -7,6 +7,7 @@
 #include "header/adt/adt-sederhana/post.h"
 #include "header/adt/adt-graph/adt-graph.h"
 #include "header/adt/adt-sederhana/vote.h"
+#include "header/adt/adt-sederhana/subgroddit.h"
 
 extern UserList DB_USERS;
 extern IsLoggedUser DB_SESSION;
@@ -20,11 +21,16 @@ extern PostDB DB_POSTS;
 
 typedef struct
 {
+    List subgrodditList;
+} SubgrodditDB;
+extern SubgrodditDB DB_SUBGRODDIT;
+
+typedef struct
+{
     Tree *commentTree;
 } CommentDB;
 extern CommentDB DB_COMMENTS;
 
-/* Social data stored as a Graph (user-follow relationships) wrapped like other DB_* types */
 typedef struct
 {
     Graph socialGraph;
