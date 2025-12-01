@@ -5,29 +5,34 @@
 #include "header/adt/adt-tree/adt-tree.h"
 #include "header/adt/adt-sederhana/user.h"
 #include "header/adt/adt-sederhana/post.h"
-#include "header/adt/adt-sederhana/social.h"
+#include "header/adt/adt-graph/adt-graph.h"
 #include "header/adt/adt-sederhana/vote.h"
 
 extern UserList DB_USERS;
 extern IsLoggedUser DB_SESSION;
 extern int GLOBAL_USER_ID_COUNTER;
 
-typedef struct {
+typedef struct
+{
     List postList;
 } PostDB;
 extern PostDB DB_POSTS;
 
-typedef struct {
-    Tree *commentTree;      
+typedef struct
+{
+    Tree *commentTree;
 } CommentDB;
 extern CommentDB DB_COMMENTS;
 
-typedef struct {
-    List socialList;
+/* Social data stored as a Graph (user-follow relationships) wrapped like other DB_* types */
+typedef struct
+{
+    Graph socialGraph;
 } SocialDB;
 extern SocialDB DB_SOCIAL;
 
-typedef struct {
+typedef struct
+{
     List voteList;
 } VoteDB;
 extern VoteDB DB_VOTES;
