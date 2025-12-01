@@ -3,8 +3,10 @@
 #include <string.h>
 #include "core/comment-reply.h"
 
-// use Tree-based Comment storage
 #include "adt/adt-tree/adt-tree.h"
+#include "header/utils/mesin/mesinkata.h"
+#include "header/utils/wordutils.h"
+#include "header/core/database.h"
 
 // traverse tree to check uniqueness: return true if unique (not found)
 boolean isUniqueCommentID(int commentID, Tree *commentTree)
@@ -313,4 +315,71 @@ void deleteCommentReply(char *postID, int commentID, User creatorCredential, Tre
             printf("Komentar #%d dan semua reply di bawahnya berhasil dihapus.\n", commentID);
         }
     }
+}
+void handleComment()
+{
+    STARTWORD(USER_INPUT, NULL, NULL);
+    if (EndWord)
+    {
+        printf("Missing arguments. Usage: COMMENT <POST_ID> <COMMENT_ID>\n");
+        return;
+    }
+
+    char postID[256];
+    wordToString(&currentWord, postID, sizeof(postID));
+
+    ADVWORD();
+    if (EndWord)
+    {
+        printf("Missing comment ID. Usage: COMMENT <POST_ID> <COMMENT_ID>\n");
+        return;
+    }
+
+    char cidStr[64];
+    wordToString(&currentWord, cidStr, sizeof(cidStr));
+    int cid = atoi(cidStr);
+
+    if (!DB_SESSION.isLoggedIn)
+    {
+        printf("Anda harus login untuk menambahkan komentar\n");
+        return;
+    }
+
+    PostList tmp;
+    tmp.postList = DB_POSTS.postList;
+    addCommentReply(postID, cid, DB_SESSION.LoggedUser, &DB_COMMENTS.commentTree, tmp);
+}
+
+void handleDeleteComment()
+{
+    STARTWORD(USER_INPUT, NULL, NULL);
+    if (EndWord)
+    {
+        printf("Missing arguments. Usage: DELETE_COMMENT <POST_ID> <COMMENT_ID>\n");
+        return;
+    }
+
+    char postID[256];
+    wordToString(&currentWord, postID, sizeof(postID));
+
+    ADVWORD();
+    if (EndWord)
+    {
+        printf("Missing comment ID. Usage: DELETE_COMMENT <POST_ID> <COMMENT_ID>\n");
+        return;
+    }
+
+    char cidStr[64];
+    wordToString(&currentWord, cidStr, sizeof(cidStr));
+    int cid = atoi(cidStr);
+
+    if (!DB_SESSION.isLoggedIn)
+    {
+        printf("Anda harus login untuk menghapus komentar\n");
+        return;
+    }
+
+    PostList tmp;
+    tmp.postList = DB_POSTS.postList;
+    deleteCommentReply(postID, cid, DB_SESSION.LoggedUser, &DB_COMMENTS.commentTree, tmp);
 }
