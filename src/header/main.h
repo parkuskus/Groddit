@@ -6,30 +6,30 @@
 #include "boolean.h"
 
 // ADT Graph
-#include "adt-graph.h"
+#include "adt/adt-graph/adt-graph.h"
 
 // ADT List Linier
-#include "list-linier.h"
+#include "adt/adt-list-linier/list-linier.h"
 
 // ADT Sederhana
-#include "adt-sederhana.h"
+#include "adt/adt-sederhana/adt-sederhana.h"
 
 // ADT Tree
-#include "adt-tree.h"
+#include "adt/adt-tree/adt-tree.h"
 
 // Core
-#include "comment-reply.h"
-#include "database.h"
-#include "pengguna.h"
-#include "perintah.h"
-#include "profil.h"
-#include "social.h"
+#include "core/comment-reply.h"
+#include "core/database.h"
+#include "core/pengguna.h"
+#include "core/perintah.h"
+#include "core/profil.h"
+#include "core/social.h"
 
 // Utils
-#include "stringutils.h"
-#include "wordutils.h"
-#include "mesinkarakter.h"
-#include "mesinkata.h"
-#include "stringOperation.h"
+#include "utils/stringutils.h"
+#include "utils/wordutils.h"
+#include "utils/mesin/mesinkarakter.h"
+#include "utils/mesin/mesinkata.h"
+#include "utils/string/stringOperation.h"
 
 #endif
