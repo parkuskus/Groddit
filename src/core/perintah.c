@@ -5,6 +5,7 @@
 #include "header/core/database.h"
 #include "header/core/pengguna.h"
 #include "header/core/profil.h"
+#include "header/core/social.h"
 
 void main_loop()
 {
@@ -50,6 +51,22 @@ void main_loop()
         else if (myStrCmp(cmd, "PROFIL") == 0)
         {
             handleProfil();
+        }
+        else if (myStrCmp(cmd, "FOLLOW") == 0)
+        {
+            handleFollow();
+        }
+        else if (myStrCmp(cmd, "UNFOLLOW") == 0)
+        {
+            handleUnfollow();
+        }
+        else if (myStrCmp(cmd, "FOLLOWERS") == 0)
+        {
+            handleFollowers();
+        }
+        else if (myStrCmp(cmd, "FOLLOWING") == 0)
+        {
+            handleFollowing();
         }
         else
         {

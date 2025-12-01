@@ -109,7 +109,34 @@ void handleRegister() {
     ElType e;
     e.data_type = ENUM_TYPE_USER;
     e.Element.user = newUser;
+    // determine next mapping char for social graph (same scheme as loadUsers)
+    int existingCount = 0;
+    List tmpIt = DB_USERS.userList;
+    while (tmpIt != NULL)
+    {
+        existingCount++;
+        tmpIt = NEXT(tmpIt);
+    }
+
     insertLast(&DB_USERS.userList, e);
+
+    // add a new vertex to the social graph so this user can be followed
+    // mapping char: '0' + existingCount
+    char newVertexChar = (char)('0' + existingCount);
+    DB_SOCIAL.socialGraph = addVertex(DB_SOCIAL.socialGraph, newVertexChar);
+
+    // Debug: print current users in DB_USERS for verification
+    printf("[DEBUG] Current DB_USERS:\n");
+    List pp = DB_USERS.userList;
+    int dbg_i = 1;
+    while (pp != NULL)
+    {
+        if (pp->info.data_type == ENUM_TYPE_USER)
+        {
+            printf("[DEBUG] %d: username='%s' userId='%s'\n", dbg_i++, pp->info.Element.user.username, pp->info.Element.user.userId);
+        }
+        pp = NEXT(pp);
+    }
 
     printf("Akun dengan username %s berhasil didaftarkan! Silahkan gunakan perintah LOGIN untuk mengakses fitur-fitur Groddit\n", uname);
 }
