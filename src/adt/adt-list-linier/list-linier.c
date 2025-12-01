@@ -51,7 +51,7 @@ void setElmt(List *l, int idx, ElType val)
 
 void insertFirst(List *l, ElType val)
 {
-    Address p = newNode(val);
+    Address p = newNode(copyEltype(val));
     if (p != NULL)
     {
         NEXT(p) = *l;
@@ -61,7 +61,7 @@ void insertFirst(List *l, ElType val)
 
 void insertLast(List *l, ElType val)
 {
-    Address p = newNode(val);
+    Address p = newNode(copyEltype(val));
     if (p != NULL)
     {
         if (isEmpty(*l))
@@ -88,7 +88,7 @@ void insertAt(List *l, ElType val, int idx)
     }
     else
     {
-        Address p = newNode(val);
+        Address p = newNode(copyEltype(val));
         if (p != NULL)
         {
             Address prev = *l;
@@ -192,7 +192,7 @@ void displayEltype(ElType element)
         break;
 
     case ENUM_TYPE_INT:
-        printf("%d\n", element.Element.num);
+        printf("%d", element.Element.num);
         break;
 
     default:
@@ -259,6 +259,7 @@ boolean isEqualString(char *w1, char *w2)
         {
             return false;
         }
+        idx++;
     }
     if (w1[idx] != w2[idx])
     {
@@ -352,4 +353,53 @@ int indexOf(List l, ElType val)
         idx++;
     }
     return IDX_UNDEF;
+}
+
+ElType copyEltype (ElType src){
+    ElType dest, cannotCopy;
+    cannotCopy.data_type = 7;
+    cannotCopy.Element.num = 0;
+
+    switch (src.data_type)
+    {
+    case ENUM_TYPE_POST:
+        dest.data_type = ENUM_TYPE_POST;
+        dest.Element.post = makePost(src.Element.post.postId,src.Element.post.subgrodditId, src.Element.post.authorId, src.Element.post.title, src.Element.post.content,src.Element.post.createdAt,src.Element.post.upvotes, src.Element.post.downvotes);
+        break;
+
+    case ENUM_TYPE_COMMENT:
+        dest.data_type = ENUM_TYPE_COMMENT;
+        dest.Element.comment = makeComment(src.Element.comment.commentId,src.Element.comment.postId, src.Element.comment.authorId, src.Element.comment.parentCommentId, src.Element.comment.content,src.Element.comment.upvotes, src.Element.comment.downvotes);
+        break;
+
+    case ENUM_TYPE_USER:
+        dest.data_type = ENUM_TYPE_USER;
+        dest.Element.user = makeuser(src.Element.user.userId, src.Element.user.username, src.Element.user.password, src.Element.user.karma, src.Element.user.createdAt);
+        break;
+
+    case ENUM_TYPE_VOTE:
+        dest.data_type = ENUM_TYPE_VOTE;
+        dest.Element.vote = makeVote(src.Element.vote.userId,src.Element.vote.targetType, src.Element.vote.targetId, src.Element.vote.voteType);
+        break;
+
+    case ENUM_TYPE_SOCIAL:
+        dest.data_type = ENUM_TYPE_SOCIAL;
+        dest.Element.social = makeSocial(src.Element.social.followerId,src.Element.social.followerId);
+        break;
+
+    case ENUM_TYPE_SUBGGRODDIT:
+        dest.data_type = ENUM_TYPE_SUBGGRODDIT;
+        dest.Element.subgroddit = makeSubgroddit(src.Element.subgroddit.subgrodditId,src.Element.subgroddit.name);
+        break;
+
+    case ENUM_TYPE_INT:
+        dest.data_type = ENUM_TYPE_POST;
+        dest.Element.num = src.Element.num;
+        break;
+
+    default:
+        return cannotCopy;
+    }
+
+    return dest;
 }
