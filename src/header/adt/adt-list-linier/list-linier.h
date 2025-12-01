@@ -152,6 +152,9 @@ void deleteAt(List *l, int idx, ElType *val);
 /*      Elemen l pada indeks ke-idx dihapus dari l */
 
 /****************** PROSES SEMUA ELEMEN LIST ******************/
+void displayEltype(ElType element);
+//Fungsi bantu untuk displayList
+
 void displayList(List l);
 // void printInfo(List l);
 /* I.S. List mungkin kosong */
@@ -170,4 +173,19 @@ List concat(List l1, List l2);
 /* Konkatenasi dua buah list : l1 dan l2    */
 /* menghasilkan l3 yang baru (dengan elemen list l1 dan l2 secara beurutan). */
 /* Tidak ada alokasi/dealokasi pada prosedur ini */
+
+/***************  FUNGSI BANTU MENCARI INDEX  ******************/
+boolean isEqualInt(int p1, int p2);
+boolean isEqualString(char *w1, char *w2);
+boolean isEqualPost(Post p1, Post p2);
+boolean isEqualComment(Comment p1, Comment p2);
+boolean isEqualSocial(Social p1, Social p2);
+boolean isEqualUser(User p1, User p2);
+boolean isEqualVote(Vote p1, Vote p2);
+boolean isEqualSubgroddit(Subgroddit p1, Subgroddit p2);
+boolean isEqualElType(ElType x1, ElType x2);
+
+/***************  FUNGSI BANTU INSERT  ******************/
+ElType copyEltype(ElType src);
+
 #endif
