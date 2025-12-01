@@ -32,6 +32,7 @@ void main_loop()
 
         toUpperStr(cmd);
 
+        // F03 - Pengguna
         if (myStrCmp(cmd, "REGISTER") == 0)
         {
             handleRegister();
@@ -48,10 +49,12 @@ void main_loop()
         {
             handleQuit();
         }
+        // F04 - Profil
         else if (myStrCmp(cmd, "PROFIL") == 0)
         {
             handleProfil();
         }
+        // F09 - Social
         else if (myStrCmp(cmd, "FOLLOW") == 0)
         {
             handleFollow();

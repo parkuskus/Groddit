@@ -139,20 +139,7 @@ void handleRegister()
     char newVertexChar = (char)('0' + existingCount);
     DB_SOCIAL.socialGraph = addVertex(DB_SOCIAL.socialGraph, newVertexChar);
 
-    // Debug: print current users in DB_USERS for verification
-    printf("[DEBUG] Current DB_USERS:\n");
-    List pp = DB_USERS.userList;
-    int dbg_i = 1;
-    while (pp != NULL)
-    {
-        if (pp->info.data_type == ENUM_TYPE_USER)
-        {
-            printf("[DEBUG] %d: username='%s' userId='%s'\n", dbg_i++, pp->info.Element.user.username, pp->info.Element.user.userId);
-        }
-        pp = NEXT(pp);
-    }
-
-    printf("Akun dengan username %s berhasil didaftarkan! Silahkan gunakan perintah LOGIN untuk mengakses fitur-fitur Groddit\n", uname);
+        printf("Akun dengan username %s berhasil didaftarkan! Silahkan gunakan perintah LOGIN untuk mengakses fitur-fitur Groddit\n", uname);
 }
 
 void handleLogin()
