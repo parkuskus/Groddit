@@ -6,6 +6,7 @@
 #include "header/core/pengguna.h"
 #include "header/core/profil.h"
 #include "header/core/social.h"
+#include "header/core/comment-reply.h"
 
 void main_loop()
 {
@@ -53,6 +54,15 @@ void main_loop()
         else if (myStrCmp(cmd, "PROFIL") == 0)
         {
             handleProfil();
+        }
+        // F07 - COMMENT & REPLY
+        else if (myStrCmp(cmd, "COMMENT") == 0)
+        {
+            handleComment();
+        }
+        else if (myStrCmp(cmd, "DELETE_COMMENT") == 0)
+        {
+            handleDeleteComment();
         }
         // F09 - Social
         else if (myStrCmp(cmd, "FOLLOW") == 0)

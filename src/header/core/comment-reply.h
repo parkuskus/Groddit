@@ -48,4 +48,7 @@ void deleteCommentReply(char *postID, int commentID, User creatorCredential, Tre
  * @param postList
  */
 void addCommentReply(char *postID, int commentID, User creatorCredential, Tree **commentTree, PostList postList);
+
+void handleComment();
+void handleDeleteComment();
 #endif
