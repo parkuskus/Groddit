@@ -12,11 +12,14 @@
 #include "header/utils/stringutils.h"
 #include "header/core/profil.h"
 
-boolean userIdExists(char *id) {
+boolean userIdExists(char *id)
+{
     Address p = DB_USERS.userList;
 
-    while (p != NULL) {
-        if (myStrCmp(INFO(p).Element.user.userId, id) == 0) {
+    while (p != NULL)
+    {
+        if (myStrCmp(INFO(p).Element.user.userId, id) == 0)
+        {
             return true;
         }
         p = NEXT(p);
@@ -30,7 +33,8 @@ static void genNextUserId(char *outId, int outSize)
     char tmp[16];
     int n;
 
-    while (true) {
+    while (true)
+    {
         n = GLOBAL_USER_ID_COUNTER++;
 
         int d1 = (n / 100) % 10;
@@ -46,7 +50,8 @@ static void genNextUserId(char *outId, int outSize)
         tmp[6] = '0' + d3;
         tmp[7] = '\0';
 
-        if (!userIdExists(tmp)) {
+        if (!userIdExists(tmp))
+        {
             break;
         }
     }
@@ -54,37 +59,45 @@ static void genNextUserId(char *outId, int outSize)
     myStrCpy(outId, tmp);
 }
 
-
-static int usernameValid(const char *username) {
-    if (username == NULL) return 0;
-    int len = myStrLen(username);
-    if (len == 0 || len > 255) return 0;
-
-    for (int i = 0; i < len; i++) {
-        if (!((username[i] >= 'A' && username[i] <= 'Z') || (username[i] >= 'a' && username[i] <= 'z') || (username[i] >= '0' && username[i] <= '9') || username[i] == '_')) {
+static int usernameValid(const char *username)
+{
+    if (username == NULL)
         return 0;
+    int len = myStrLen(username);
+    if (len == 0 || len > 255)
+        return 0;
+
+    for (int i = 0; i < len; i++)
+    {
+        if (!((username[i] >= 'A' && username[i] <= 'Z') || (username[i] >= 'a' && username[i] <= 'z') || (username[i] >= '0' && username[i] <= '9') || username[i] == '_'))
+        {
+            return 0;
         }
     }
     return 1;
 }
 
-static int passwordValid(const char *password) {
+static int passwordValid(const char *password)
+{
     int len = myStrLen(password);
     return (len >= 8 && len <= 20);
 }
 
-void handleRegister() {
+void handleRegister()
+{
     printf("Masukkan username:\n");
     STARTWORD(USER_INPUT, NULL, NULL);
 
     char uname[256];
     wordToString(&currentWord, uname, sizeof(uname));
 
-    if (!usernameValid(uname)) {
+    if (!usernameValid(uname))
+    {
         printf("Input username tidak valid!\n");
         return;
     }
-    if (isUserExistInList(DB_USERS, uname)) {
+    if (isUserExistInList(DB_USERS, uname))
+    {
         printf("Maaf, username %s sudah terdaftar :(. Harap pilih username yang lain.\n", uname);
         return;
     }
@@ -95,7 +108,8 @@ void handleRegister() {
     char pwd[64];
     wordToString(&currentWord, pwd, sizeof(pwd));
 
-    if (!passwordValid(pwd)) {
+    if (!passwordValid(pwd))
+    {
         printf("Panjang kata sandi harus antara 8 sampai 20 karakter!\n");
         return;
     }
@@ -141,8 +155,10 @@ void handleRegister() {
     printf("Akun dengan username %s berhasil didaftarkan! Silahkan gunakan perintah LOGIN untuk mengakses fitur-fitur Groddit\n", uname);
 }
 
-void handleLogin() {
-    if (DB_SESSION.isLoggedIn) {
+void handleLogin()
+{
+    if (DB_SESSION.isLoggedIn)
+    {
         printf("Anda sudah login sebagai %s\n", DB_SESSION.LoggedUser.username);
         return;
     }
@@ -159,7 +175,8 @@ void handleLogin() {
     char pwd[64];
     wordToString(&currentWord, pwd, sizeof(pwd));
 
-    if (!isUserExistInList(DB_USERS, uname)) {
+    if (!isUserExistInList(DB_USERS, uname))
+    {
         printf("Username atau password salah!\n");
         return;
     }
@@ -167,7 +184,8 @@ void handleLogin() {
     User temp;
     copyProfil(DB_USERS, uname, &temp);
 
-    if (myStrCmp(temp.password, pwd) != 0) {
+    if (myStrCmp(temp.password, pwd) != 0)
+    {
         printf("Username atau password salah!\n");
         return;
     }
@@ -178,14 +196,15 @@ void handleLogin() {
         temp.username,
         temp.password,
         temp.karma,
-        temp.createdAt
-    );
+        temp.createdAt);
 
     printf("Login berhasil, selamat datang di Groddit!\n");
 }
 
-void handleLogout() {
-    if (!DB_SESSION.isLoggedIn) {
+void handleLogout()
+{
+    if (!DB_SESSION.isLoggedIn)
+    {
         printf("Anda belum login! Masuk terlebih dahulu untuk dapat mengakses Groddit.\n");
         return;
     }
@@ -196,8 +215,10 @@ void handleLogout() {
     printf("Anda berhasil logout.\n");
 }
 
-void handleQuit() {
-    if (DB_SESSION.isLoggedIn) {
+void handleQuit()
+{
+    if (DB_SESSION.isLoggedIn)
+    {
         freeUser(DB_SESSION.LoggedUser);
         DB_SESSION.isLoggedIn = 0;
     }
