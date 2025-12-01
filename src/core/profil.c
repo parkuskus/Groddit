@@ -6,6 +6,9 @@
 #include "adt/adt-graph/adt-graph.h"
 #include "adt/adt-sederhana/datetime.h"
 #include "core/profil.h"
+#include "header/core/database.h"
+#include "header/utils/mesin/mesinkata.h"
+#include "header/utils/wordutils.h"
 
 boolean isUserExistInList(UserList l, char *usernameSearch)
 {
@@ -205,4 +208,107 @@ void profil(char *userRequest, boolean login, User accessUser, UserList l, Comme
             printf("Tidak ada pengguna dengan username %s. Harap periksa masukan anda!\n", userRequest);
         }
     }
+}
+
+void traverseAndAppendComments(Tree *T, CommentList *out)
+{
+    if (T == NULL)
+        return;
+    if (T->data.commentId != 0)
+    {
+        ElType e;
+        e.data_type = ENUM_TYPE_COMMENT;
+        Comment cd = T->data;
+        e.Element.comment = makeComment(cd.commentId, cd.postId, cd.authorId, cd.parentCommentId, cd.content, cd.upvotes, cd.downvotes);
+        insertLast(&out->commentList, e);
+    }
+    for (int i = 0; i < T->numChildren; ++i)
+        traverseAndAppendComments(T->children[i], out);
+}
+
+void handleProfil()
+{
+    // Read username argument from input
+    STARTWORD(USER_INPUT, NULL, NULL);
+    if (EndWord)
+    {
+        printf("Usage: PROFIL <username>\n");
+        return;
+    }
+
+    char username[256];
+    wordToString(&currentWord, username, sizeof(username));
+
+    // Build UserMapping from DB_USERS
+    UserMapping map;
+    int count = 0;
+    List it = DB_USERS.userList;
+    while (it != NULL)
+    {
+        count++;
+        it = NEXT(it);
+    }
+    map.count = count;
+    if (count > 0)
+    {
+        map.listUserString = (char **)malloc(count * sizeof(char *));
+        map.listUserChar = (char *)malloc(count * sizeof(char));
+        int i = 0;
+        it = DB_USERS.userList;
+        while (it != NULL && i < count)
+        {
+            map.listUserString[i] = it->info.Element.user.username;
+            map.listUserChar[i] = (char)('0' + i);
+            i++;
+            it = NEXT(it);
+        }
+    }
+    else
+    {
+        map.listUserString = NULL;
+        map.listUserChar = NULL;
+    }
+
+    // Build temporary PostList and SubgrodditList wrappers from DB_* wrappers
+    PostList tmpPostList;
+    tmpPostList.postList = DB_POSTS.postList;
+
+    SubgrodditList tmpSubList;
+    tmpSubList.subgrodditList = DB_SUBGRODDIT.subgrodditList;
+
+    // Build temporary CommentList by traversing the comment tree and copying comments
+    CommentList tmpCommentList;
+    tmpCommentList.commentList = NULL;
+
+    if (DB_COMMENTS.commentTree != NULL)
+    {
+        traverseAndAppendComments(DB_COMMENTS.commentTree, &tmpCommentList);
+    }
+
+    // Call profil using database globals (wrapping underlying lists)
+    profil(username,
+           DB_SESSION.isLoggedIn,
+           DB_SESSION.LoggedUser,
+           DB_USERS,
+           tmpCommentList,
+           tmpPostList,
+           DB_SOCIAL.socialGraph,
+           map,
+           tmpSubList);
+
+    // free temporary comment list nodes and their comment contents
+    List q = tmpCommentList.commentList;
+    while (q != NULL)
+    {
+        List next = NEXT(q);
+        freeComment(&q->info.Element.comment);
+        free(q);
+        q = next;
+    }
+
+    // free mapping arrays (strings are owned elsewhere)
+    if (map.listUserString)
+        free(map.listUserString);
+    if (map.listUserChar)
+        free(map.listUserChar);
 }
