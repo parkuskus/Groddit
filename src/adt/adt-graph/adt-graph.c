@@ -2,6 +2,7 @@
 #include <stdlib.h>
 #include "header/adt/adt-graph/adt-graph.h"
 #include <string.h>
+#include "header/utils/mesin/mesinkata.h"
 
 Graph createGraph(int V)
 {
@@ -177,20 +178,71 @@ Graph loadGraphFromFile(const char *filename)
         return createGraph(0);
     }
 
-    int V;
-    fscanf(f, "%d", &V);
+    char line[512];
+
+    // Read first line: jumlah vertex
+    if (!fgets(line, sizeof(line), f))
+    {
+        fclose(f);
+        return createGraph(0);
+    }
+
+    STARTWORD(STRING_INPUT, line, NULL);
+    if (EndWord)
+    {
+        fclose(f);
+        return createGraph(0);
+    }
+
+    // Parse vertex count
+    int V = 0;
+    for (int i = 0; i < currentWord.Length; i++)
+    {
+        V = V * 10 + (currentWord.TabWord[i] - '0');
+    }
 
     Graph G = createGraph(V);
 
-    for (int i = 0; i < V; i++)
+    // Read second line: daftar vertex
+    if (!fgets(line, sizeof(line), f))
     {
-        fscanf(f, " %c", &G.daftarVertex[i]);
+        fclose(f);
+        return G;
     }
 
-    char Vi, Vj;
-    while (fscanf(f, " %c %c", &Vi, &Vj) == 2)
+    STARTWORD(STRING_INPUT, line, NULL);
+    int idx = 0;
+    while (!EndWord && idx < V)
     {
-        G = addEdge(G, Vi, Vj);
+        if (currentWord.Length > 0)
+        {
+            G.daftarVertex[idx] = currentWord.TabWord[0];
+            idx++;
+        }
+        ADVWORD();
+    }
+
+    // Read remaining lines: edge pairs
+    while (fgets(line, sizeof(line), f))
+    {
+        // skip empty lines
+        int k = 0;
+        while (line[k] && (line[k] == ' ' || line[k] == '\t' || line[k] == '\r' || line[k] == '\n'))
+            k++;
+        if (line[k] == '\0')
+            continue;
+
+        STARTWORD(STRING_INPUT, line, NULL);
+        if (EndWord)
+            continue;
+
+        char Vi = currentWord.TabWord[0];
+        ADVWORD();
+        if (!EndWord && currentWord.Length > 0)
+        {
+            char Vj = currentWord.TabWord[0];
+            G = addEdge(G, Vi, Vj);
+        }
     }
 
     fclose(f);
@@ -307,32 +359,79 @@ UserMapping loadUsers(const char *filename)
 
     UserMapping map;
     map.count = 0;
-    char buffer[256];
-    fgets(buffer, sizeof(buffer), f);
+    char line[512];
 
-    while (fgets(buffer, sizeof(buffer), f))
+    // Skip header line
+    fgets(line, sizeof(line), f);
+
+    // Count lines
+    while (fgets(line, sizeof(line), f))
     {
+        // skip empty lines
+        int k = 0;
+        while (line[k] && (line[k] == ' ' || line[k] == '\t' || line[k] == '\r' || line[k] == '\n'))
+            k++;
+        if (line[k] == '\0')
+            continue;
+
         map.count++;
     }
 
     rewind(f);
-    fgets(buffer, sizeof(buffer), f);
+    fgets(line, sizeof(line), f); // skip header again
 
     map.listUserString = malloc(map.count * sizeof(char *));
     map.listUserChar = malloc(map.count * sizeof(char));
 
+    // baca line pake mesin kata
     int i = 0;
-    while (fgets(buffer, sizeof(buffer), f))
+    while (fgets(line, sizeof(line), f) && i < map.count)
     {
-        char user_id[32];
+        // skip empty lines
+        int k = 0;
+        while (line[k] && (line[k] == ' ' || line[k] == '\t' || line[k] == '\r' || line[k] == '\n'))
+            k++;
+        if (line[k] == '\0')
+            continue;
 
-        // Ambil kolom 1 saja (pisahinhy pake koma)
-        sscanf(buffer, "%31[^,]", user_id);
+        // Parse line using mesin kata
+        STARTWORD(STRING_INPUT, line, NULL);
+        if (!EndWord && currentWord.Length > 0)
+        {
+            // Extract user_id part (before first comma)
+            char temp[NMax + 1];
+            int len = currentWord.Length;
+            if (len > NMax)
+                len = NMax;
+            memcpy(temp, currentWord.TabWord, len);
+            temp[len] = '\0';
 
-        map.listUserString[i] = strdup(user_id);
-        map.listUserChar[i] = (char)('0' + i); // mapping char: 0,1,2...
+            // Find first comma
+            int commaPos = -1;
+            for (int j = 0; j < len; j++)
+            {
+                if (temp[j] == ',')
+                {
+                    commaPos = j;
+                    break;
+                }
+            }
 
-        i++;
+            char user_id[256];
+            if (commaPos != -1)
+            {
+                strncpy(user_id, temp, commaPos);
+                user_id[commaPos] = '\0';
+            }
+            else
+            {
+                strcpy(user_id, temp);
+            }
+
+            map.listUserString[i] = strdup(user_id);
+            map.listUserChar[i] = (char)('0' + i);
+            i++;
+        }
     }
 
     fclose(f);
@@ -369,18 +468,71 @@ void loadEdgesFromCSV(Graph *G, UserMapping map, const char *filename)
         printf("Error saat membuka CSV\n");
         return;
     }
-    char user[50], following[50];
-    char header[100];
-    fgets(header, sizeof(header), f);
-    while (fscanf(f, "%[^,],%s\n", user, following) == 2)
+
+    char line[512];
+
+    // Skip header line
+    fgets(line, sizeof(line), f);
+
+    while (fgets(line, sizeof(line), f))
     {
+        int i = 0;
+        while (line[i] != '\0') {
+            if (line[i] == '\n') {
+                line[i] = '\0';
+                break;
+            }
+            i++;
+        }
+        int k = 0;
+        while (line[k] && (line[k] == ' ' || line[k] == '\t' || line[k] == '\r'))
+            k++;
+        if (line[k] == '\0')
+            continue;
+
+
+        STARTWORD(STRING_INPUT, line, NULL);
+        
+        if (EndWord)
+            continue;
+
+        // First token contains "user,following" format
+        char temp[NMax + 1];
+        int len = currentWord.Length;
+        if (len > NMax)
+            len = NMax;
+        memcpy(temp, currentWord.TabWord, len);
+        temp[len] = '\0';
+
+        // Finding comma position
+        int commaPos = -1;
+        for (int j = 0; j < len; j++)
+        {
+            if (temp[j] == ',')
+            {
+                commaPos = j;
+                break;
+            }
+        }
+
+        if (commaPos == -1)
+            continue; // No comma, invalid format
+
+        // Extract user and following
+        char user[256], following[256];
+        strncpy(user, temp, commaPos);
+        user[commaPos] = '\0';
+        strcpy(following, temp + commaPos + 1);
+
         int u = findUserIndex(map, user);
         int v = findUserIndex(map, following);
         if (u != -1 && v != -1)
         {
+            //tambah edge
             *G = addEdge(*G, map.listUserChar[u], map.listUserChar[v]);
         }
     }
+
     fclose(f);
 }
 
@@ -455,5 +607,5 @@ int countFollower(Graph G, UserMapping map, const char *user)
         if (G.matriksTetangga[k][i] == 1)
             count++;
     }
-    return count;
+   return count;
 }
