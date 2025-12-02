@@ -1,18 +1,108 @@
 #include "core/save-and-load.h"
 #include <stdio.h>
 #include <stdlib.h>
-#include <math.h>
-#include <string.h>
-#include <errno.h>
+
+Tree *loadTreeFromCSV(const char *filename) {
+    FILE *f = fopen(filename, "r");
+    if (!f) {
+        printf("Error: file tidak ditemukan!\n");
+        return NULL;
+    }
+
+    // Skip header line
+    char header[512];
+    fgets(header, sizeof(header), f);
+
+    Tree *root = createTree("");
+
+    typedef struct {
+        Comment c;
+        Tree *node;
+    } CommentNode;
+
+    CommentNode *nodes = NULL;
+    int nodeCount = 0;
+
+    char line[1024];
+    while (fgets(line, sizeof(line), f)) {
+        if (line[0] == '\n' || line[0] == '\0') continue;
+
+        STARTWORD(STRING_INPUT, line, NULL);
+
+        // comment_id
+        int comment_id = atoi(currentWord.TabWord);
+
+        // post_id
+        ADVWORD();
+        char post_id[32];
+        str_copy(post_id, currentWord.TabWord);
+
+        // author_id
+        ADVWORD();
+        char author_id[32];
+        str_copy(author_id, currentWord.TabWord);
+
+        // parent_comment_id
+        ADVWORD();
+        int parent_comment_id = atoi(currentWord.TabWord);
+
+        // content
+        ADVWORD();
+        char content[512];
+        str_copy(content, currentWord.TabWord);
+
+        // upvotes
+        ADVWORD();
+        int upvotes = atoi(currentWord.TabWord);
+
+        // downvotes
+        ADVWORD();
+        int downvotes = atoi(currentWord.TabWord);
+
+        Comment c = makeComment(comment_id, post_id, author_id, parent_comment_id, content, upvotes, downvotes);
+        Tree *node = createTreeFromComment(c);
+
+        nodes = realloc(nodes, (nodeCount + 1) * sizeof(CommentNode));
+        nodes[nodeCount].c = c;
+        nodes[nodeCount].node = node;
+        nodeCount++;
+    }
+
+    fclose(f);
+
+    for (int i = 0; i < nodeCount; i++) {
+        int parent_id = nodes[i].c.parentCommentId;
+        if (parent_id == -1) {
+            addChildToTreeNode(root, nodes[i].c);
+        } else {
+            for (int j = 0; j < nodeCount; j++) {
+                if (nodes[j].c.commentId == parent_id) {
+                    addChildToTreeNode(nodes[j].node, nodes[i].c);
+                    break;
+                }
+            }
+        }
+    }
+
+    Tree *finalRoot = root;
+    if (root->numChildren == 1) {
+        finalRoot = root->children[0];
+        free(root->children);
+        free(root);
+    }
+
+    free(nodes);
+    return finalRoot;
+}
 
 void load (
     char *folderName, 
-    List *listOfComment, 
+    Tree **treeOfComment, 
     List *listOfPost, 
-    List *listOfSocial,
+    Graph *graphOfSocial,
     List *listOfSubgroddit,
     List *listOfUser,
-    List *listofVote
+    List *listOfVote
 ){
     char *commentDir = "/comment.csv";
     char *postDir = "/post.csv";
@@ -21,6 +111,9 @@ void load (
     char *userDir = "/user.csv";
     char *voteDir = "/voting.csv";
     char path[256];
+    char socialPath[256];
+    char userPath[256];
+    char commentPath[256];
 
     struct stat buff;
     int signal = stat(folderName, &buff);
@@ -32,20 +125,20 @@ void load (
         FILE *userConf;
         FILE *voteConf;
         
-        strConcat(folderName, commentDir, path);
-        commentConf    = fopen(path, "r");
+        strConcat(folderName, commentDir, commentPath);
+        commentConf    = fopen(commentPath, "r");
         
         strConcat(folderName, postDir, path);
         postConf       = fopen(path, "r");
         
-        strConcat(folderName, socialDir, path);
-        socialConf     = fopen(path, "r");
+        strConcat(folderName, socialDir, socialPath);
+        socialConf     = fopen(socialPath, "r");
         
         strConcat(folderName, subgrodditDir, path);
         subgrodditConf = fopen(path, "r");
         
-        strConcat(folderName, userDir, path);
-        userConf       = fopen(path, "r");
+        strConcat(folderName, userDir, userPath);
+        userConf       = fopen(userPath, "r");
         
         strConcat(folderName, voteDir, path);
         voteConf       = fopen(path, "r");
@@ -59,17 +152,26 @@ void load (
             printf("File gagal dimuat.");
             return;
         }
-
-        // STARTWORD(FILE_INPUT, NULL,commentConf);
-        //pengolahan list untuk comment;
-
-        STARTWORD(FILE_INPUT, NULL, postConf);
-        char post_id[256],subgroddit_id[256],author_id[256],title[256],content[256];
-        int year, month, date, hour, minutes, second;
+        //Tipe data perantara untuk pengambilan data untuk keseluruhan file
+        ElType load;
         DateTime created_at;
+        int year, month, date, hour, minutes, second;
+
+        //=== LOAD COMMENT ===
+        // STARTWORD(FILE_INPUT, NULL,commentConf);
+        *treeOfComment = loadTreeFromCSV(commentPath);
+
+        //=== LOAD POST ===
+        STARTWORD(FILE_INPUT, NULL, postConf);
+
+        char *post_id = malloc(256);
+        char *subgroddit_id = malloc(256);
+        char *author_id = malloc(256);
+        char *title = malloc(256);
+        char *content = malloc(256);
+
         int upvotes,downvotes, accUpV, accDownV;
-        ElType loadPost;
-        loadPost.data_type = ENUM_TYPE_POST;
+        load.data_type = ENUM_TYPE_POST;
         if (currentWord.TabWord[0] == 'p'){
             for (int i = 0; i < 8; i++) ADVWORD();
         }
@@ -92,38 +194,130 @@ void load (
             downvotes = atoi(currentWord.TabWord);
             ADVWORD();
 
-            loadPost.Element.post = makePost(post_id, subgroddit_id, author_id, title, content, created_at, upvotes, downvotes);
-            insertLast(listOfPost, loadPost);
+            load.Element.post = makePost(post_id, subgroddit_id, author_id, title, content, created_at, upvotes, downvotes);
+            insertLast(listOfPost, load);
+
         }
+
+        free(post_id);
+        free(subgroddit_id);
+        free(author_id);
+        free(title);
+        free(content);
+
+        //=== LOAD SOCIAL ===
+        // STARTWORD(FILE_INPUT, NULL, socialConf);
+        UserMapping map = loadUsers(userPath);
+        *graphOfSocial = initGraphFromUserList(map);
+        loadEdgesFromCSV(graphOfSocial, map, socialPath);
+    
+
+        //=== LOAD SUBGRODDIT ===
+        STARTWORD(FILE_INPUT, NULL, subgrodditConf);
+        subgroddit_id = malloc(256);
+        char *name = malloc(256);
+        load.data_type = ENUM_TYPE_SUBGGRODDIT;
+
+        if (currentWord.TabWord[0] == 's'){
+            for (int i = 0; i < 2; i++) ADVWORD();
+        }
+        while (!EndWord){
+            str_copy(subgroddit_id, currentWord.TabWord);
+            ADVWORD();
+            str_copy(name,currentWord.TabWord);
+            ADVWORD();
+           
+            load.Element.subgroddit = makeSubgroddit(subgroddit_id, name);
+            insertLast(listOfSubgroddit, load);
+
+        }
+        free(subgroddit_id);
+        free(name);
+    
+        //=== LOAD USER ===
+        STARTWORD(FILE_INPUT, NULL, userConf);
+        char *user_id = malloc(256);
+        char *username = malloc(256);
+        char *password = malloc(256);
+        int karma;
+        load.data_type = ENUM_TYPE_USER;
+
+        if (currentWord.TabWord[0] == 'u'){
+            for (int i = 0; i < 5; i++) ADVWORD();
+        }
+        while (!EndWord){
+            str_copy(user_id, currentWord.TabWord);
+            ADVWORD();
+            str_copy(username,currentWord.TabWord);
+            ADVWORD();
+            str_copy(password, currentWord.TabWord);
+            ADVWORD();
+            karma = atoi(currentWord.TabWord);
+            ADVWORD();
+            sscanf(currentWord.TabWord,"%d-%d-%d %d:%d:%d", &year, &month, &date, &hour, &minutes, &second);
+            created_at = makeTime(date, month, year, hour, minutes, second);
+            ADVWORD();
+
+            load.Element.user = makeuser(user_id, username, password, karma, created_at);
+            insertLast(listOfUser, load);
+        }
+        free(user_id);
+        free(username);
+        free(password);
+    
+        //=== LOAD VOTE ===
+        STARTWORD(FILE_INPUT, NULL, voteConf);
+        user_id = malloc(256);
+        char *target_type = malloc(256);
+        char *target_id = malloc(256);
+        char *vote_type = malloc(256);
+        load.data_type = ENUM_TYPE_VOTE;
+
+        if (currentWord.TabWord[0] == 'u'){
+            for (int i = 0; i < 4; i++) ADVWORD();
+        }
+        while (!EndWord){
+            str_copy(user_id, currentWord.TabWord);
+            ADVWORD();
+            str_copy(target_type,currentWord.TabWord);
+            ADVWORD();
+            str_copy(target_id, currentWord.TabWord);
+            ADVWORD();
+            str_copy(vote_type,currentWord.TabWord);
+            ADVWORD();
+        
+            load.Element.vote = makeVote(user_id, target_type, target_id, vote_type);
+            insertLast(listOfVote, load);
+
+        }
+
+        free(user_id);
+        free(target_type);
+        free(target_id);
+        free(vote_type);
+    
+        fclose(commentConf);
+        fclose(postConf);
+        fclose(socialConf);
+        fclose(voteConf);
+        fclose(subgrodditConf);
+        fclose(userConf);
+
     }else{
-        printf("error: %s\n", strerror(errno));
+        printf("Folder gagal dimuat.\n");
     }
 
-    // STARTWORD(FILE_INPUT, NULL, socialConf);
-    //Pengolahan list untuk social;
-
-
-    // STARTWORD(FILE_INPUT, NULL, subgrodditConf);
-    //Pengolahan list untuk subgroddit
-
-
-    // STARTWORD(FILE_INPUT, NULL, userConf);
-    //Pengolahan list untuk user
-
-
-    // STARTWORD(FILE_INPUT, NULL, voteConf);
-    //Pengolahan list untuk vote
 
 }
 
 void save (
     char *folderName, 
-    List listOfComment, 
+    Tree treeOfComment, 
     List listOfPost, 
-    List listOfSocial,
+    Graph graphOfSocial,
     List listOfSubgroddit,
     List listOfUser,
-    List listofVote
+    List listOfVote
 );
 
 
