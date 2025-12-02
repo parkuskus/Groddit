@@ -9,42 +9,47 @@
 #include "utils/string/stringConcat.h"
 #include "utils/string/stringOperation.h"
 #include "core/database.h"
+#include "adt/adt-graph/adt-graph.h"
+#include "adt/adt-tree/adt-tree.h"
+
+/*=== Fungsi Bantu Untuk Parsing CSV ===*/
+Tree *loadTreeFromCSV(const char *filename) ;
 
 /**
  * @brief mengolah file-file pada folder konfigurasi ke dalam tipe data bentukan pada adt-sederhana
  * @param folderName
- * @param listOfComment
+ * @param treeOfComment
  * @param listOfPost
- * @param listOfSocial
+ * @param graphOfSocial
  * @param listOfSubgroddit
  * @param listOfUser
  * @param listOfVote
  */
 void load (
     char *folderName, 
-    List *listOfComment, 
+    Tree **treeOfComment, 
     List *listOfPost, 
-    List *listOfSocial,
+    Graph *graphOfSocial,
     List *listOfSubgroddit,
     List *listOfUser,
-    List *listofVote
+    List *listOfVote
 );
 
 /**
  * @brief menyimpan tipe data bentukan pada adt-sederhana ke dalam file-file pada folder konfigurasi 
  * @param folderName
- * @param listOfComment
+ * @param treeOfComment
  * @param listOfPost
- * @param listOfSocial
+ * @param graphOfSocial
  * @param listOfSubgroddit
  * @param listOfUser
  * @param listOfVote
  */
 void save (
     char *folderName, 
-    List listOfComment, 
+    Tree treeOfComment, 
     List listOfPost, 
-    List listOfSocial,
+    Graph graphOfSocial,
     List listOfSubgroddit,
     List listOfUser,
     List listofVote
