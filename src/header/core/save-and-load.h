@@ -8,6 +8,7 @@
 #include "adt/adt-list-linier/list-linier.h"
 #include "utils/string/stringConcat.h"
 #include "utils/string/stringOperation.h"
+#include "core/database.h"
 
 /**
  * @brief mengolah file-file pada folder konfigurasi ke dalam tipe data bentukan pada adt-sederhana
