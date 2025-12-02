@@ -32,7 +32,7 @@ struct tm {
  * @note karena pada contoh database tidak diberikan keterangan detik, isdst, tm_sec, akan diatur menjadi 0
  * Validitas DateTime dipastikan melalui fungsi mktime()
  */
-DateTime makeTime(int date, int month, int year, int hour, int minutes);
+DateTime makeTime(int date, int month, int year, int hour, int minutes, int second);
 
 //=== OPERASI-OPERASI ===
 /**
@@ -42,7 +42,7 @@ DateTime makeTime(int date, int month, int year, int hour, int minutes);
 DateTime getTimeNow();
 
 /**
- * @brief Menampilkan format waktu YYYY-MM-DD HH:MM
+ * @brief Menampilkan format waktu YYYY-MM-DD HH:MM:SS
  * @param dateTime tipe bentukan DateTime
  */
 void displayDateTime(DateTime dateTime);
