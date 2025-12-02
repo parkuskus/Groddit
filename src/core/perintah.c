@@ -4,41 +4,85 @@
 #include "header/utils/stringutils.h"
 #include "header/core/database.h"
 #include "header/core/pengguna.h"
+#include "header/core/profil.h"
+#include "header/core/social.h"
+#include "header/core/comment-reply.h"
 
-void main_loop() {
+void main_loop()
+{
     init_database();
 
-    while (1) {
+    while (1)
+    {
         printf(">> ");
 
         STARTWORD(USER_INPUT, NULL, NULL);
-        if (EndWord){
+        if (EndWord)
+        {
             continue;
         }
 
         char cmd[256];
 
         int i;
-        for (i = 0; i < currentWord.Length && i < 255; i++) {
+        for (i = 0; i < currentWord.Length && i < 255; i++)
+        {
             cmd[i] = currentWord.TabWord[i];
         }
         cmd[i] = '\0';
 
         toUpperStr(cmd);
 
-        if (myStrCmp(cmd, "REGISTER") == 0) {
+        // F03 - Pengguna
+        if (myStrCmp(cmd, "REGISTER") == 0)
+        {
             handleRegister();
         }
-        else if (myStrCmp(cmd, "LOGIN") == 0) {
+        else if (myStrCmp(cmd, "LOGIN") == 0)
+        {
             handleLogin();
         }
-        else if (myStrCmp(cmd, "LOGOUT") == 0) {
+        else if (myStrCmp(cmd, "LOGOUT") == 0)
+        {
             handleLogout();
         }
-        else if (myStrCmp(cmd, "QUIT") == 0) {
+        else if (myStrCmp(cmd, "QUIT") == 0)
+        {
             handleQuit();
         }
-        else {
+        // F04 - Profil
+        else if (myStrCmp(cmd, "PROFIL") == 0)
+        {
+            handleProfil();
+        }
+        // F07 - COMMENT & REPLY
+        else if (myStrCmp(cmd, "COMMENT") == 0)
+        {
+            handleComment();
+        }
+        else if (myStrCmp(cmd, "DELETE_COMMENT") == 0)
+        {
+            handleDeleteComment();
+        }
+        // F09 - Social
+        else if (myStrCmp(cmd, "FOLLOW") == 0)
+        {
+            handleFollow();
+        }
+        else if (myStrCmp(cmd, "UNFOLLOW") == 0)
+        {
+            handleUnfollow();
+        }
+        else if (myStrCmp(cmd, "FOLLOWERS") == 0)
+        {
+            handleFollowers();
+        }
+        else if (myStrCmp(cmd, "FOLLOWING") == 0)
+        {
+            handleFollowing();
+        }
+        else
+        {
             printf("Perintah '%s' tidak dikenali!\n", cmd);
         }
     }

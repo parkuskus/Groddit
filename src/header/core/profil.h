@@ -8,6 +8,7 @@
 #include "adt/adt-sederhana/adt-sederhana.h"
 #include "adt/adt-list-linier/list-linier.h"
 #include "adt/adt-graph/adt-graph.h"
+#include "adt/adt-tree/adt-tree.h"
 #include "adt/adt-sederhana/datetime.h"
 
 /* Mengecek apakah username ada dalam UserList */
@@ -39,5 +40,12 @@ void profil(
     Graph G,
     UserMapping map,
     SubgrodditList sl);
+
+/* Handler to be called from command dispatcher. Reads username from input and
+    invokes `profil` using globals from the database. */
+void handleProfil();
+
+/* Helper: traverse comment Tree and append copies into CommentList out */
+void traverseAndAppendComments(Tree *T, CommentList *out);
 
 #endif

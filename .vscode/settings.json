@@ -6,6 +6,8 @@
         "datetime.h": "c",
         "time.h": "c",
         "adt-sederhana.h": "c",
-        "mesinkata.h": "c"
+        "mesinkata.h": "c",
+        "comment-reply.h": "c",
+        "main.h": "c"
     }
 }

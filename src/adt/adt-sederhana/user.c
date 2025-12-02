@@ -85,12 +85,12 @@ void setUserKarma(User *user, int newKarma)
 //=== OPERATION ===
 void displayUser(User user)
 {
-    printf("User ID     : %s\n", user.userId);
-    printf("Username    : %s\n", user.username);
-    printf("Password    : %s\n", user.password);
-    printf("Karma       : %d\n", user.karma);
+    printf("User ID        : %s\n", user.userId);
+    printf("Username       : %s\n", user.username);
+    printf("Password       : %s\n", user.password);
+    printf("Karma          : %d\n", user.karma);
 
-    printf("Created At  : ");
+    printf("Created At ");
     displayDateTime(user.createdAt);
 }
 
