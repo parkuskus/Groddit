@@ -310,32 +310,21 @@ void load (
 
 }
 
-#include "core/save-and-load.h"
-#include <stdio.h>
-#include <stdlib.h>
-#include <sys/stat.h>
-#include "utils/string/stringConcat.h"
-#include "utils/mesin/mesinkata.h"
-
-// Helper function to convert integer to Word (string)
 Word intToWord(int num) {
     Word result;
     result.Length = 0;
     
-    // Handle negative numbers
     if (num < 0) {
         result.TabWord[result.Length++] = '-';
         num = -num;
     }
     
-    // Handle zero
     if (num == 0) {
         result.TabWord[result.Length++] = '0';
         result.TabWord[result.Length] = '\0';
         return result;
     }
     
-    // Store digits in reverse order
     char temp[20];
     int i = 0;
     while (num > 0) {
@@ -343,7 +332,6 @@ Word intToWord(int num) {
         num /= 10;
     }
     
-    // Reverse to get correct order
     for (int j = i - 1; j >= 0; j--) {
         result.TabWord[result.Length++] = temp[j];
     }
@@ -371,13 +359,11 @@ void formatDateTimeWord(char *buffer, DateTime dt) {
     
     int pos = 0;
     
-    // Year
     for (int i = 0; i < yearWord.Length; i++) {
         buffer[pos++] = yearWord.TabWord[i];
     }
     buffer[pos++] = '-';
     
-    // Month (with leading zero if needed)
     if (monthWord.Length == 1) {
         buffer[pos++] = '0';
     }
@@ -386,7 +372,6 @@ void formatDateTimeWord(char *buffer, DateTime dt) {
     }
     buffer[pos++] = '-';
     
-    // Day (with leading zero if needed)
     if (dayWord.Length == 1) {
         buffer[pos++] = '0';
     }
@@ -395,7 +380,6 @@ void formatDateTimeWord(char *buffer, DateTime dt) {
     }
     buffer[pos++] = ' ';
     
-    // Hour (with leading zero if needed)
     if (hourWord.Length == 1) {
         buffer[pos++] = '0';
     }
@@ -404,7 +388,6 @@ void formatDateTimeWord(char *buffer, DateTime dt) {
     }
     buffer[pos++] = ':';
     
-    // Minute (with leading zero if needed)
     if (minuteWord.Length == 1) {
         buffer[pos++] = '0';
     }
@@ -413,7 +396,6 @@ void formatDateTimeWord(char *buffer, DateTime dt) {
     }
     buffer[pos++] = ':';
     
-    // Second (with leading zero if needed)
     if (secondWord.Length == 1) {
         buffer[pos++] = '0';
     }
@@ -428,7 +410,6 @@ void formatDateTimeWord(char *buffer, DateTime dt) {
 void saveTreeToCSVHelper(Tree *node, FILE *f, int parent_id) {
     if (node == NULL) return;
     
-    // Save current node
     Comment c = node->data;
     fprintf(f, "%d,%s,%s,%d,%s,%d,%d\n",
             c.commentId,
@@ -439,7 +420,6 @@ void saveTreeToCSVHelper(Tree *node, FILE *f, int parent_id) {
             c.upvotes,
             c.downvotes);
     
-    // Save children with current node as parent
     for (int i = 0; i < node->numChildren; i++) {
         saveTreeToCSVHelper(node->children[i], f, c.commentId);
     }
@@ -452,16 +432,13 @@ void saveTreeToCSV(Tree *tree, const char *filename) {
         return;
     }
     
-    // Write header
     fprintf(f, "comment_id,post_id,author_id,parent_comment_id,content,upvotes,downvotes\n");
     
-    // If tree has empty content (artificial root), save all its children as roots
     if (tree->data.content[0] == '\0') {
         for (int i = 0; i < tree->numChildren; i++) {
             saveTreeToCSVHelper(tree->children[i], f, -1);
         }
     } else {
-        // Save as single root
         saveTreeToCSVHelper(tree, f, -1);
     }
     
@@ -476,10 +453,8 @@ void saveUsersToCSV(List listOfUser, const char *filename) {
         return;
     }
     
-    // Write header
     fprintf(f, "user_id,username,password,karma,created_at\n");
     
-    // Write all users
     Address p = listOfUser;
     while (p != NULL) {
         User user = INFO(p).Element.user;
@@ -507,10 +482,8 @@ void saveSocialGraphToCSV(Graph graph, List listOfUser, const char *filename) {
         return;
     }
     
-    // Write header
     fprintf(f, "user_id_1,user_id_2\n");
     
-    // First, count users
     int userCount = 0;
     Address p = listOfUser;
     while (p != NULL) {
@@ -518,7 +491,6 @@ void saveSocialGraphToCSV(Graph graph, List listOfUser, const char *filename) {
         p = p->next;
     }
     
-    // Create an array to store user IDs for quick access
     char** userIDs = (char**)malloc(userCount * sizeof(char*));
     p = listOfUser;
     for (int i = 0; i < userCount; i++) {
@@ -526,14 +498,12 @@ void saveSocialGraphToCSV(Graph graph, List listOfUser, const char *filename) {
         p = p->next;
     }
     
-    // Write all edges
     for (int i = 0; i < graph.numVertex; i++) {
         for (int j = 0; j < graph.numVertex; j++) {
             if (graph.matriksTetangga[i][j] == 1) {
                 char vertex_char_i = graph.daftarVertex[i];
                 char vertex_char_j = graph.daftarVertex[j];
                 
-                // Convert char to index
                 int idx_i = vertex_char_i - '0';
                 int idx_j = vertex_char_j - '0';
                 
@@ -557,14 +527,12 @@ void save(
     List listOfUser,
     List listOfVote
 ) {
-    // Check if folder exists, create if not
     struct stat st = {0};
     if (stat(folderName, &st) == -1) {
         mkdir(folderName, 0700);
         printf("Created folder: %s\n", folderName);
     }
     
-    // Define file paths
     char commentPath[256];
     char postPath[256];
     char socialPath[256];
@@ -587,14 +555,12 @@ void save(
     printf("Saving posts to %s...\n", postPath);
     FILE *postFile = fopen(postPath, "w");
     if (postFile) {
-        // Write header
         fprintf(postFile, "post_id,subgroddit_id,author_id,title,content,created_at,upvotes,downvotes\n");
         
         Address p = listOfPost;
         while (p != NULL) {
             Post post = INFO(p).Element.post;
             
-            // Format datetime
             char datetime[20];
             formatDateTimeWord(datetime, post.createdAt);
             
@@ -625,7 +591,6 @@ void save(
     printf("Saving subgroddits to %s...\n", subgrodditPath);
     FILE *subgrodditFile = fopen(subgrodditPath, "w");
     if (subgrodditFile) {
-        // Write header
         fprintf(subgrodditFile, "subgroddit_id,name\n");
         
         Address p = listOfSubgroddit;
@@ -652,7 +617,6 @@ void save(
     printf("Saving votes to %s...\n", votePath);
     FILE *voteFile = fopen(votePath, "w");
     if (voteFile) {
-        // Write header
         fprintf(voteFile, "user_id,target_type,target_id,vote_type\n");
         
         Address p = listOfVote;
@@ -675,14 +639,5 @@ void save(
     printf("=== Save completed successfully! ===\n");
 }
 
-// void save (
-//     char *folderName, 
-//     Tree treeOfComment, 
-//     List listOfPost, 
-//     Graph graphOfSocial,
-//     List listOfSubgroddit,
-//     List listOfUser,
-//     List listOfVote
-// );
 
 
