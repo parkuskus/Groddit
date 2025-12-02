@@ -14,7 +14,7 @@ struct tm {
     int tm_isdst; // daylight saving time flag
 };
 */
-DateTime makeTime(int date, int month, int year, int hour, int minutes)
+DateTime makeTime(int date, int month, int year, int hour, int minutes, int second)
 {
     DateTime date_time;
 
@@ -23,7 +23,7 @@ DateTime makeTime(int date, int month, int year, int hour, int minutes)
     date_time.tm_year = year - 1900;
     date_time.tm_hour = hour;
     date_time.tm_min = minutes;
-    date_time.tm_sec = 0;
+    date_time.tm_sec = second;
     date_time.tm_isdst = 0;
 
     mktime(&date_time);
