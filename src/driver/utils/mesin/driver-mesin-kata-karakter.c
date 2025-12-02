@@ -10,7 +10,7 @@ void printWord(Word w) {
 /**
  * @brief cara menggunakan driver untuk mesin kata-karakter.
  * gcc -o a ./src/driver/utils/mesin/driver-mesin-kata-karakter.c ./src/utils/mesin/mesinkarakter.c ./src/utils/mesin/mesinkata.c -I src/header
- * @param namafile nama file yang digunakan harus merupakan alamat absolut dari pemilik laptop
+ * @param namafile nama file yang digunakan harus merupakan alamat absolut dari file
  * namafile dapat diganti pada line 36, fopen("namafile", "r")
  */
 
@@ -33,7 +33,7 @@ int main() {
     //=== INPUT MODE 2 (FILE_INPUT) ===
     printf("=== TEST FILE INPUT ===\n");
 
-    FILE *f = fopen("/home/celtors/Programming/C Project/if2110-tubes-2025-k02-k-1/src/driver/utils/mesin/driver-test.txt", "r");
+    FILE *f = fopen("/home/celtors/Programming/C-Project/if2110-tubes-2025-k02-k-1/src/driver/utils/mesin/driver-test.txt", "r");
     if (f == NULL) {
         printf("Cannot open driver-test.txt. Please create file.\n");
     } else {
