@@ -10,6 +10,10 @@
 #define NMax 256
 #define BLANK ' '
 
+#define INPUT_STDIN 0
+#define INPUT_STRING 1
+#define INPUT_FILE 2
+
 typedef struct
 {
    char TabWord[NMax]; /* container penyimpan kata, indeks yang dipakai [0..NMax-1] */
