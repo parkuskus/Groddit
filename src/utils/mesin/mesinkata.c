@@ -102,4 +102,5 @@ void CopyWord()
         }
         if (EOP || currentChar == MARK) EndWord = true;
     }
+    currentWord.TabWord[currentWord.Length] = '\0';
 }
