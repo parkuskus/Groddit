@@ -4,10 +4,10 @@
 #ifndef __MESINKATA_H__
 #define __MESINKATA_H__
 
-#include "header/boolean.h"
+#include "boolean.h"
 #include "mesinkarakter.h"
 
-#define NMax 255
+#define NMax 256
 #define BLANK ' '
 
 typedef struct
@@ -19,6 +19,8 @@ typedef struct
 /* State Mesin Word */
 extern boolean EndWord;
 extern Word currentWord;
+extern boolean EOP;
+extern int inputMode;
 
 void IgnoreBlanks();
 /* Mengabaikan satu atau beberapa BLANK
