@@ -1,9 +1,13 @@
 #ifndef SAVE_AND_LOAD_H
 #define SAVE_AND_LOAD_H
 
+#include <sys/stat.h>
 #include "adt/adt-sederhana/adt-sederhana.h"
 #include "utils/mesin/mesinkarakter.h"
+#include "utils/mesin/mesinkata.h"
 #include "adt/adt-list-linier/list-linier.h"
+#include "utils/string/stringConcat.h"
+#include "utils/string/stringOperation.h"
 
 /**
  * @brief mengolah file-file pada folder konfigurasi ke dalam tipe data bentukan pada adt-sederhana
@@ -17,16 +21,16 @@
  */
 void load (
     char *folderName, 
-    List listOfComment, 
-    List listOfPost, 
-    List listOfSocial,
-    List listOfSubgroddit,
-    List listOfUser,
-    List listofVote
+    List *listOfComment, 
+    List *listOfPost, 
+    List *listOfSocial,
+    List *listOfSubgroddit,
+    List *listOfUser,
+    List *listofVote
 );
 
 /**
- * @brief mentimpan tipe data bentukan pada adt-sederhana ke dalam file-file pada folder konfigurasi 
+ * @brief menyimpan tipe data bentukan pada adt-sederhana ke dalam file-file pada folder konfigurasi 
  * @param folderName
  * @param listOfComment
  * @param listOfPost
