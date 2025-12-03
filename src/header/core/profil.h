@@ -17,6 +17,9 @@ boolean isUserExistInList(UserList l, char *usernameSearch);
 /* Menyalin profil user (struct User) berdasarkan username */
 void copyProfil(UserList l, char *usernameSearch, User *user);
 
+/* Mencari username berdasarkan userId */
+char* getUsernameById(UserList l, char *userId);
+
 /* Menghitung jumlah komentar yang dibuat user tertentu */
 int hitungComment(CommentList l, User userSearch);
 

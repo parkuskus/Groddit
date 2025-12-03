@@ -34,7 +34,7 @@ void main_loop()
         toUpperStr(cmd);
 
         // F03 - Pengguna
-        if (myStrCmp(cmd, "REGISTER") == 0)
+        if(myStrCmp(cmd, "REGISTER") == 0)
         {
             handleRegister();
         }
@@ -54,6 +54,36 @@ void main_loop()
         else if (myStrCmp(cmd, "PROFIL") == 0)
         {
             handleProfil();
+        }
+        // F05 - Subgroddit
+        else if (myStrCmp(cmd, "CREATE_SUBGRODDIT") == 0)
+        {
+            handleCreateSubgroddit();
+        }
+        else if (myStrCmp(cmd, "JOIN_SUBGRODDIT") == 0)
+        {
+            handleJoinSubgroddit();
+        }
+        else if (myStrCmp(cmd, "LEAVE_SUBGRODDIT") == 0)
+        {
+            handleLeaveSubgroddit();
+        }
+        else if (myStrCmp(cmd, "VIEW_SUBGRODDITS") == 0)
+        {
+            handleViewSubgroddits();
+        }
+        // F06 - Post
+        else if (myStrCmp(cmd, "CREATE_POST") == 0)
+        {
+            handleCreatePost();
+        }
+        else if (myStrCmp(cmd, "DELETE_POST") == 0)
+        {
+            handleDeletePost();
+        }
+        else if (myStrCmp(cmd, "VIEW_POSTS") == 0)
+        {
+            handleViewPosts();
         }
         // F07 - COMMENT & REPLY
         else if (myStrCmp(cmd, "COMMENT") == 0)

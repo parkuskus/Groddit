@@ -148,6 +148,46 @@ void deleteCommentList(int commentID, Tree **commentTree)
     }
 }
 
+void deleteCommentsByPostId(char *postID, Tree **commentTree)
+{
+    if (commentTree == NULL || *commentTree == NULL || postID == NULL)
+        return;
+
+    Tree *root = *commentTree;
+
+    int toDelete[1024];
+    int deleteCount = 0;
+
+    Tree *stack[512];
+    int sp = 0;
+    stack[sp++] = root;
+
+    while (sp > 0)
+    {
+        Tree *cur = stack[--sp];
+        if (cur != NULL)
+        {
+            if (cur->data.commentId != 0 && cur->data.postId != NULL && strcmp(cur->data.postId, postID) == 0)
+            {
+                if (deleteCount < 1024)
+                {
+                    toDelete[deleteCount++] = cur->data.commentId;
+                }
+            }
+            for (int i = 0; i < cur->numChildren; ++i)
+            {
+                if (sp < 512)
+                    stack[sp++] = cur->children[i];
+            }
+        }
+    }
+
+    for (int i = 0; i < deleteCount; ++i)
+    {
+        deleteCommentList(toDelete[i], commentTree);
+    }
+}
+
 void addCommentReply(char *postID, int commentID, User creatorCredential, Tree **commentTree, PostList postList)
 {
     printf("Masukkan isi komentar: ");
