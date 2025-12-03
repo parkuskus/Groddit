@@ -5,7 +5,7 @@
 #define __MESINKATA_H__
 
 #include "boolean.h"
-#include "mesinkarakter.h"
+#include "utils/mesin/mesinkarakter.h"
 
 #define NMax 256
 #define BLANK ' '

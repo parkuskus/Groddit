@@ -2,12 +2,15 @@
 #define SUBGRODDIT_H
 
 #include "utils/string/stringOperation.h"
+#include "utils/stringutils.h"
 
 typedef struct Subgroddit
 {
   char *subgrodditId;
   char *name;
 } Subgroddit;
+
+int isValidSubgrodditName(char *name);
 
 //=== KONSTRUKTOR ===
 /**

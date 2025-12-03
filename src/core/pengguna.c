@@ -1,16 +1,16 @@
 #include <stdio.h>
 #include <stdlib.h>
 
-#include "header/utils/mesin/mesinkata.h"
-#include "header/adt/adt-sederhana/user.h"
-#include "header/adt/adt-list-linier/list-linier.h"
-#include "header/adt/adt-sederhana/datetime.h"
+#include "utils/mesin/mesinkata.h"
+#include "adt/adt-sederhana/user.h"
+#include "adt/adt-list-linier/list-linier.h"
+#include "adt/adt-sederhana/datetime.h"
 
-#include "header/core/pengguna.h"
-#include "header/core/database.h"
-#include "header/utils/wordutils.h"
-#include "header/utils/stringutils.h"
-#include "header/core/profil.h"
+#include "core/pengguna.h"
+#include "core/database.h"
+#include "utils/wordutils.h"
+#include "utils/stringutils.h"
+#include "core/profil.h"
 
 boolean userIdExists(char *id)
 {
