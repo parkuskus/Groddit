@@ -11,6 +11,7 @@
 #include "core/database.h"
 #include "adt/adt-graph/adt-graph.h"
 #include "adt/adt-tree/adt-tree.h"
+#include "utils/wordutils.h"
 
 /*=== Fungsi Bantu Untuk Parsing CSV ===*/
 Tree *loadTreeFromCSV(const char *filename) ;
