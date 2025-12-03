@@ -34,12 +34,7 @@
 // }
 #include <stdio.h>
 #include <stdlib.h>
-<<<<<<< HEAD
-#include <string.h>
-#include "header/adt/adt-tree/adt-tree.h"
-=======
 #include "adt/adt-tree/adt-tree.h"
->>>>>>> e7993a5 (fix: fixing file path in src)
 
 int main() {
     printf("===== TEST CREATE TREE (STRING) =====\n");

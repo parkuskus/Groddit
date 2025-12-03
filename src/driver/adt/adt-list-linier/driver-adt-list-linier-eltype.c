@@ -6,9 +6,7 @@
 
 
 /*
-gcc -o a src/driver/adt/adt-list-linier/driver-adt-list-linier-eltype.c  src/adt/adt-list-linier/list-linier.c src/utils/mesin/mesinkata.c src/utils/mesin/mesinkarakter.c src/utils/string/stringConcat.c src/utils/string/stringOper
-ation.c src/adt/adt-sederhana/post.c src/adt/adt-sederhana/comment.c src/adt/adt-sederhana/subgroddit.c src/adt/adt-sederhana/vote.c src/adt/adt-sederhana/soc
-ial.c src/adt/adt-sederhana/user.c src/adt/adt-sederhana/datetime.c -I src/header
+gcc -o a src/driver/adt/adt-list-linier/driver-adt-list-linier-eltype.c  src/adt/adt-list-linier/list-linier.c src/utils/mesin/mesinkata.c src/utils/mesin/mesinkarakter.c src/utils/string/stringConcat.c src/utils/string/stringOperation.c src/adt/adt-sederhana/post.c src/adt/adt-sederhana/comment.c src/adt/adt-sederhana/subgroddit.c src/adt/adt-sederhana/vote.c src/adt/adt-sederhana/social.c src/adt/adt-sederhana/user.c src/adt/adt-sederhana/datetime.c src/utils/stringutils.c -I src/header
 */
 
 ElType makeElTypePostHelper(Post p) {
