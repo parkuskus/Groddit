@@ -42,7 +42,7 @@ DateTime getTimeNow()
 
 void displayDateTime(DateTime dateTime)
 {
-    char buffer[100];
+    char buffer[20];
 
     strftime(buffer, sizeof(buffer), "%Y-%m-%d %H:%M:%S", &dateTime);
     printf("Time: %s\n", buffer);

@@ -9,7 +9,6 @@ Tree *loadTreeFromCSV(const char *filename) {
         return NULL;
     }
 
-    // Skip header line
     char header[512];
     fgets(header, sizeof(header), f);
 
@@ -149,7 +148,7 @@ void load (
             subgrodditConf  == NULL ||
             userConf        == NULL ||
             voteConf        == NULL){
-            printf("File gagal dimuat.");
+            printf("File gagal dimuat.\n");
             return;
         }
         //Tipe data perantara untuk pengambilan data untuk keseluruhan file
@@ -341,64 +340,6 @@ Word intToWord(int num) {
 }
 
 
-// Helper function to format datetime using Word
-void formatDateTimeWord(char *buffer, DateTime dt) {
-    Word yearWord = intToWord(dt.tm_year + 1900);
-    Word monthWord = intToWord(dt.tm_mon + 1);
-    Word dayWord = intToWord(dt.tm_mday);
-    Word hourWord = intToWord(dt.tm_hour);
-    Word minuteWord = intToWord(dt.tm_min);
-    Word secondWord = intToWord(dt.tm_sec);
-    
-    int pos = 0;
-    
-    for (int i = 0; i < yearWord.Length; i++) {
-        buffer[pos++] = yearWord.TabWord[i];
-    }
-    buffer[pos++] = '-';
-    
-    if (monthWord.Length == 1) {
-        buffer[pos++] = '0';
-    }
-    for (int i = 0; i < monthWord.Length; i++) {
-        buffer[pos++] = monthWord.TabWord[i];
-    }
-    buffer[pos++] = '-';
-    
-    if (dayWord.Length == 1) {
-        buffer[pos++] = '0';
-    }
-    for (int i = 0; i < dayWord.Length; i++) {
-        buffer[pos++] = dayWord.TabWord[i];
-    }
-    buffer[pos++] = ' ';
-    
-    if (hourWord.Length == 1) {
-        buffer[pos++] = '0';
-    }
-    for (int i = 0; i < hourWord.Length; i++) {
-        buffer[pos++] = hourWord.TabWord[i];
-    }
-    buffer[pos++] = ':';
-    
-    if (minuteWord.Length == 1) {
-        buffer[pos++] = '0';
-    }
-    for (int i = 0; i < minuteWord.Length; i++) {
-        buffer[pos++] = minuteWord.TabWord[i];
-    }
-    buffer[pos++] = ':';
-    
-    if (secondWord.Length == 1) {
-        buffer[pos++] = '0';
-    }
-    for (int i = 0; i < secondWord.Length; i++) {
-        buffer[pos++] = secondWord.TabWord[i];
-    }
-    
-    buffer[pos] = '\0';
-}
-
 // Helper function to save tree recursively to CSV
 void saveTreeToCSVHelper(Tree *node, FILE *f, int parent_id) {
     if (node == NULL) return;
@@ -438,40 +379,11 @@ void saveTreeToCSV(Tree *tree, const char *filename) {
     fclose(f);
 }
 
-// Helper function to save users to CSV
-void saveUsersToCSV(List listOfUser, const char *filename) {
-    FILE *f = fopen(filename, "w");
-    if (!f) {
-        printf("Error: Cannot open file %s for writing\n", filename);
-        return;
-    }
-    
-    fprintf(f, "user_id,username,password,karma,created_at\n");
-    
-    Address p = listOfUser;
-    while (p != NULL) {
-        User user = INFO(p).Element.user;
-        char datetime[20];
-        formatDateTimeWord(datetime, user.createdAt);
-        
-        fprintf(f, "%s,%s,%s,%d,%s\n",
-                user.userId,
-                user.username,
-                user.password,
-                user.karma,
-                datetime);
-        
-        p = p->next;
-    }
-    
-    fclose(f);
-}
-
-// Helper function to save social graph to CSV
+// Fungsi bantu untuk memasukkkan Graph Social ke dalam CSV
 void saveSocialGraphToCSV(Graph graph, List listOfUser, const char *filename) {
     FILE *f = fopen(filename, "w");
     if (!f) {
-        printf("Error: Cannot open file %s for writing\n", filename);
+        printf("File %s tidak dapat dimuat untuk ditulis.\n", filename);
         return;
     }
     
@@ -481,14 +393,14 @@ void saveSocialGraphToCSV(Graph graph, List listOfUser, const char *filename) {
     Address p = listOfUser;
     while (p != NULL) {
         userCount++;
-        p = p->next;
+        p = NEXT(p);
     }
     
     char** userIDs = (char**)malloc(userCount * sizeof(char*));
     p = listOfUser;
     for (int i = 0; i < userCount; i++) {
         userIDs[i] = INFO(p).Element.user.userId;
-        p = p->next;
+        p = NEXT(p);
     }
     
     for (int i = 0; i < graph.numVertex; i++) {
@@ -555,7 +467,7 @@ void save(
             Post post = INFO(p).Element.post;
             
             char datetime[20];
-            formatDateTimeWord(datetime, post.createdAt);
+            strftime(datetime, sizeof(datetime), "%Y-%m-%d %H:%M:%S", &post.createdAt);
             
             fprintf(postFile, "%s,%s,%s,%s,%s,%s,%d,%d\n",
                     post.postId,
@@ -567,7 +479,7 @@ void save(
                     post.upvotes,
                     post.downvotes);
             
-            p = p->next;
+            p = NEXT(p);
         }
         fclose(postFile);
         printf("Posts saved successfully\n");
@@ -593,7 +505,7 @@ void save(
                     sub.subgrodditId,
                     sub.name);
             
-            p = p->next;
+            p = NEXT(p);
         }
         fclose(subgrodditFile);
         printf("Subgroddits saved successfully\n");
@@ -603,9 +515,33 @@ void save(
     
     // 5. Save Users
     printf("Saving users to %s...\n", userPath);
-    saveUsersToCSV(listOfUser, userPath);
-    printf("Users saved successfully\n");
+    FILE *userFile = fopen(userPath, "w");
+    if (!userFile) {
+        printf("File %s tidak dapat dimuat untuk ditulis.\n", userPath);
+    }else{
+        fprintf(userFile, "user_id,username,password,karma,created_at\n");
+        
+        Address p = listOfUser;
+        while (p != NULL) {
+            User user = INFO(p).Element.user;
+            char datetime[20];
+            strftime(datetime, sizeof(datetime), "%Y-%m-%d %H:%M:%Y", &user.createdAt);
+            
+            fprintf(userFile, "%s,%s,%s,%d,%s\n",
+                    user.userId,
+                    user.username,
+                    user.password,
+                    user.karma,
+                    datetime);
+            
+            p = NEXT(p);
+        }
+        printf("Users saved successfully.\n");
+        fclose(userFile);
+    }
     
+    
+
     // 6. Save Votes
     printf("Saving votes to %s...\n", votePath);
     FILE *voteFile = fopen(votePath, "w");
@@ -621,7 +557,7 @@ void save(
                     vote.targetId,
                     vote.voteType);
             
-            p = p->next;
+            p = NEXT(p);
         }
         fclose(voteFile);
         printf("Votes saved successfully\n");
