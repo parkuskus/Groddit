@@ -1,7 +1,8 @@
-#include "core/fitur-post.h"
+#include "core/post.h"
 #include "core/comment-reply.h"
-#include "core/fitur-subgroddit.h"
-#include "core/profil.h"    
+#include "core/subgroddit.h"
+#include "core/profil.h"
+#include "core/database.h"    
 
 // Fungsi/Prosedur yang perlu diimplementasi:
 /*
@@ -277,22 +278,16 @@ void printCommentTree(Tree *node, int level, const char *prefix) {
     }
 }
 
-void viewPost(SubgrodditList *sl, PostList *pl, UserList *ul, Tree *commentTree){
-    char id[50];
-    int out = 0;
-
-    printf("Masukkan ID Post:\n>> ");
-    scanConsole(id, 3, &out);
-
-    int idx = findPostById(pl, id);
+void viewPost(SubgrodditList *sl, PostList *pl, UserList *ul, Tree *commentTree, char *postid){
+    int idx = findPostById(pl, postid);
     if (idx == -1) {
-        printf("Post dengan ID %s tidak ditemukan\n", id);
+        printf("Post dengan ID %s tidak ditemukan\n", postid);
         return;
     }
 
     Post *p = getPostAt(pl->postList, idx);
     if (p == NULL) {
-        printf("Post dengan ID %s tidak ditemukan\n", id);
+        printf("Post dengan ID %s tidak ditemukan\n", postid);
         return;
     }
 
@@ -321,7 +316,7 @@ void viewPost(SubgrodditList *sl, PostList *pl, UserList *ul, Tree *commentTree)
             for (int i = 0; i < commentTree->numChildren; i++) {
                 Tree *child = commentTree->children[i];
                 if (child != NULL && child->data.postId != NULL && 
-                    myStrCaseCmp(child->data.postId, id) == 0) {
+                    myStrCaseCmp(child->data.postId, postid) == 0) {
                     printCommentTree(child, 0, "");
                     hasComments = true;
                 }
@@ -495,4 +490,79 @@ void deletePostById(PostList *pl, char *postId, char *currentUserId, Tree **comm
     } else {
         printf("Error: Tidak dapat menghapus post.\n");
     }
+}
+
+// ======== Handler Functions ========
+
+void handleCreatePost()
+{
+    if (!DB_SESSION.isLoggedIn)
+    {
+        printf("Maaf, anda belum login ke dalam sistem!\n");
+        printf("Silahkan login terlebih dahulu dengan perintah LOGIN.\n");
+        return;
+    }
+
+    SubgrodditList sl = {DB_SUBGRODDIT.subgrodditList};
+    PostList pl = {DB_POSTS.postList};
+    createPost(&sl, &pl);
+}
+
+void handleDeletePost()
+{
+    if (!DB_SESSION.isLoggedIn)
+    {
+        printf("Maaf, anda belum login ke dalam sistem!\n");
+        printf("Silahkan login terlebih dahulu dengan perintah LOGIN.\n");
+        return;
+    }
+    
+    STARTWORD(USER_INPUT, NULL, NULL);
+    if (EndWord)
+    {
+        printf("Missing arguments. Usage: DELETE_POST <POST_ID>\n");
+        return;
+    }
+    
+    char postId[256];
+    int i;
+    for (i = 0; i < currentWord.Length && i < 255; i++)
+    {
+        postId[i] = currentWord.TabWord[i];
+    }
+    postId[i] = '\0';
+
+    PostList pl = {DB_POSTS.postList};
+    deletePostById(&pl, postId, DB_SESSION.LoggedUser.userId, &DB_COMMENTS.commentTree, false);
+    DB_POSTS.postList = pl.postList;
+}
+
+void handleViewPosts()
+{
+    if (!DB_SESSION.isLoggedIn)
+    {
+        printf("Maaf, anda belum login ke dalam sistem!\n");
+        printf("Silahkan login terlebih dahulu dengan perintah LOGIN.\n");
+        return;
+    }
+    
+    STARTWORD(USER_INPUT, NULL, NULL);
+    if (EndWord)
+    {
+        printf("Missing arguments. Usage: VIEW_POSTS <POST_ID>\n");
+        return;
+    }
+    
+    char postId[256];
+    int i;
+    for (i = 0; i < currentWord.Length && i < 255; i++)
+    {
+        postId[i] = currentWord.TabWord[i];
+    }
+    postId[i] = '\0';
+
+    SubgrodditList sl = {DB_SUBGRODDIT.subgrodditList};
+    PostList pl = {DB_POSTS.postList};
+    UserList ul = {DB_USERS.userList};
+    viewPost(&sl, &pl, &ul, DB_COMMENTS.commentTree, postId);
 }

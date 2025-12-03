@@ -22,4 +22,8 @@ void freeSubgrodditList(SubgrodditList *s);
 
 void initSubgrodditList(SubgrodditList *s);
 
+// Handler functions for command dispatcher
+void handleCreateSubgroddit();
+void handleViewSubgroddits();
+
 #endif

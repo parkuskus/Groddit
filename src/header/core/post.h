@@ -3,7 +3,7 @@
 
 #include "adt/adt-list-linier/list-linier.h"
 #include "adt/adt-tree/adt-tree.h"
-#include "core/fitur-subgroddit.h"
+#include "core/subgroddit.h"
 #include "utils/mesin/mesinkata.h"
 #include "utils/stringutils.h"
 #include "utils/wordutils.h"
@@ -32,10 +32,15 @@ void createPost(SubgrodditList *s, PostList *pl);
 // TextUI
 void printSeparator();
 
-void viewPost(SubgrodditList *sl, PostList *pl, UserList *ul, Tree *commentTree);
+void viewPost(SubgrodditList *sl, PostList *pl, UserList *ul, Tree *commentTree, char *postid);
 
 // ===== FUNGSI INI MASIH BELUM BISA DIPAKAI =====
 void deletePost(PostList *pl, char *currentUserId, Tree **commentTree);
 void deletePostById(PostList *pl, char *postId, char *currentUserId, Tree **commentTree, boolean skipConfirmation);
+
+// Handler functions for command dispatcher
+void handleCreatePost();
+void handleDeletePost();
+void handleViewPosts();
 
 #endif

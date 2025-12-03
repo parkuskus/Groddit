@@ -7,6 +7,8 @@
 #include "header/core/profil.h"
 #include "header/core/social.h"
 #include "header/core/comment-reply.h"
+#include "header/core/subgroddit.h"
+#include "header/core/post.h"
 
 void main_loop()
 {
@@ -60,20 +62,12 @@ void main_loop()
         {
             handleCreateSubgroddit();
         }
-        else if (myStrCmp(cmd, "JOIN_SUBGRODDIT") == 0)
-        {
-            handleJoinSubgroddit();
-        }
-        else if (myStrCmp(cmd, "LEAVE_SUBGRODDIT") == 0)
-        {
-            handleLeaveSubgroddit();
-        }
         else if (myStrCmp(cmd, "VIEW_SUBGRODDITS") == 0)
         {
             handleViewSubgroddits();
         }
         // F06 - Post
-        else if (myStrCmp(cmd, "CREATE_POST") == 0)
+        else if (myStrCmp(cmd, "POST") == 0)
         {
             handleCreatePost();
         }

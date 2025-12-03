@@ -13,6 +13,12 @@ int isValidSubgrodditName(char *name) {
     }
     
     // Cek alfanumerik
+    for (int i = 2; name[i] != '\0'; i++) {
+        char c = name[i];
+        if (!((c >= 'a' && c <= 'z') || (c >= 'A' && c <= 'Z') || (c >= '0' && c <= '9'))) {
+            return 0;
+        }
+    }
     
     return 1;
 }

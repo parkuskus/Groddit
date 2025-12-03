@@ -1,7 +1,8 @@
-#include "core/fitur-subgroddit.h"
+#include "core/subgroddit.h"
 #include "core/profil.h"
-
-// ======== Subgroddit Sementara
+#include "core/database.h"
+#include "utils/mesin/mesinkata.h"
+#include "utils/wordutils.h"
 
 // Anggapan: Case Insensitive
 
@@ -111,7 +112,7 @@ Subgroddit* getSubgrodditAt(List l, int idx)
     
     if (p != NULL && INFO(p).data_type == ENUM_TYPE_SUBGRODDIT)
     {
-        return &(INFO(p).Element.subgroddit);
+        return &(INFO(p).Element.subgroddit); // Something might be wrong here
     }
     
     return NULL;
@@ -300,4 +301,77 @@ void freeSubgrodditList(SubgrodditList *s)
 void initSubgrodditList(SubgrodditList *s)
 {
     CreateList(&(s->subgrodditList));
+}
+
+// ======== Handler Functions ========
+
+void handleCreateSubgroddit()
+{
+    if (!DB_SESSION.isLoggedIn)
+    {
+        printf("Maaf, anda belum login ke dalam sistem!\n");
+        printf("Silahkan login terlebih dahulu dengan perintah LOGIN.\n");
+        return;
+    }
+
+    STARTWORD(USER_INPUT, NULL, NULL);
+    if (EndWord)
+    {
+        printf("Usage: CREATE_SUBGRODDIT <nama_subgroddit>\n");
+        return;
+    }
+
+    char name[MAX_LENGTH_SUBGRODDIT];
+    wordToString(&currentWord, name, sizeof(name));
+
+    SubgrodditList sl = {DB_SUBGRODDIT.subgrodditList};
+    createSubgroddit(&sl, name);
+    DB_SUBGRODDIT.subgrodditList = sl.subgrodditList;
+}
+
+void handleViewSubgroddits()
+{
+    if (!DB_SESSION.isLoggedIn)
+    {
+        printf("Maaf, anda belum login ke dalam sistem!\n");
+        printf("Silahkan login terlebih dahulu dengan perintah LOGIN.\n");
+        return;
+    }
+
+    STARTWORD(USER_INPUT, NULL, NULL);
+    if (EndWord)
+    {
+        printf("Usage: VIEW_SUBGRODDITS <nama_subgroddit> <mode> <order>\n");
+        printf("Mode: HOT atau NEW\n");
+        printf("Order: INCR atau DECR\n");
+        return;
+    }
+
+    char name[MAX_LENGTH_SUBGRODDIT];
+    wordToString(&currentWord, name, sizeof(name));
+
+    STARTWORD(USER_INPUT, NULL, NULL);
+    if (EndWord)
+    {
+        printf("Usage: VIEW_SUBGRODDITS <nama_subgroddit> <mode> <order>\n");
+        return;
+    }
+
+    char mode[10];
+    wordToString(&currentWord, mode, sizeof(mode));
+
+    STARTWORD(USER_INPUT, NULL, NULL);
+    if (EndWord)
+    {
+        printf("Usage: VIEW_SUBGRODDITS <nama_subgroddit> <mode> <order>\n");
+        return;
+    }
+
+    char order[10];
+    wordToString(&currentWord, order, sizeof(order));
+
+    SubgrodditList sl = {DB_SUBGRODDIT.subgrodditList};
+    PostList pl = {DB_POSTS.postList};
+    UserList ul = {DB_USERS.userList};
+    viewSubgroddit(&sl, &pl, &ul, name, mode, order);
 }
