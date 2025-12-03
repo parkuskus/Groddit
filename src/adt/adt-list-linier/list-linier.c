@@ -187,7 +187,7 @@ void displayEltype(ElType element)
         displaySocial(element.Element.social);
         break;
 
-    case ENUM_TYPE_SUBGGRODDIT:
+    case ENUM_TYPE_SUBGRODDIT:
         displaySubgroddit(element.Element.subgroddit);
         break;
 
@@ -324,7 +324,7 @@ boolean isEqualElType(ElType x1, ElType x2)
             return isEqualSocial(x1.Element.social, x2.Element.social);
             break;
 
-        case ENUM_TYPE_SUBGGRODDIT:
+        case ENUM_TYPE_SUBGRODDIT:
             return isEqualSubgroddit(x1.Element.subgroddit, x2.Element.subgroddit);
             break;
 
@@ -387,8 +387,8 @@ ElType copyEltype (ElType src){
         dest.Element.social = makeSocial(src.Element.social.followerId,src.Element.social.followerId);
         break;
 
-    case ENUM_TYPE_SUBGGRODDIT:
-        dest.data_type = ENUM_TYPE_SUBGGRODDIT;
+    case ENUM_TYPE_SUBGRODDIT:
+        dest.data_type = ENUM_TYPE_SUBGRODDIT;
         dest.Element.subgroddit = makeSubgroddit(src.Element.subgroddit.subgrodditId,src.Element.subgroddit.name);
         break;
 
