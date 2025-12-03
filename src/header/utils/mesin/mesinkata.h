@@ -4,8 +4,8 @@
 #ifndef __MESINKATA_H__
 #define __MESINKATA_H__
 
-#include "header/boolean.h"
-#include "mesinkarakter.h"
+#include "boolean.h"
+#include "utils/mesin/mesinkarakter.h"
 
 #define INPUT_STDIN 0
 #define INPUT_STRING 1

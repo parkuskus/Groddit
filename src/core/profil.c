@@ -312,3 +312,37 @@ void handleProfil()
     if (map.listUserChar)
         free(map.listUserChar);
 }
+
+char* getUsernameById(UserList l, char *userId)
+{
+    List p = l.userList;
+    while (p != NULL)
+    {
+        if (p->info.data_type == ENUM_TYPE_USER)
+        {
+            if (strcmp(p->info.Element.user.userId, userId) == 0)
+            {
+                return p->info.Element.user.username;
+            }
+        }
+        p = NEXT(p);
+    }
+    return "Unknown";
+}
+
+Address findUserById(char *userId)
+{
+    List p = DB_USERS.userList;
+    while (p != NULL)
+    {
+        if (p->info.data_type == ENUM_TYPE_USER)
+        {
+            if (strcmp(p->info.Element.user.userId, userId) == 0)
+            {
+                return p;
+            }
+        }
+        p = NEXT(p);
+    }
+    return NULL;
+}

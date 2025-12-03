@@ -20,6 +20,8 @@
 // Core
 #include "core/comment-reply.h"
 #include "core/database.h"
+#include "core/post.h"
+#include "core/subgroddit.h"
 #include "core/pengguna.h"
 #include "core/perintah.h"
 #include "core/profil.h"
