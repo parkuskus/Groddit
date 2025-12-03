@@ -170,7 +170,7 @@ void load (
         char *title = malloc(256);
         char *content = malloc(256);
 
-        int upvotes,downvotes, accUpV, accDownV;
+        int upvotes,downvotes;
         load.data_type = ENUM_TYPE_POST;
         if (currentWord.TabWord[0] == 'p'){
             for (int i = 0; i < 8; i++) ADVWORD();
@@ -216,7 +216,7 @@ void load (
         STARTWORD(FILE_INPUT, NULL, subgrodditConf);
         subgroddit_id = malloc(256);
         char *name = malloc(256);
-        load.data_type = ENUM_TYPE_SUBGGRODDIT;
+        load.data_type = ENUM_TYPE_SUBGRODDIT;
 
         if (currentWord.TabWord[0] == 's'){
             for (int i = 0; i < 2; i++) ADVWORD();
@@ -340,13 +340,6 @@ Word intToWord(int num) {
     return result;
 }
 
-// Helper function to convert Word to C string
-void wordToString(const Word *word, char *str) {
-    for (int i = 0; i < word->Length; i++) {
-        str[i] = word->TabWord[i];
-    }
-    str[word->Length] = '\0';
-}
 
 // Helper function to format datetime using Word
 void formatDateTimeWord(char *buffer, DateTime dt) {
