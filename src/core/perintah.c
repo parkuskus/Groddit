@@ -11,6 +11,39 @@
 #include "header/core/post.h"
 #include "header/core/voting.h"
 
+static void clearScreen(void)
+{
+#ifdef _WIN32
+    system("cls");
+#else
+    system("clear");
+#endif
+}
+
+static void printHelp()
+{
+    printf("Daftar perintah yang tersedia:\n");
+    printf(" - REGISTER\n");
+    printf(" - LOGIN\n");
+    printf(" - LOGOUT\n");
+    printf(" - QUIT\n");
+    printf(" - PROFIL <username>\n");
+    printf(" - CREATE_SUBGRODDIT <name>\n");
+    printf(" - VIEW_SUBGRODDITS\n");
+    printf(" - POST <subgroddit> <title> <body>\n");
+    printf(" - DELETE_POST <post_id>\n");
+    printf(" - VIEW_POSTS <subgroddit>\n");
+    printf(" - COMMENT <post_id> <comment_id>    (use -1 for top-level comment)\n");
+    printf(" - DELETE_COMMENT <post_id> <comment_id>\n");
+    printf(" - UPVOTE_POST <post_id>\n");
+    printf(" - DOWNVOTE_POST <post_id>\n");
+    printf(" - UNDO_VOTE_POST <post_id>\n");
+    printf(" - FOLLOW <target> OR FOLLOW <userA> <userB>\n");
+    printf(" - UNFOLLOW <target> OR UNFOLLOW <userA> <userB>\n");
+    printf(" - FOLLOWERS <user>\n");
+    printf(" - FOLLOWING <user>\n");
+}
+
 void main_loop()
 {
     init_database();
@@ -40,6 +73,10 @@ void main_loop()
         if (myStrCmp(cmd, "REGISTER") == 0)
         {
             handleRegister();
+        }
+        else if (myStrCmp(cmd, "HELP") == 0)
+        {
+            printHelp();
         }
         else if (myStrCmp(cmd, "LOGIN") == 0)
         {
