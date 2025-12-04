@@ -54,6 +54,23 @@ void load (
     List *listOfVote
 );
 
+//=== FUNGSI BANTU SIMPAN GRAPH KE CSV ===
+/**
+ * @brief menulis graph ke dalam file csv
+ * @param graph
+ * @param listOfUser
+ * @param filename
+ */
+void saveSocialGraphToCSV(Graph graph, List listOfUser, const char *filename); 
+
+//=== FUNGSI BANTU SIMPAN TREE KE CSV
+/**
+ * @brief menulis tree ke dalam file csv
+ * @param file stream dari file
+ * @param treeOfComments
+ */
+void writeTreeToCSV(FILE *file, Tree *tree);
+
 /**
  * @brief menyimpan tipe data bentukan pada adt-sederhana ke dalam file-file pada folder konfigurasi 
  * @param folderName
