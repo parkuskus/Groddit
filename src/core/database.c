@@ -1,7 +1,7 @@
 
 #include <stdio.h>
 #include <stdlib.h>
-#include "header/core/database.h"
+#include "core/database.h"
 
 UserList DB_USERS;
 IsLoggedUser DB_SESSION;
