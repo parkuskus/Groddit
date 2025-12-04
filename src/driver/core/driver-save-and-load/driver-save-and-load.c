@@ -44,6 +44,6 @@ int main(){
     printf("=== listofVote ===\n");
     displayList(listOfVote);
 
-    // char *saveFolder = "/home/celtors/Programming/C-Project/if2110-tubes-2025-k02-k-1/src/driver/core/driver-save-and-load/saved-config";
-    // save(saveFolder, treeOfComments, listOfPost, listOfSocial, listOfSubgroddit, listOfUser, listOfVote);
+    char *saveFolder = "/home/celtors/Programming/C-Project/if2110-tubes-2025-k02-k-1/src/driver/core/driver-save-and-load/saved-config";
+    save(saveFolder, treeOfComments, listOfPost, listOfSocial, listOfSubgroddit, listOfUser, listOfVote);
 }
