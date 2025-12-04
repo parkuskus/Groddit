@@ -215,7 +215,7 @@ void displayEltype(ElType element)
         break;
 
     case ENUM_TYPE_TREE_PTR:
-        printTree(element.Element.treePtr, 0);
+        printTreeOfComment(element.Element.treePtr, 0);
         break;
 
     default:
@@ -452,4 +452,18 @@ ElType copyEltype (ElType src){
     }
 
     return dest;
+}
+
+void printTreeOfComment(Tree *tree, int depth){
+    if (tree == NULL) return;
+    for (int i = 0; i < depth; i++){
+        printf("\t");
+    }
+    printf("Post_id:%s - Parrent_C_id:%d - Comment_id:%d\n",  tree->data.postId, tree->data.parentCommentId, tree->data.commentId);
+    if (tree->numChildren != 0){
+        depth++;
+        for (int i = 0; i < tree->numChildren; i++){
+            printTreeOfComment(tree->children[i], depth);
+        }
+    }
 }
