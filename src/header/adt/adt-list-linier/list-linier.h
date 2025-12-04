@@ -193,4 +193,7 @@ boolean isEqualElType(ElType x1, ElType x2);
 /***************  FUNGSI BANTU INSERT  ******************/
 ElType copyEltype(ElType src);
 
+/****** FUNGSI BANTU MENAMPILKAN TREE OF COMMENT ********/
+void printTreeOfComment(Tree *tree, int depth);
+
 #endif
