@@ -2,101 +2,48 @@
 #include <stdio.h>
 #include <stdlib.h>
 
-Tree *loadTreeFromCSV(const char *filename) {
-    FILE *f = fopen(filename, "r");
-    if (!f) {
-        printf("Error: file tidak ditemukan!\n");
-        return NULL;
-    }
-
-    char header[512];
-    fgets(header, sizeof(header), f);
-
-    Tree *root = createTree("");
-
-    typedef struct {
-        Comment c;
-        Tree *node;
-    } CommentNode;
-
-    CommentNode *nodes = NULL;
-    int nodeCount = 0;
-
-    char line[1024];
-    while (fgets(line, sizeof(line), f)) {
-        if (line[0] == '\n' || line[0] == '\0') continue;
-
-        STARTWORD(STRING_INPUT, line, NULL);
-
-        // comment_id
-        int comment_id = atoi(currentWord.TabWord);
-
-        // post_id
-        ADVWORD();
-        char post_id[32];
-        str_copy(post_id, currentWord.TabWord);
-
-        // author_id
-        ADVWORD();
-        char author_id[32];
-        str_copy(author_id, currentWord.TabWord);
-
-        // parent_comment_id
-        ADVWORD();
-        int parent_comment_id = atoi(currentWord.TabWord);
-
-        // content
-        ADVWORD();
-        char content[512];
-        str_copy(content, currentWord.TabWord);
-
-        // upvotes
-        ADVWORD();
-        int upvotes = atoi(currentWord.TabWord);
-
-        // downvotes
-        ADVWORD();
-        int downvotes = atoi(currentWord.TabWord);
-
-        Comment c = makeComment(comment_id, post_id, author_id, parent_comment_id, content, upvotes, downvotes);
-        Tree *node = createTreeFromComment(c);
-
-        nodes = realloc(nodes, (nodeCount + 1) * sizeof(CommentNode));
-        nodes[nodeCount].c = c;
-        nodes[nodeCount].node = node;
-        nodeCount++;
-    }
-
-    fclose(f);
-
-    for (int i = 0; i < nodeCount; i++) {
-        int parent_id = nodes[i].c.parentCommentId;
-        if (parent_id == -1) {
-            addChildToTreeNode(root, nodes[i].c);
-        } else {
-            for (int j = 0; j < nodeCount; j++) {
-                if (nodes[j].c.commentId == parent_id) {
-                    addChildToTreeNode(nodes[j].node, nodes[i].c);
-                    break;
-                }
+boolean findCommentInTree(Tree *tree, int comment_id, Tree **addressOfTree){
+    if (tree == NULL){
+        *addressOfTree = NULL;
+        return false;
+    } 
+    if (tree->data.commentId == comment_id){
+        *addressOfTree = tree;
+        return true;
+    }else{//id tidak ditemukan pada root
+        if (tree->numChildren == 0) return false;
+        else {//children ada
+            int i = 0;
+            while (i < tree->numChildren){
+                if (findCommentInTree(tree->children[i], comment_id, addressOfTree)) return true;
+                i++;
             }
+            //tidak ditemukan id yang sama
+            *addressOfTree = NULL;
+            return false;
         }
     }
+}
 
-    Tree *finalRoot = root;
-    if (root->numChildren == 1) {
-        finalRoot = root->children[0];
-        free(root->children);
-        free(root);
+int findIdxCommentinList(List treeOfComments, int comment_id, char *comment_post_id, Tree **addressOfTree){
+    Address p = treeOfComments;
+    int idx = 0;
+    while (p != NULL && idx < length(treeOfComments)){
+        if (myStrCmp(INFO(p).Element.treePtr->data.postId, comment_post_id) == 0){
+            //pada post yang sama di cek apakah ada comment_id yang dicari
+            if (findCommentInTree(INFO(p).Element.treePtr, comment_id,addressOfTree)) return idx;   
+        }
+        p = NEXT(p);
+        idx++;
     }
+    //p == NULL, tidak ditemukan indeks yang cocok
+    return -1;
 
-    free(nodes);
-    return finalRoot;
 }
 
 void load (
     char *folderName, 
-    Tree **treeOfComment, 
+    List *treeOfComments, 
     List *listOfPost, 
     Graph *graphOfSocial,
     List *listOfSubgroddit,
@@ -112,7 +59,6 @@ void load (
     char path[256];
     char socialPath[256];
     char userPath[256];
-    char commentPath[256];
 
     struct stat buff;
     int signal = stat(folderName, &buff);
@@ -124,8 +70,8 @@ void load (
         FILE *userConf;
         FILE *voteConf;
         
-        strConcat(folderName, commentDir, commentPath);
-        commentConf    = fopen(commentPath, "r");
+        strConcat(folderName, commentDir, path);
+        commentConf    = fopen(path, "r");
         
         strConcat(folderName, postDir, path);
         postConf       = fopen(path, "r");
@@ -157,19 +103,70 @@ void load (
         int year, month, date, hour, minutes, second;
 
         //=== LOAD COMMENT ===
-        // STARTWORD(FILE_INPUT, NULL,commentConf);
-        *treeOfComment = loadTreeFromCSV(commentPath);
+        STARTWORD(FILE_INPUT, NULL,commentConf);
+        load.data_type = ENUM_TYPE_TREE_PTR;
+
+        Comment new_comment;
+        int comment_id;
+        char *post_id = malloc(256);
+        char *author_id = malloc(256);
+        int parent_comment_id;
+        char *content = malloc(256);
+        int upvotes, downvotes;
+
+        for (int i = 0; i < 7; i++) ADVWORD();
+
+        while(!EndWord){
+            comment_id = atoi(currentWord.TabWord);
+            ADVWORD();
+            str_copy(post_id, currentWord.TabWord);
+            ADVWORD();
+            str_copy(author_id, currentWord.TabWord);
+            ADVWORD();
+            parent_comment_id = atoi(currentWord.TabWord);
+            ADVWORD();
+            str_copy(content, currentWord.TabWord);
+            ADVWORD();
+            upvotes = atoi(currentWord.TabWord);
+            ADVWORD();
+            downvotes = atoi(currentWord.TabWord);
+            ADVWORD();
+
+            
+            if (parent_comment_id == -1) {
+                new_comment = makeComment(comment_id, post_id, author_id, parent_comment_id, content, upvotes, downvotes);
+                load.Element.treePtr = createTreeFromComment(new_comment);
+                if (load.Element.treePtr != NULL){
+                    insertLast(treeOfComments, load);
+                }
+            }
+            else{
+                Tree *mediaOfChangedTree;
+                int idx = findIdxCommentinList(*treeOfComments, parent_comment_id, post_id, &mediaOfChangedTree);
+                if (idx == -1){
+                    printf("Parent dari comment tidak ditemukan tidak dapat memasukkan comment yang tidak memiliki parent, pastikan parent berada pada baris yang lebih awal dibandingkan child.\n");
+                }else{
+                    new_comment = makeComment(comment_id, post_id, author_id, parent_comment_id, content, upvotes, downvotes);
+                    load.Element.treePtr = createTreeFromComment(new_comment);
+                    addChildToTreeNode(mediaOfChangedTree, new_comment);
+                    printf("Child Komentar dengan id %d ditambahkan pada komentar dengan id %d pada post %s.\n", getCommentId(new_comment), mediaOfChangedTree->data.commentId, mediaOfChangedTree->data.postId);
+                }
+            }
+        }
+
+        free(post_id);
+        free(author_id);
+        free(content);
 
         //=== LOAD POST ===
         STARTWORD(FILE_INPUT, NULL, postConf);
 
-        char *post_id = malloc(256);
+        post_id = malloc(256);
         char *subgroddit_id = malloc(256);
-        char *author_id = malloc(256);
+        author_id = malloc(256);
         char *title = malloc(256);
-        char *content = malloc(256);
+        content = malloc(256);
 
-        int upvotes,downvotes;
         load.data_type = ENUM_TYPE_POST;
         if (currentWord.TabWord[0] == 'p'){
             for (int i = 0; i < 8; i++) ADVWORD();
@@ -305,8 +302,6 @@ void load (
     }else{
         printf("Folder gagal dimuat.\n");
     }
-
-
 }
 
 Word intToWord(int num) {
@@ -341,232 +336,232 @@ Word intToWord(int num) {
 
 
 // Helper function to save tree recursively to CSV
-void saveTreeToCSVHelper(Tree *node, FILE *f, int parent_id) {
-    if (node == NULL) return;
+// void saveTreeToCSVHelper(Tree *node, FILE *f, int parent_id) {
+//     if (node == NULL) return;
     
-    Comment c = node->data;
-    fprintf(f, "%d,%s,%s,%d,%s,%d,%d\n",
-            c.commentId,
-            c.postId,
-            c.authorId,
-            parent_id,
-            c.content,
-            c.upvotes,
-            c.downvotes);
+//     Comment c = node->data;
+//     fprintf(f, "%d,%s,%s,%d,%s,%d,%d\n",
+//             c.commentId,
+//             c.postId,
+//             c.authorId,
+//             parent_id,
+//             c.content,
+//             c.upvotes,
+//             c.downvotes);
     
-    for (int i = 0; i < node->numChildren; i++) {
-        saveTreeToCSVHelper(node->children[i], f, c.commentId);
-    }
-}
+//     for (int i = 0; i < node->numChildren; i++) {
+//         saveTreeToCSVHelper(node->children[i], f, c.commentId);
+//     }
+// }
 
-void saveTreeToCSV(Tree *tree, const char *filename) {
-    FILE *f = fopen(filename, "w");
-    if (!f) {
-        printf("Error: Cannot open file %s for writing\n", filename);
-        return;
-    }
+// void saveTreeToCSV(Tree *tree, const char *filename) {
+//     FILE *f = fopen(filename, "w");
+//     if (!f) {
+//         printf("Error: Cannot open file %s for writing\n", filename);
+//         return;
+//     }
     
-    fprintf(f, "comment_id,post_id,author_id,parent_comment_id,content,upvotes,downvotes\n");
+//     fprintf(f, "comment_id,post_id,author_id,parent_comment_id,content,upvotes,downvotes\n");
     
-    if (tree->data.content[0] == '\0') {
-        for (int i = 0; i < tree->numChildren; i++) {
-            saveTreeToCSVHelper(tree->children[i], f, -1);
-        }
-    } else {
-        saveTreeToCSVHelper(tree, f, -1);
-    }
+//     if (tree->data.content[0] == '\0') {
+//         for (int i = 0; i < tree->numChildren; i++) {
+//             saveTreeToCSVHelper(tree->children[i], f, -1);
+//         }
+//     } else {
+//         saveTreeToCSVHelper(tree, f, -1);
+//     }
     
-    fclose(f);
-}
+//     fclose(f);
+// }
 
-// Fungsi bantu untuk memasukkkan Graph Social ke dalam CSV
-void saveSocialGraphToCSV(Graph graph, List listOfUser, const char *filename) {
-    FILE *f = fopen(filename, "w");
-    if (!f) {
-        printf("File %s tidak dapat dimuat untuk ditulis.\n", filename);
-        return;
-    }
+// // Fungsi bantu untuk memasukkkan Graph Social ke dalam CSV
+// void saveSocialGraphToCSV(Graph graph, List listOfUser, const char *filename) {
+//     FILE *f = fopen(filename, "w");
+//     if (!f) {
+//         printf("File %s tidak dapat dimuat untuk ditulis.\n", filename);
+//         return;
+//     }
     
-    fprintf(f, "user_id_1,user_id_2\n");
+//     fprintf(f, "user_id_1,user_id_2\n");
     
-    int userCount = 0;
-    Address p = listOfUser;
-    while (p != NULL) {
-        userCount++;
-        p = NEXT(p);
-    }
+//     int userCount = 0;
+//     Address p = listOfUser;
+//     while (p != NULL) {
+//         userCount++;
+//         p = NEXT(p);
+//     }
     
-    char** userIDs = (char**)malloc(userCount * sizeof(char*));
-    p = listOfUser;
-    for (int i = 0; i < userCount; i++) {
-        userIDs[i] = INFO(p).Element.user.userId;
-        p = NEXT(p);
-    }
+//     char** userIDs = (char**)malloc(userCount * sizeof(char*));
+//     p = listOfUser;
+//     for (int i = 0; i < userCount; i++) {
+//         userIDs[i] = INFO(p).Element.user.userId;
+//         p = NEXT(p);
+//     }
     
-    for (int i = 0; i < graph.numVertex; i++) {
-        for (int j = 0; j < graph.numVertex; j++) {
-            if (graph.matriksTetangga[i][j] == 1) {
-                char vertex_char_i = graph.daftarVertex[i];
-                char vertex_char_j = graph.daftarVertex[j];
+//     for (int i = 0; i < graph.numVertex; i++) {
+//         for (int j = 0; j < graph.numVertex; j++) {
+//             if (graph.matriksTetangga[i][j] == 1) {
+//                 char vertex_char_i = graph.daftarVertex[i];
+//                 char vertex_char_j = graph.daftarVertex[j];
                 
-                int idx_i = vertex_char_i - '0';
-                int idx_j = vertex_char_j - '0';
+//                 int idx_i = vertex_char_i - '0';
+//                 int idx_j = vertex_char_j - '0';
                 
-                if (idx_i >= 0 && idx_i < userCount && idx_j >= 0 && idx_j < userCount) {
-                    fprintf(f, "%s,%s\n", userIDs[idx_i], userIDs[idx_j]);
-                }
-            }
-        }
-    }
+//                 if (idx_i >= 0 && idx_i < userCount && idx_j >= 0 && idx_j < userCount) {
+//                     fprintf(f, "%s,%s\n", userIDs[idx_i], userIDs[idx_j]);
+//                 }
+//             }
+//         }
+//     }
     
-    free(userIDs);
-    fclose(f);
-}
+//     free(userIDs);
+//     fclose(f);
+// }
 
-void save(
-    char *folderName, 
-    Tree treeOfComment, 
-    List listOfPost, 
-    Graph graphOfSocial,
-    List listOfSubgroddit,
-    List listOfUser,
-    List listOfVote
-) {
-    struct stat st = {0};
-    if (stat(folderName, &st) == -1) {
-        mkdir(folderName, 0700);
-        printf("Created folder: %s\n", folderName);
-    }
+// void save(
+//     char *folderName, 
+//     List treeOfComments, 
+//     List listOfPost, 
+//     Graph graphOfSocial,
+//     List listOfSubgroddit,
+//     List listOfUser,
+//     List listOfVote
+// ) {
+//     struct stat st = {0};
+//     if (stat(folderName, &st) == -1) {
+//         mkdir(folderName, 0700);
+//         printf("Created folder: %s\n", folderName);
+//     }
     
-    char commentPath[256];
-    char postPath[256];
-    char socialPath[256];
-    char subgrodditPath[256];
-    char userPath[256];
-    char votePath[256];
+//     char commentPath[256];
+//     char postPath[256];
+//     char socialPath[256];
+//     char subgrodditPath[256];
+//     char userPath[256];
+//     char votePath[256];
     
-    strConcat(folderName, "/comment.csv", commentPath);
-    strConcat(folderName, "/post.csv", postPath);
-    strConcat(folderName, "/social.csv", socialPath);
-    strConcat(folderName, "/subgroddit.csv", subgrodditPath);
-    strConcat(folderName, "/user.csv", userPath);
-    strConcat(folderName, "/voting.csv", votePath);
+//     strConcat(folderName, "/comment.csv", commentPath);
+//     strConcat(folderName, "/post.csv", postPath);
+//     strConcat(folderName, "/social.csv", socialPath);
+//     strConcat(folderName, "/subgroddit.csv", subgrodditPath);
+//     strConcat(folderName, "/user.csv", userPath);
+//     strConcat(folderName, "/voting.csv", votePath);
     
-    // 1. Save Comments
-    printf("Saving comments to %s...\n", commentPath);
-    saveTreeToCSV(&treeOfComment, commentPath);
+//     // 1. Save Comments
+//     printf("Saving comments to %s...\n", commentPath);
+//     saveTreeToCSV(&treeOfComments, commentPath);
     
-    // 2. Save Posts
-    printf("Saving posts to %s...\n", postPath);
-    FILE *postFile = fopen(postPath, "w");
-    if (postFile) {
-        fprintf(postFile, "post_id,subgroddit_id,author_id,title,content,created_at,upvotes,downvotes\n");
+//     // 2. Save Posts
+//     printf("Saving posts to %s...\n", postPath);
+//     FILE *postFile = fopen(postPath, "w");
+//     if (postFile) {
+//         fprintf(postFile, "post_id,subgroddit_id,author_id,title,content,created_at,upvotes,downvotes\n");
         
-        Address p = listOfPost;
-        while (p != NULL) {
-            Post post = INFO(p).Element.post;
+//         Address p = listOfPost;
+//         while (p != NULL) {
+//             Post post = INFO(p).Element.post;
             
-            char datetime[20];
-            strftime(datetime, sizeof(datetime), "%Y-%m-%d %H:%M:%S", &post.createdAt);
+//             char datetime[20];
+//             strftime(datetime, sizeof(datetime), "%Y-%m-%d %H:%M:%S", &post.createdAt);
             
-            fprintf(postFile, "%s,%s,%s,%s,%s,%s,%d,%d\n",
-                    post.postId,
-                    post.subgrodditId,
-                    post.authorId,
-                    post.title,
-                    post.content,
-                    datetime,
-                    post.upvotes,
-                    post.downvotes);
+//             fprintf(postFile, "%s,%s,%s,%s,%s,%s,%d,%d\n",
+//                     post.postId,
+//                     post.subgrodditId,
+//                     post.authorId,
+//                     post.title,
+//                     post.content,
+//                     datetime,
+//                     post.upvotes,
+//                     post.downvotes);
             
-            p = NEXT(p);
-        }
-        fclose(postFile);
-        printf("Posts saved successfully\n");
-    } else {
-        printf("Error: Cannot open post file for writing\n");
-    }
+//             p = NEXT(p);
+//         }
+//         fclose(postFile);
+//         printf("Posts saved successfully\n");
+//     } else {
+//         printf("Error: Cannot open post file for writing\n");
+//     }
     
-    // 3. Save Social Graph
-    printf("Saving social graph to %s...\n", socialPath);
-    saveSocialGraphToCSV(graphOfSocial, listOfUser, socialPath);
-    printf("Social graph saved successfully\n");
+//     // 3. Save Social Graph
+//     printf("Saving social graph to %s...\n", socialPath);
+//     saveSocialGraphToCSV(graphOfSocial, listOfUser, socialPath);
+//     printf("Social graph saved successfully\n");
     
-    // 4. Save Subgroddits
-    printf("Saving subgroddits to %s...\n", subgrodditPath);
-    FILE *subgrodditFile = fopen(subgrodditPath, "w");
-    if (subgrodditFile) {
-        fprintf(subgrodditFile, "subgroddit_id,name\n");
+//     // 4. Save Subgroddits
+//     printf("Saving subgroddits to %s...\n", subgrodditPath);
+//     FILE *subgrodditFile = fopen(subgrodditPath, "w");
+//     if (subgrodditFile) {
+//         fprintf(subgrodditFile, "subgroddit_id,name\n");
         
-        Address p = listOfSubgroddit;
-        while (p != NULL) {
-            Subgroddit sub = INFO(p).Element.subgroddit;
-            fprintf(subgrodditFile, "%s,%s\n",
-                    sub.subgrodditId,
-                    sub.name);
+//         Address p = listOfSubgroddit;
+//         while (p != NULL) {
+//             Subgroddit sub = INFO(p).Element.subgroddit;
+//             fprintf(subgrodditFile, "%s,%s\n",
+//                     sub.subgrodditId,
+//                     sub.name);
             
-            p = NEXT(p);
-        }
-        fclose(subgrodditFile);
-        printf("Subgroddits saved successfully\n");
-    } else {
-        printf("Error: Cannot open subgroddit file for writing\n");
-    }
+//             p = NEXT(p);
+//         }
+//         fclose(subgrodditFile);
+//         printf("Subgroddits saved successfully\n");
+//     } else {
+//         printf("Error: Cannot open subgroddit file for writing\n");
+//     }
     
-    // 5. Save Users
-    printf("Saving users to %s...\n", userPath);
-    FILE *userFile = fopen(userPath, "w");
-    if (!userFile) {
-        printf("File %s tidak dapat dimuat untuk ditulis.\n", userPath);
-    }else{
-        fprintf(userFile, "user_id,username,password,karma,created_at\n");
+//     // 5. Save Users
+//     printf("Saving users to %s...\n", userPath);
+//     FILE *userFile = fopen(userPath, "w");
+//     if (!userFile) {
+//         printf("File %s tidak dapat dimuat untuk ditulis.\n", userPath);
+//     }else{
+//         fprintf(userFile, "user_id,username,password,karma,created_at\n");
         
-        Address p = listOfUser;
-        while (p != NULL) {
-            User user = INFO(p).Element.user;
-            char datetime[20];
-            strftime(datetime, sizeof(datetime), "%Y-%m-%d %H:%M:%Y", &user.createdAt);
+//         Address p = listOfUser;
+//         while (p != NULL) {
+//             User user = INFO(p).Element.user;
+//             char datetime[20];
+//             strftime(datetime, sizeof(datetime), "%Y-%m-%d %H:%M:%Y", &user.createdAt);
             
-            fprintf(userFile, "%s,%s,%s,%d,%s\n",
-                    user.userId,
-                    user.username,
-                    user.password,
-                    user.karma,
-                    datetime);
+//             fprintf(userFile, "%s,%s,%s,%d,%s\n",
+//                     user.userId,
+//                     user.username,
+//                     user.password,
+//                     user.karma,
+//                     datetime);
             
-            p = NEXT(p);
-        }
-        printf("Users saved successfully.\n");
-        fclose(userFile);
-    }
+//             p = NEXT(p);
+//         }
+//         printf("Users saved successfully.\n");
+//         fclose(userFile);
+//     }
     
     
 
-    // 6. Save Votes
-    printf("Saving votes to %s...\n", votePath);
-    FILE *voteFile = fopen(votePath, "w");
-    if (voteFile) {
-        fprintf(voteFile, "user_id,target_type,target_id,vote_type\n");
+//     // 6. Save Votes
+//     printf("Saving votes to %s...\n", votePath);
+//     FILE *voteFile = fopen(votePath, "w");
+//     if (voteFile) {
+//         fprintf(voteFile, "user_id,target_type,target_id,vote_type\n");
         
-        Address p = listOfVote;
-        while (p != NULL) {
-            Vote vote = INFO(p).Element.vote;
-            fprintf(voteFile, "%s,%s,%s,%s\n",
-                    vote.userId,
-                    vote.targetType,
-                    vote.targetId,
-                    vote.voteType);
+//         Address p = listOfVote;
+//         while (p != NULL) {
+//             Vote vote = INFO(p).Element.vote;
+//             fprintf(voteFile, "%s,%s,%s,%s\n",
+//                     vote.userId,
+//                     vote.targetType,
+//                     vote.targetId,
+//                     vote.voteType);
             
-            p = NEXT(p);
-        }
-        fclose(voteFile);
-        printf("Votes saved successfully\n");
-    } else {
-        printf("Error: Cannot open vote file for writing\n");
-    }
+//             p = NEXT(p);
+//         }
+//         fclose(voteFile);
+//         printf("Votes saved successfully\n");
+//     } else {
+//         printf("Error: Cannot open vote file for writing\n");
+//     }
     
-    printf("=== Save completed successfully! ===\n");
-}
+//     printf("=== Save completed successfully! ===\n");
+// }
 
 
 
