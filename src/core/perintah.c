@@ -127,15 +127,15 @@ void main_loop()
             handleDeleteComment();
         }
         // F08 - Vote
-        else if (myStrCmp(cmd, "UPVOTE_POST"))
+        else if (myStrCmp(cmd, "UPVOTE_POST") == 0)
         {
             handleUpvote();
         }
-        else if (myStrCmp(cmd, "DOWNVOTE_POST"))
+        else if (myStrCmp(cmd, "DOWNVOTE_POST") == 0)
         {
             handleDownvote();
         }
-        else if (myStrCmp(cmd, "UNDO_VOTE_POST"))
+        else if (myStrCmp(cmd, "UNDO_VOTE_POST") == 0)
         {
             handleUnvote();
         }
