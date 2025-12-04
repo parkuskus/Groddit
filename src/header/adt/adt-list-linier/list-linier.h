@@ -8,6 +8,7 @@
 
 #include "boolean.h"
 #include "adt/adt-sederhana/adt-sederhana.h"
+#include "adt/adt-tree/adt-tree.h"
 
 /* Definisi Node : */
 
@@ -18,6 +19,7 @@
 #define ENUM_TYPE_USER 4
 #define ENUM_TYPE_VOTE 5
 #define ENUM_TYPE_INT 6
+#define ENUM_TYPE_TREE_PTR 7
 
 typedef struct Eltype
 {
@@ -31,6 +33,7 @@ typedef struct Eltype
         User user;
         Vote vote;
         int num;
+        Tree *treePtr;
     } Element;
 } ElType;
 
@@ -183,6 +186,8 @@ boolean isEqualSocial(Social p1, Social p2);
 boolean isEqualUser(User p1, User p2);
 boolean isEqualVote(Vote p1, Vote p2);
 boolean isEqualSubgroddit(Subgroddit p1, Subgroddit p2);
+boolean isSamePointerTree(Tree *tPtr1, Tree *tPtr2);
+boolean isSameContentTree(Tree *tPtr1, Tree *tPtr2);
 boolean isEqualElType(ElType x1, ElType x2);
 
 /***************  FUNGSI BANTU INSERT  ******************/
