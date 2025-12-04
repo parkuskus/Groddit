@@ -20,7 +20,8 @@ void IgnoreBlanks()
                 currentChar == '\n' || 
                 currentChar == '\r' || 
                 currentChar == '\t' ||
-                currentChar == '"')
+                currentChar == '"'  ||
+                currentChar == BLANK )
         {
             ADV();
         }
@@ -88,19 +89,27 @@ void CopyWord()
         }
     }else {
         //inputMode == FILE_INPUT
-        while ( currentChar != '\n' && 
-                currentChar != ',' && 
-                currentChar != '"' && 
-                currentChar != '\r'&&
-                currentChar != MARK)
-        {
-            if (currentWord.Length < NMax)
-            {
-                currentWord.TabWord[currentWord.Length++] = currentChar;
+        if (!isInQuote){
+            while ( currentChar != '\n' && 
+                    currentChar != ',' && 
+                    currentChar != '"' && 
+                    currentChar != '\r'&&
+                    currentChar != MARK){
+                if (currentWord.Length < NMax)
+                {
+                    currentWord.TabWord[currentWord.Length++] = currentChar;
+                }
+                ADV();
             }
-            ADV();
+        }else{//inQuote
+            while ( currentChar != MARK &&
+                    currentChar != '"'){
+                if (currentWord.Length < NMax){
+                    currentWord.TabWord[currentWord.Length++] = currentChar;
+                }
+                ADV();
+            }
         }
-        if (EOP || currentChar == MARK) EndWord = true;
     }
     currentWord.TabWord[currentWord.Length] = '\0';
 }

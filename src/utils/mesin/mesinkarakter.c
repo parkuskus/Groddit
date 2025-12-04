@@ -7,11 +7,13 @@
 char currentChar;
 int inputMode;
 boolean EOP;
+boolean isInQuote;
 
 static FILE *pita;
 static FILE *pitaFile;
 static char *pitaString;
 static int stringIndex;
+
 int retval;
 
 void START()
@@ -31,6 +33,7 @@ void STARTFromStrings(char *string)
 
 void STARTFromFile(FILE *file)
 {
+    isInQuote = false;
     inputMode = FILE_INPUT;
     pitaFile = file;
     ADV();
@@ -51,6 +54,7 @@ void ADV()
         if (retval == -1){
             currentChar = MARK;
         }
+        if (currentChar == '"')isInQuote = !isInQuote;
         EOP = (currentChar == MARK);
     }
     else
