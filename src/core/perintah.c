@@ -111,7 +111,8 @@ void main_loop()
         {
             handleSave();
         }
-        else if (myStrCmp(cmd, "LOAD") == 0){
+        else if (myStrCmp(cmd, "LOAD") == 0)
+        {
             handleLoad();
         }
         else
