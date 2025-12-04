@@ -1,8 +1,8 @@
 #include <stdio.h>
 #include <stdlib.h>
-#include <string.h>
 #include "adt/adt-list-linier/list-linier.h"
 #include "adt/adt-tree/adt-tree.h"
+#include "utils/wordutils.h"
 
 /*
 gcc -o a src/driver/adt/adt-list-linier/driver-adt-list-linier-tree.c  src/adt/adt-list-linier/list-linier.c src/utils/mesin/mesinkata.c src/utils/mesin/mesinkarakter.c src/utils/string/stringConcat.c src/utils/string/stringOperation.c src/adt/adt-sederhana/post.c src/adt/adt-sederhana/comment.c src/adt/adt-sederhana/subgroddit.c src/adt/adt-sederhana/vote.c src/adt/adt-sederhana/social.c src/adt/adt-sederhana/user.c src/adt/adt-sederhana/datetime.c src/utils/stringutils.c src/adt/adt-tree/adt-tree.c -I src/header -g
@@ -361,8 +361,8 @@ void testMemoryManagement() {
     setTreeData(sharedTree, newData);
     
     printf("  Tree modified. Both lists see change? %s\n",
-           strcmp(getElmt(list1, 0).Element.treePtr->data.content, "Modified!") == 0 &&
-           strcmp(getElmt(list2, 0).Element.treePtr->data.content, "Modified!") == 0 ?
+           myStrCmp(getElmt(list1, 0).Element.treePtr->data.content, "Modified!") == 0 &&
+           myStrCmp(getElmt(list2, 0).Element.treePtr->data.content, "Modified!") == 0 ?
            "YES" : "NO");
     
     // Cleanup - IMPORTANT: Who owns the tree?
