@@ -9,6 +9,7 @@
 #include "header/core/comment-reply.h"
 #include "header/core/subgroddit.h"
 #include "header/core/post.h"
+#include "core/save-and-load.h"
 
 void main_loop()
 {
@@ -104,6 +105,14 @@ void main_loop()
         else if (myStrCmp(cmd, "FOLLOWING") == 0)
         {
             handleFollowing();
+        }
+        // F10 - Save & Load
+        else if (myStrCmp(cmd, "SAVE") == 0)
+        {
+            handleSave();
+        }
+        else if (myStrCmp(cmd, "LOAD") == 0){
+            handleLoad();
         }
         else
         {
