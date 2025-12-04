@@ -25,6 +25,21 @@ boolean isEmpty(List l)
 
 ElType getElmt(List l, int idx)
 {
+    ElType cannotGet;
+    cannotGet.data_type = 6;
+    cannotGet.Element.num = 0;
+
+    if (idx < 0){
+        printf("Error: indeks tidak boleh negatif, output yang diberikan berupa tipe data num dengan konten 0.");
+        return cannotGet;
+
+    } 
+
+    if (length(l) == 0){
+        printf("Error: List kosong, output yang diberikan berupa tipe data num dengan konten 0.");
+        return cannotGet;
+    }
+
     int i = 0;
     while (l != NULL && i < idx)
     {
@@ -82,6 +97,10 @@ void insertLast(List *l, ElType val)
 
 void insertAt(List *l, ElType val, int idx)
 {
+    if (idx < 0){
+        printf("Error: indeks tidak boleh negatif !\n");
+        return;
+    } 
     if (idx == 0)
     {
         insertFirst(l, val);
