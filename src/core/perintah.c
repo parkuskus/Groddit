@@ -9,6 +9,7 @@
 #include "header/core/comment-reply.h"
 #include "header/core/subgroddit.h"
 #include "header/core/post.h"
+#include "header/core/voting.h"
 
 void main_loop()
 {
@@ -36,7 +37,7 @@ void main_loop()
         toUpperStr(cmd);
 
         // F03 - Pengguna
-        if(myStrCmp(cmd, "REGISTER") == 0)
+        if (myStrCmp(cmd, "REGISTER") == 0)
         {
             handleRegister();
         }
@@ -87,6 +88,19 @@ void main_loop()
         else if (myStrCmp(cmd, "DELETE_COMMENT") == 0)
         {
             handleDeleteComment();
+        }
+        // F08 - Vote
+        else if (myStrCmp(cmd, "UPVOTE_POST"))
+        {
+            handleUpvote();
+        }
+        else if (myStrCmp(cmd, "DOWNVOTE_POST"))
+        {
+            handleDownvote();
+        }
+        else if (myStrCmp(cmd, "UNDO_VOTE_POST"))
+        {
+            handleUnvote();
         }
         // F09 - Social
         else if (myStrCmp(cmd, "FOLLOW") == 0)
