@@ -12,14 +12,32 @@
 #include "adt/adt-graph/adt-graph.h"
 #include "adt/adt-tree/adt-tree.h"
 #include "utils/wordutils.h"
+#include "utils/stringutils.h"
 
 /*=== Fungsi Bantu Untuk Parsing CSV ===*/
-Tree *loadTreeFromCSV(const char *filename) ;
+/**
+ * @brief Menemukan komentar dengan id yang diminta pada suatu tree
+ * @param tree
+ * @param comment_id
+ * @param addressOfTree tempat alamat dari komentar yang ditemukan disimpan
+ * @return true and false, juga alamat dari addressOfTree
+ */
+boolean findCommentInTree(Tree *tree, int comment_id, Tree **addressOfTree);
+
+/**
+ * @brief Menemukan indeks tree of comments yang memiliki komentar dengan id dan post id tertentu.
+ * @param treeOfComments
+ * @param comment_id
+ * @param comment_post_id
+ * @param addressOfTree tempat alamat dari komentar yang ditemukan disimpan
+ *  
+ */
+int findIdxCommentinList(List treeOfComments, int comment_id, char *comment_post_id, Tree **addressOfTree);
 
 /**
  * @brief mengolah file-file pada folder konfigurasi ke dalam tipe data bentukan pada adt-sederhana
  * @param folderName
- * @param treeOfComment
+ * @param treeOfComments
  * @param listOfPost
  * @param graphOfSocial
  * @param listOfSubgroddit
@@ -28,7 +46,7 @@ Tree *loadTreeFromCSV(const char *filename) ;
  */
 void load (
     char *folderName, 
-    Tree **treeOfComment, 
+    List *treeOfComments, 
     List *listOfPost, 
     Graph *graphOfSocial,
     List *listOfSubgroddit,
@@ -39,7 +57,7 @@ void load (
 /**
  * @brief menyimpan tipe data bentukan pada adt-sederhana ke dalam file-file pada folder konfigurasi 
  * @param folderName
- * @param treeOfComment
+ * @param treeOfComments
  * @param listOfPost
  * @param graphOfSocial
  * @param listOfSubgroddit
@@ -48,7 +66,7 @@ void load (
  */
 void save (
     char *folderName, 
-    Tree treeOfComment, 
+    List treeOfComments, 
     List listOfPost, 
     Graph graphOfSocial,
     List listOfSubgroddit,
