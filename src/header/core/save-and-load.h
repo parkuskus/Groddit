@@ -90,5 +90,14 @@ void save (
     List listOfUser,
     List listofVote
 );
+/**
+ * @brief handler save untuk perintah.c
+ */
+void handleSave();
+
+/**
+ * @brief handler load untuk perintah.c
+ */
+void handleLoad();
 
 #endif
