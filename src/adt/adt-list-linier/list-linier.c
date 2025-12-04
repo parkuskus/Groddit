@@ -355,7 +355,7 @@ boolean isEqualElType(ElType x1, ElType x2)
             break;
         
         case ENUM_TYPE_TREE_PTR:
-            return isSamePointerTree(x1.Element.treePtr, x2.Element.treePtr);
+            return isSameContentTree(x1.Element.treePtr, x2.Element.treePtr);
             break;
 
         default:
