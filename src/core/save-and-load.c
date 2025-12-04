@@ -311,8 +311,6 @@ void load (
                             "Memuat pengguna",
                             "Memuat vote"};
             
-        printf("\n");
-        int width = 60;
         for (int i = 0; i < 6; i++){
             printf("%s", message[i]);
             for (int i = 0; i < 3; i++){
@@ -333,7 +331,7 @@ void load (
         printf("=== Folder Konfigurasi Berhasil Dimuat ===\n\n");
 
     }else{
-        printf("Folder gagal dimuat.\n\n");
+        printf("\nFolder tidak ditemukan, pastikan folder yang dimasukkan valid.\n\n");
     }
 }
 
@@ -421,7 +419,7 @@ void save(
         while (p != NULL) {
             Post post = INFO(p).Element.post;
             
-            char datetime[20];
+            char datetime[30];
             strftime(datetime, sizeof(datetime), "%Y-%m-%d %H:%M:%S", &post.createdAt);
             
             fprintf(postFile, "%s,%s,%s,%s,%s,%s,%d,%d\n",
@@ -509,7 +507,7 @@ void save(
         Address p = listOfUser;
         while (p != NULL) {
             User user = INFO(p).Element.user;
-            char datetime[20];
+            char datetime[30];
             strftime(datetime, sizeof(datetime), "%Y-%m-%d %H:%M:%Y", &user.createdAt);
             
             fprintf(userFile, "%s,%s,%s,%d,%s\n",
@@ -556,8 +554,6 @@ void save(
                                 "Menyimpan pengguna",
                                 "Menyimpan vote"};
             
-            printf("\n");
-            int width = 60;
             for (int i = 0; i < 6; i++){
                 printf("%s", message[i]);
                 for (int i = 0; i < 3; i++){
