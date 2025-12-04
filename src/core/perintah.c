@@ -13,7 +13,6 @@
 
 void main_loop()
 {
-    init_database();
 
     while (1)
     {
