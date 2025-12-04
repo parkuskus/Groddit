@@ -195,6 +195,10 @@ void displayEltype(ElType element)
         printf("%d", element.Element.num);
         break;
 
+    case ENUM_TYPE_TREE_PTR:
+        printTree(element.Element.treePtr, 0);
+        break;
+
     default:
         break;
     }
@@ -298,6 +302,24 @@ boolean isEqualSubgroddit(Subgroddit p1, Subgroddit p2)
     return isEqualString(p1.subgrodditId, p2.subgrodditId);
 }
 
+boolean isSamePointerTree(Tree *tPtr1, Tree *tPtr2){
+    return tPtr1 == tPtr2;
+}
+
+boolean isSameContentTree(Tree *tPtr1, Tree *tPtr2){
+    if (tPtr1 == NULL && tPtr2 == NULL) return true;
+    if (tPtr1 == NULL || tPtr2 == NULL) return false;
+
+    if (isEqualComment(tPtr1->data, tPtr2->data)){
+        if (tPtr1->numChildren == tPtr2->numChildren){
+            for (int i = 0; i < tPtr1->numChildren; i++){
+                if(!isSameContentTree(tPtr1->children[i],tPtr2->children[i])) return false;
+            }
+            return true;
+        }else return false;
+    }else return false;
+}
+
 boolean isEqualElType(ElType x1, ElType x2)
 {
     if (x1.data_type == x2.data_type)
@@ -331,6 +353,10 @@ boolean isEqualElType(ElType x1, ElType x2)
         case ENUM_TYPE_INT:
             return isEqualInt(x1.Element.num, x2.Element.num);
             break;
+        
+        case ENUM_TYPE_TREE_PTR:
+            return isSamePointerTree(x1.Element.treePtr, x2.Element.treePtr);
+            break;
 
         default:
             return false;
@@ -357,7 +383,7 @@ int indexOf(List l, ElType val)
 
 ElType copyEltype (ElType src){
     ElType dest, cannotCopy;
-    cannotCopy.data_type = 7;
+    cannotCopy.data_type = 6;
     cannotCopy.Element.num = 0;
 
     switch (src.data_type)
@@ -393,8 +419,13 @@ ElType copyEltype (ElType src){
         break;
 
     case ENUM_TYPE_INT:
-        dest.data_type = ENUM_TYPE_POST;
+        dest.data_type = ENUM_TYPE_INT;
         dest.Element.num = src.Element.num;
+        break;
+
+    case ENUM_TYPE_TREE_PTR:
+        dest.data_type = ENUM_TYPE_TREE_PTR;
+        dest.Element.treePtr = src.Element.treePtr;
         break;
 
     default:
