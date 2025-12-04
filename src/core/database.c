@@ -26,7 +26,7 @@ void init_database()
 
     CreateList(&DB_POSTS.postList);
 
-    DB_COMMENTS.commentTree = NULL;
+    CreateList(&DB_COMMENTS.commentTree);
 
     DB_SOCIAL.socialGraph = createGraph(0);
 
