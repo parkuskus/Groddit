@@ -16,6 +16,7 @@
 extern char currentChar;
 extern boolean EOP;
 extern int inputMode;
+extern boolean isInQuote;
 
 void START();
 /* Mesin siap dioperasikan. Pita disiapkan untuk dibaca.
