@@ -7,6 +7,7 @@
 #include "header/utils/mesin/mesinkata.h"
 #include "header/utils/wordutils.h"
 #include "header/core/database.h"
+#include "header/core/save-and-load.h"
 
 // traverse tree to check uniqueness: return true if unique (not found)
 boolean isUniqueCommentID(int commentID, Tree *commentTree)
@@ -423,3 +424,146 @@ void handleDeleteComment()
     tmp.postList = DB_POSTS.postList;
     deleteCommentReply(postID, cid, DB_SESSION.LoggedUser, &DB_COMMENTS.commentTree, tmp);
 }
+
+//=== request change ===
+//=== Add Comment into DB ===
+/*Buat ngehandle add to list*/
+// void addCommentIntoDB(Comment comment, List *ListOfTreeComment){
+//     if (getParentCommentId(comment) == -1){
+//         Tree *treeC;
+//         treeC = createTreeFromComment(comment);
+
+//         ElType newElmt;
+//         newElmt.data_type = ENUM_TYPE_TREE_PTR;
+//         newElmt.Element.treePtr = treeC;
+        
+//         insertLast(ListOfTreeComment, newElmt);
+//     }else{
+//         Tree *parentTree;
+//         int idx = findIdxCommentinList(*ListOfTreeComment, comment.commentId, comment.postId, &parentTree);
+//         if (idx != -1){
+//             addChildToTreeNode(parentTree, comment);
+//         }
+//     }
+// }
+
+
+// void addCommentToListOfTree(char *postID, int commentID, User creatorCredential, Tree **commentTree, List listofPost, List *listOfTree)
+// {
+//     printf("Masukkan isi komentar: ");
+//     STARTWORD(USER_INPUT, NULL, NULL);
+
+//     char comment[1024];
+//     comment[0] = '\0';
+//     Comment commentNew;
+//     int commentIDNew;
+//     // collect words until MARK is reached to allow multi-word comments
+//     if (!EndWord)
+//     {
+//         char buf[256];
+//         wordToString(&currentWord, buf, sizeof(buf));
+//         strcpy(comment, buf);
+//         while (!EndWord)
+//         {
+//             ADVWORD();
+//             if (!EndWord)
+//             {
+//                 wordToString(&currentWord, buf, sizeof(buf));
+//                 strcat(comment, " ");
+//                 strcat(comment, buf);
+//             }
+//         }
+//     }
+//     else
+//     {
+//         comment[0] = '\0';
+//     }
+
+//     Address p = *listOfTree;
+//     int maxId;
+//     maxId = -1;
+//     while (p != NULL){
+//         if (myStrCmp(INFO(p).Element.treePtr->data.postId, postID) == 0){
+//             if (maxId < generateCommentID(INFO(p).Element.treePtr)){
+//                 maxId = generateCommentID(INFO(p).Element.treePtr);
+//             }
+//         }
+//         p = NEXT(p);
+//     }
+
+//     commentIDNew = maxId;
+
+//     if (commentID == -1)
+//     {
+//         if (!isExistPostID(postID, postList))
+//         {
+//             printf("Post yang anda masukkan tidak ada!\n");
+//             printf("Silahkan masukkan Post ID yang valid\n");
+//         }
+//         else
+//         {
+//             commentNew = makeComment(commentIDNew, postID, creatorCredential.userId, -1, comment, 0, 0);
+//             addCommentToListOfTree(comment,postID, DB_SESSION.LoggedUser, listOfTree, , DB_COMMENTS.commentTree);
+//             printf("Komentar berhasil ditambahkan ke post %s\n", postID);
+//         }
+//     }
+//     else
+//     {
+//         if (!isExistPostID(postID, postList))
+//         {
+//             printf("Post yang anda masukkan tidak ada!\n");
+//             printf("Silahkan masukkan Post ID yang valid\n");
+//         }
+//         else if (isUniqueCommentID(commentID, *commentTree))
+//         {
+//             printf("Comment yang anda masukkan tidak ada!\n");
+//             printf("Silahkan masukkan comment ID yang valid\n");
+//         }
+//         else
+//         {
+//             // find the parent comment to ensure it exists and belongs to the same post
+//             // search tree for parent comment by id
+//             Tree *stack[256];
+//             int sp = 0;
+//             Tree *parentNode = NULL;
+//             if (commentTree != NULL && *commentTree != NULL)
+//                 stack[sp++] = *commentTree;
+//             while (sp > 0)
+//             {
+//                 Tree *cur = stack[--sp];
+//                 if (cur->data.commentId == commentID)
+//                 {
+//                     parentNode = cur;
+//                     break;
+//                 }
+//                 for (int i = 0; i < cur->numChildren; ++i)
+//                     stack[sp++] = cur->children[i];
+//             }
+//             Comment parentComment;
+//             boolean parentFound = false;
+//             if (parentNode != NULL)
+//             {
+//                 parentComment = parentNode->data;
+//                 parentFound = true;
+//             }
+//             if (!parentFound)
+//             {
+//                 printf("Comment yang anda masukkan tidak ada!\n");
+//                 printf("Silahkan masukkan comment ID yang valid\n");
+//             }
+//             else if (strcmp(parentComment.postId, postID) != 0)
+//             {
+//                 // Parent belongs to a different post — reject
+//                 printf("Parent comment tidak berada pada post yang sama.\n");
+//                 printf("Silahkan gunakan Post ID yang sama dengan parent comment\n");
+//             }
+//             else
+//             {
+//                 // Use parent's postId to guarantee consistency
+//                 commentNew = makeComment(commentIDNew, parentComment.postId, creatorCredential.userId, commentID, comment, 0, 0);
+//                 addCommentList(commentNew, commentTree);
+//                 printf("Komentar berhasil ditambahkan ke post %s\n", parentComment.postId);
+//             }
+//         }
+//     }
+// }
