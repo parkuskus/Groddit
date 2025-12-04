@@ -27,7 +27,7 @@ extern SubgrodditDB DB_SUBGRODDIT;
 
 typedef struct
 {
-    Tree *commentTree;
+    List commentTree;
 } CommentDB;
 extern CommentDB DB_COMMENTS;
 
