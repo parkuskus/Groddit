@@ -593,6 +593,10 @@ void handleSave(){
 }
 
 void handleLoad(){
+    if (DB_SESSION.isLoggedIn){
+        printf("Anda harus keluar terlebih dahulu sebelum melakukan perintah ini.\n\n");
+        return;
+    }
     printf("Masukkan nama folder konfigurasi: ");
     STARTWORD(USER_INPUT, NULL, NULL);
     if (!EndWord){
