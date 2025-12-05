@@ -36,7 +36,7 @@ void main_loop()
         toUpperStr(cmd);
 
         // F03 - Pengguna
-        if(myStrCmp(cmd, "REGISTER") == 0)
+        if (myStrCmp(cmd, "REGISTER") == 0)
         {
             handleRegister();
         }
@@ -62,7 +62,7 @@ void main_loop()
         {
             handleCreateSubgroddit();
         }
-        else if (myStrCmp(cmd, "VIEW_SUBGRODDITS") == 0)
+        else if (myStrCmp(cmd, "VIEW_SUBGRODDIT") == 0)
         {
             handleViewSubgroddits();
         }
@@ -75,7 +75,7 @@ void main_loop()
         {
             handleDeletePost();
         }
-        else if (myStrCmp(cmd, "VIEW_POSTS") == 0)
+        else if (myStrCmp(cmd, "VIEW_POST") == 0)
         {
             handleViewPosts();
         }
