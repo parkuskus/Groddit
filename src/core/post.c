@@ -312,33 +312,61 @@ void printSeparator()
     printf("=================================\n");
 }
 
-void printCommentTree(Tree *node, int level, const char *prefix)
+static const char *lookupUsernameById(const char *userId)
 {
-    if (node == NULL || node->data.commentId == 0)
+    if (userId == NULL)
+        return "Unknown";
+    List p = DB_USERS.userList;
+    while (p != NULL)
     {
-        if (node != NULL && node->numChildren > 0)
+        if (p->info.data_type == ENUM_TYPE_USER)
         {
-            for (int i = 0; i < node->numChildren; i++)
-            {
-                printCommentTree(node->children[i], 0, "");
-            }
+            if (p->info.Element.user.userId != NULL && strcmp(p->info.Element.user.userId, userId) == 0)
+                return p->info.Element.user.username;
+        }
+        p = NEXT(p);
+    }
+    return "Unknown";
+}
+
+void printCommentTree(Tree *node, int level, const char *prefix, int *topIndex)
+{
+    if (node == NULL)
+        return;
+
+    // If this is a dummy root (commentId == 0), print its children as top-level comments
+    if (node->data.commentId == 0)
+    {
+        for (int i = 0; i < node->numChildren; i++)
+        {
+            printCommentTree(node->children[i], 0, "", topIndex);
         }
         return;
     }
 
     Comment c = node->data;
 
+    const char *username = lookupUsernameById(c.authorId);
+
     if (level == 0)
     {
-        printf("%d. [%d] (%s) %s\n", c.commentId, c.commentId,
-               c.authorId ? c.authorId : "Unknown", c.content);
+        // top-level numbering is sequential (1., 2., ...)
+        if (topIndex != NULL)
+        {
+            printf("%d. [%d] (%s) %s\n", *topIndex, c.commentId, username, c.content);
+            (*topIndex)++;
+        }
+        else
+        {
+            printf("[%d] (%s) %s\n", c.commentId, username, c.content);
+        }
     }
     else
     {
-        printf("%s└── [%d] (%s) %s\n", prefix, c.commentId,
-               c.authorId ? c.authorId : "Unknown", c.content);
+        printf("%s└── [%d] (%s) %s\n", prefix, c.commentId, username, c.content);
     }
 
+    // print votes line
     printf("%s    ↑ %d  ↓ %d\n", level > 0 ? prefix : "", c.upvotes, c.downvotes);
 
     for (int i = 0; i < node->numChildren; i++)
@@ -352,11 +380,11 @@ void printCommentTree(Tree *node, int level, const char *prefix)
         {
             snprintf(newPrefix, sizeof(newPrefix), "%s    ", prefix);
         }
-        printCommentTree(node->children[i], level + 1, newPrefix);
+        printCommentTree(node->children[i], level + 1, newPrefix, topIndex);
     }
 }
 
-void viewPost(SubgrodditList *sl, PostList *pl, UserList *ul, Tree *commentTree, char *postid)
+void viewPost(SubgrodditList *sl, PostList *pl, UserList *ul, List commentTreeList, char *postid)
 {
     int idx = findPostById(pl, postid);
     if (idx == -1)
@@ -390,30 +418,29 @@ void viewPost(SubgrodditList *sl, PostList *pl, UserList *ul, Tree *commentTree,
 
     printf("Komentar:\n");
 
-    if (commentTree != NULL)
+    boolean hasComments = false;
+    List q = commentTreeList;
+    int topIndex = 1; // sequential numbering for top-level comments
+    while (q != NULL)
     {
-        boolean hasComments = false;
-
-        if (commentTree->numChildren > 0)
+        if (q->info.data_type == ENUM_TYPE_TREE_PTR && q->info.Element.treePtr != NULL)
         {
-            for (int i = 0; i < commentTree->numChildren; i++)
+            Tree *root = q->info.Element.treePtr;
+            // root may be dummy with commentId == 0; print its children that match postid
+            for (int i = 0; i < root->numChildren; ++i)
             {
-                Tree *child = commentTree->children[i];
-                if (child != NULL && child->data.postId != NULL &&
-                    myStrCaseCmp(child->data.postId, postid) == 0)
+                Tree *child = root->children[i];
+                if (child != NULL && child->data.postId != NULL && myStrCaseCmp(child->data.postId, postid) == 0)
                 {
-                    printCommentTree(child, 0, "");
+                    printCommentTree(child, 0, "", &topIndex);
                     hasComments = true;
                 }
             }
         }
-
-        if (!hasComments)
-        {
-            printf("Belum ada komentar.\n");
-        }
+        q = NEXT(q);
     }
-    else
+
+    if (!hasComments)
     {
         printf("Belum ada komentar.\n");
     }
@@ -425,7 +452,7 @@ void viewPost(SubgrodditList *sl, PostList *pl, UserList *ul, Tree *commentTree,
 // TO DO: Cari tahu bagaimana User disimpan di main
 // ===== FUNGSI INI MASIH BELUM BISA DIPAKAI =====
 
-void deletePost(PostList *pl, char *currentUserId, Tree **commentTree)
+void deletePost(PostList *pl, char *currentUserId, List *commentTreeList)
 {
     if (isEmpty(pl->postList))
     {
@@ -501,9 +528,9 @@ void deletePost(PostList *pl, char *currentUserId, Tree **commentTree)
 
     if (postAddress != NULL && INFO(postAddress).data_type == ENUM_TYPE_POST)
     {
-        if (commentTree != NULL)
+        if (commentTreeList != NULL)
         {
-            deleteCommentsByPostId(id, commentTree);
+            deleteCommentsByPostId(id, commentTreeList);
         }
 
         freePost(INFO(postAddress).Element.post);
@@ -528,7 +555,7 @@ void deletePost(PostList *pl, char *currentUserId, Tree **commentTree)
 }
 
 // Abstraksi dari deletePost hehe, nanti lihat lagi
-void deletePostById(PostList *pl, char *postId, char *currentUserId, Tree **commentTree, boolean skipConfirmation)
+void deletePostById(PostList *pl, char *postId, char *currentUserId, List *commentTreeList, boolean skipConfirmation)
 {
     int idx = findPostById(pl, postId);
 
@@ -582,9 +609,9 @@ void deletePostById(PostList *pl, char *postId, char *currentUserId, Tree **comm
 
     if (postAddress != NULL && INFO(postAddress).data_type == ENUM_TYPE_POST)
     {
-        if (commentTree != NULL)
+        if (commentTreeList != NULL)
         {
-            deleteCommentsByPostId(postId, commentTree);
+            deleteCommentsByPostId(postId, commentTreeList);
         }
 
         freePost(INFO(postAddress).Element.post);
