@@ -10,6 +10,7 @@
 #include "header/core/subgroddit.h"
 #include "header/core/post.h"
 #include "header/core/save-and-load.h"
+#include "header/core/voting.h"
 
 void main_loop()
 {
@@ -74,6 +75,18 @@ void main_loop()
         else if (myStrCmp(cmd, "DELETE_POST") == 0)
         {
             handleDeletePost();
+        }
+        else if (myStrCmp(cmd, "UPVOTE_POST") == 0)
+        {
+            handleUpvote();
+        }
+        else if (myStrCmp(cmd, "DOWNVOTE_POST") == 0)
+        {
+            handleDownvote();
+        }
+        else if (myStrCmp(cmd, "UNDO_VOTE_POST") == 0)
+        {
+            handleUnvote();
         }
         else if (myStrCmp(cmd, "VIEW_POST") == 0)
         {
