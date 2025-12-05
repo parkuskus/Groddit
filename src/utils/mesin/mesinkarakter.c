@@ -45,7 +45,6 @@ void ADV()
     {
         retval = fscanf(pita, "%c", &currentChar);
         EOP = (currentChar == MARK);
-    
     }else if (inputMode == FILE_INPUT){
         retval = fscanf(pitaFile, "%c", &currentChar);
         if (retval == -1){

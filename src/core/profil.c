@@ -74,7 +74,7 @@ int hitungComment(CommentList l, User userSearch)
         }
         else if (p->info.data_type == ENUM_TYPE_COMMENT)
         {
-            if (strcmp(p->info.Element.comment.authorId, userSearch.username) == 0)
+            if (strcmp(p->info.Element.comment.authorId, userSearch.userId) == 0)
             {
                 jumlahComment++;
             }
@@ -88,11 +88,13 @@ int hitungPost(PostList l, User userSearch)
 {
     List p = l.postList;
     int jumlahPost = 0;
+    int post_count = 0;
     while (p != NULL)
     {
+        post_count++;
         if (p->info.data_type == ENUM_TYPE_POST)
         {
-            if (strcmp(p->info.Element.post.authorId, userSearch.username) == 0)
+            if (strcmp(p->info.Element.post.authorId, userSearch.userId) == 0)
             {
                 jumlahPost++;
             }
@@ -182,7 +184,7 @@ void profil(char *userRequest, boolean login, User accessUser, UserList l, Comme
             int totalComment = hitungComment(c, pengguna);
             int totalFollowers = countFollower(G, map, userRequest);
             int totalFollowing = countFollowing(G, map, userRequest);
-            displayUser(pengguna);
+            displayUserWithoutPassword(pengguna);
             printf("Posts: %d\n", totalPost);
             printf("Comments: %d\n", totalComment);
             printf("Followers: %d\n", totalFollowers);
@@ -262,16 +264,14 @@ void traverseAndAppendComments(Tree *T, CommentList *out)
 void handleProfil()
 {
     // Read username argument from input
-    STARTWORD(USER_INPUT, NULL, NULL);
+    // STARTWORD(USER_INPUT, NULL, NULL);
+    ADVWORD();
     if (EndWord)
     {
-        printf("Usage: PROFIL <username>\n");
         return;
     }
-
     char username[256];
     wordToString(&currentWord, username, sizeof(username));
-
     // Build UserMapping from DB_USERS
     UserMapping map;
     int count = 0;
@@ -281,11 +281,14 @@ void handleProfil()
         count++;
         it = NEXT(it);
     }
+    fflush(stdout);
     map.count = count;
     if (count > 0)
     {
-        map.listUserString = (char **)malloc(count * sizeof(char *));
-        map.listUserChar = (char *)malloc(count * sizeof(char));
+        map.listUserString = (char**)malloc(count * sizeof(char *));
+        
+        map.listUserChar = (char*)malloc(count * sizeof(char));
+        
         int i = 0;
         it = DB_USERS.userList;
         while (it != NULL && i < count)
@@ -301,17 +304,44 @@ void handleProfil()
         map.listUserString = NULL;
         map.listUserChar = NULL;
     }
-
+    fflush(stdout);
     // Build temporary PostList and SubgrodditList wrappers from DB_* wrappers
     PostList tmpPostList;
     tmpPostList.postList = DB_POSTS.postList;
 
     SubgrodditList tmpSubList;
     tmpSubList.subgrodditList = DB_SUBGRODDIT.subgrodditList;
-
-    // Build temporary CommentList wrapper that points to the DB list-of-tree
+    // Build temporary CommentList by traversing the comment tree and copying comments
+    
     CommentList tmpCommentList;
-    tmpCommentList.commentList = DB_COMMENTS.commentTree;
+    tmpCommentList.commentList = NULL;
+
+    // Traverse list of Trees in DB_COMMENTS.commentTree
+    if (!isEmpty(DB_COMMENTS.commentTreeList))
+    {
+        List p = DB_COMMENTS.commentTreeList;
+        while (p != NULL)
+        {
+            if (p->info.data_type == ENUM_TYPE_TREE_PTR)
+            {
+                Tree *tree = p->info.Element.treePtr;
+                traverseAndAppendComments(tree, &tmpCommentList);
+            }
+            p = NEXT(p);
+        }
+    }
+    else
+    {
+    }
+    // printf("DEBUG: tmpCommentList created\n"); fflush(stdout);
+    // tmpCommentList.commentList = NULL;
+    // if (DB_COMMENTS.commentTree != NULL)
+    // {
+    //     traverseAndAppendComments(DB_COMMENTS.commentTree, &tmpCommentList);
+    // }
+    // else{
+    // }
+    //tmpCommentList.commentList = NULL;
 
     // Call profil using database globals (wrapping underlying lists)
     profil(username,

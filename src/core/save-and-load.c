@@ -582,7 +582,7 @@ void handleSave(){
     printf("Masukkan nama folder penyimpanan: ");
     STARTWORD(USER_INPUT, NULL, NULL);
     if (!EndWord){
-        save(currentWord.TabWord, DB_COMMENTS.commentTree, DB_POSTS.postList, DB_SOCIAL.socialGraph, DB_SUBGRODDIT.subgrodditList, DB_USERS.userList, DB_VOTES.voteList);
+        save(currentWord.TabWord, DB_COMMENTS.commentTreeList, DB_POSTS.postList, DB_SOCIAL.socialGraph, DB_SUBGRODDIT.subgrodditList, DB_USERS.userList, DB_VOTES.voteList);
     }else{
         printf("\nTidak ada nama folder yang dimasukkan.\n\n");
     }
@@ -596,7 +596,7 @@ void handleLoad(){
     printf("Masukkan nama folder konfigurasi: ");
     STARTWORD(USER_INPUT, NULL, NULL);
     if (!EndWord){
-        load(currentWord.TabWord, &DB_COMMENTS.commentTree, &DB_POSTS.postList, &DB_SOCIAL.socialGraph, &DB_SUBGRODDIT.subgrodditList, &DB_USERS.userList, &DB_VOTES.voteList);
+        load(currentWord.TabWord, &DB_COMMENTS.commentTreeList, &DB_POSTS.postList, &DB_SOCIAL.socialGraph, &DB_SUBGRODDIT.subgrodditList, &DB_USERS.userList, &DB_VOTES.voteList);
     }else{
         printf("\nTidak ada folder konfigurasi yang dimasukkan.\n\n");
     }
