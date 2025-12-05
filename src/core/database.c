@@ -2,6 +2,7 @@
 #include <stdio.h>
 #include <stdlib.h>
 #include "core/database.h"
+#include "core/save-and-load.h"
 
 UserList DB_USERS;
 IsLoggedUser DB_SESSION;
@@ -33,6 +34,7 @@ void init_database()
     CreateList(&DB_SUBGRODDIT.subgrodditList);
 
     CreateList(&DB_VOTES.voteList);
+    handleLoad();
 
     printf("Database initialized successfully.\n");
 }
