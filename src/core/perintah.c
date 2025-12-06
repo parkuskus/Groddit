@@ -54,7 +54,7 @@ void main_loop()
             handleQuit();
         }
         // F04 - Profil
-        else if (myStrCmp(cmd, "PROFIL") == 0)
+        else if (myStrCmp(cmd, "PROFILE") == 0)
         {
             handleProfil();
         }
@@ -92,7 +92,7 @@ void main_loop()
         {
             handleViewPosts();
         }
-        // F07 - COMMENT & REPLY
+        // F07 - Comment & Reply
         else if (myStrCmp(cmd, "COMMENT") == 0)
         {
             handleComment();
