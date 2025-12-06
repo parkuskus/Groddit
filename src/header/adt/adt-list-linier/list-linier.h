@@ -8,6 +8,7 @@
 
 #include "boolean.h"
 #include "adt/adt-sederhana/adt-sederhana.h"
+#include "adt/adt-tree/adt-tree.h"
 
 /* Definisi Node : */
 
@@ -18,6 +19,7 @@
 #define ENUM_TYPE_USER 4
 #define ENUM_TYPE_VOTE 5
 #define ENUM_TYPE_INT 6
+#define ENUM_TYPE_TREE_PTR 7
 
 typedef struct Eltype
 {
@@ -31,6 +33,7 @@ typedef struct Eltype
         User user;
         Vote vote;
         int num;
+        Tree *treePtr;
     } Element;
 } ElType;
 
@@ -152,6 +155,9 @@ void deleteAt(List *l, int idx, ElType *val);
 /*      Elemen l pada indeks ke-idx dihapus dari l */
 
 /****************** PROSES SEMUA ELEMEN LIST ******************/
+void displayEltype(ElType element);
+//Fungsi bantu untuk displayList
+
 void displayList(List l);
 // void printInfo(List l);
 /* I.S. List mungkin kosong */
@@ -170,4 +176,24 @@ List concat(List l1, List l2);
 /* Konkatenasi dua buah list : l1 dan l2    */
 /* menghasilkan l3 yang baru (dengan elemen list l1 dan l2 secara beurutan). */
 /* Tidak ada alokasi/dealokasi pada prosedur ini */
+
+/***************  FUNGSI BANTU MENCARI INDEX  ******************/
+boolean isEqualInt(int p1, int p2);
+boolean isEqualString(char *w1, char *w2);
+boolean isEqualPost(Post p1, Post p2);
+boolean isEqualComment(Comment p1, Comment p2);
+boolean isEqualSocial(Social p1, Social p2);
+boolean isEqualUser(User p1, User p2);
+boolean isEqualVote(Vote p1, Vote p2);
+boolean isEqualSubgroddit(Subgroddit p1, Subgroddit p2);
+boolean isSamePointerTree(Tree *tPtr1, Tree *tPtr2);
+boolean isSameContentTree(Tree *tPtr1, Tree *tPtr2);
+boolean isEqualElType(ElType x1, ElType x2);
+
+/***************  FUNGSI BANTU INSERT  ******************/
+ElType copyEltype(ElType src);
+
+/****** FUNGSI BANTU MENAMPILKAN TREE OF COMMENT ********/
+void printTreeOfComment(Tree *tree, int depth);
+
 #endif

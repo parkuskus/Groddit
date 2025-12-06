@@ -97,5 +97,5 @@ void displayUser(User user);
  * @param user
  */
 void freeUser(User user);
-
+void displayUserWithoutPassword(User user);
 #endif

@@ -1,13 +1,13 @@
 #ifndef DATABASE_H
 #define DATABASE_H
 
-#include "header/adt/adt-list-linier/list-linier.h"
-#include "header/adt/adt-tree/adt-tree.h"
-#include "header/adt/adt-sederhana/user.h"
-#include "header/adt/adt-sederhana/post.h"
-#include "header/adt/adt-graph/adt-graph.h"
-#include "header/adt/adt-sederhana/vote.h"
-#include "header/adt/adt-sederhana/subgroddit.h"
+#include "adt/adt-list-linier/list-linier.h"
+#include "adt/adt-tree/adt-tree.h"
+#include "adt/adt-sederhana/user.h"
+#include "adt/adt-sederhana/post.h"
+#include "adt/adt-graph/adt-graph.h"
+#include "adt/adt-sederhana/vote.h"
+#include "adt/adt-sederhana/subgroddit.h"
 
 extern UserList DB_USERS;
 extern IsLoggedUser DB_SESSION;
@@ -27,7 +27,7 @@ extern SubgrodditDB DB_SUBGRODDIT;
 
 typedef struct
 {
-    Tree *commentTree;
+    List commentTreeList;
 } CommentDB;
 extern CommentDB DB_COMMENTS;
 

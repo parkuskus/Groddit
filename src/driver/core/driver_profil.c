@@ -11,7 +11,7 @@
 int main()
 {
     // --- Siapkan sample DateTime ---
-    DateTime dt = makeTime(1, 0, 2025, 10, 30);
+    DateTime dt = makeTime(1, 0, 2025, 10, 30, 00);
 
     // --- Buat beberapa user ---
     User u1 = makeuser("USER001", "alice", "pwd", 10, dt);
@@ -139,7 +139,7 @@ int main()
     Subgroddit sB = makeSubgroddit("subB", "Sub B");
     Subgroddit sC = makeSubgroddit("subC", "Sub C");
     Subgroddit sD = makeSubgroddit("subD", "Sub D");
-    e.data_type = ENUM_TYPE_SUBGGRODDIT;
+    e.data_type = ENUM_TYPE_SUBGRODDIT;
     e.Element.subgroddit = sA;
     insertLast(&sl.subgrodditList, e);
     e.Element.subgroddit = sB;

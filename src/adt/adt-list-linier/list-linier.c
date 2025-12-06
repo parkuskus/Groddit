@@ -25,6 +25,21 @@ boolean isEmpty(List l)
 
 ElType getElmt(List l, int idx)
 {
+    ElType cannotGet;
+    cannotGet.data_type = 6;
+    cannotGet.Element.num = 0;
+
+    if (idx < 0){
+        printf("Error: indeks tidak boleh negatif, output yang diberikan berupa tipe data num dengan konten 0.");
+        return cannotGet;
+
+    } 
+
+    if (length(l) == 0){
+        printf("Error: List kosong, output yang diberikan berupa tipe data num dengan konten 0.");
+        return cannotGet;
+    }
+
     int i = 0;
     while (l != NULL && i < idx)
     {
@@ -51,7 +66,7 @@ void setElmt(List *l, int idx, ElType val)
 
 void insertFirst(List *l, ElType val)
 {
-    Address p = newNode(val);
+    Address p = newNode(copyEltype(val));
     if (p != NULL)
     {
         NEXT(p) = *l;
@@ -61,7 +76,7 @@ void insertFirst(List *l, ElType val)
 
 void insertLast(List *l, ElType val)
 {
-    Address p = newNode(val);
+    Address p = newNode(copyEltype(val));
     if (p != NULL)
     {
         if (isEmpty(*l))
@@ -82,13 +97,17 @@ void insertLast(List *l, ElType val)
 
 void insertAt(List *l, ElType val, int idx)
 {
+    if (idx < 0){
+        printf("Error: indeks tidak boleh negatif !\n");
+        return;
+    } 
     if (idx == 0)
     {
         insertFirst(l, val);
     }
     else
     {
-        Address p = newNode(val);
+        Address p = newNode(copyEltype(val));
         if (p != NULL)
         {
             Address prev = *l;
@@ -192,7 +211,11 @@ void displayEltype(ElType element)
         break;
 
     case ENUM_TYPE_INT:
-        printf("%d\n", element.Element.num);
+        printf("%d", element.Element.num);
+        break;
+
+    case ENUM_TYPE_TREE_PTR:
+        printTreeOfComment(element.Element.treePtr, 0);
         break;
 
     default:
@@ -259,6 +282,7 @@ boolean isEqualString(char *w1, char *w2)
         {
             return false;
         }
+        idx++;
     }
     if (w1[idx] != w2[idx])
     {
@@ -297,6 +321,24 @@ boolean isEqualSubgroddit(Subgroddit p1, Subgroddit p2)
     return isEqualString(p1.subgrodditId, p2.subgrodditId);
 }
 
+boolean isSamePointerTree(Tree *tPtr1, Tree *tPtr2){
+    return tPtr1 == tPtr2;
+}
+
+boolean isSameContentTree(Tree *tPtr1, Tree *tPtr2){
+    if (tPtr1 == NULL && tPtr2 == NULL) return true;
+    if (tPtr1 == NULL || tPtr2 == NULL) return false;
+
+    if (isEqualComment(tPtr1->data, tPtr2->data)){
+        if (tPtr1->numChildren == tPtr2->numChildren){
+            for (int i = 0; i < tPtr1->numChildren; i++){
+                if(!isSameContentTree(tPtr1->children[i],tPtr2->children[i])) return false;
+            }
+            return true;
+        }else return false;
+    }else return false;
+}
+
 boolean isEqualElType(ElType x1, ElType x2)
 {
     if (x1.data_type == x2.data_type)
@@ -330,6 +372,10 @@ boolean isEqualElType(ElType x1, ElType x2)
         case ENUM_TYPE_INT:
             return isEqualInt(x1.Element.num, x2.Element.num);
             break;
+        
+        case ENUM_TYPE_TREE_PTR:
+            return isSameContentTree(x1.Element.treePtr, x2.Element.treePtr);
+            break;
 
         default:
             return false;
@@ -352,4 +398,72 @@ int indexOf(List l, ElType val)
         idx++;
     }
     return IDX_UNDEF;
+}
+
+ElType copyEltype (ElType src){
+    ElType dest, cannotCopy;
+    cannotCopy.data_type = 6;
+    cannotCopy.Element.num = 0;
+
+    switch (src.data_type)
+    {
+    case ENUM_TYPE_POST:
+        dest.data_type = ENUM_TYPE_POST;
+        dest.Element.post = makePost(src.Element.post.postId,src.Element.post.subgrodditId, src.Element.post.authorId, src.Element.post.title, src.Element.post.content,src.Element.post.createdAt,src.Element.post.upvotes, src.Element.post.downvotes);
+        break;
+
+    case ENUM_TYPE_COMMENT:
+        dest.data_type = ENUM_TYPE_COMMENT;
+        dest.Element.comment = makeComment(src.Element.comment.commentId,src.Element.comment.postId, src.Element.comment.authorId, src.Element.comment.parentCommentId, src.Element.comment.content,src.Element.comment.upvotes, src.Element.comment.downvotes);
+        break;
+
+    case ENUM_TYPE_USER:
+        dest.data_type = ENUM_TYPE_USER;
+        dest.Element.user = makeuser(src.Element.user.userId, src.Element.user.username, src.Element.user.password, src.Element.user.karma, src.Element.user.createdAt);
+        break;
+
+    case ENUM_TYPE_VOTE:
+        dest.data_type = ENUM_TYPE_VOTE;
+        dest.Element.vote = makeVote(src.Element.vote.userId,src.Element.vote.targetType, src.Element.vote.targetId, src.Element.vote.voteType);
+        break;
+
+    case ENUM_TYPE_SOCIAL:
+        dest.data_type = ENUM_TYPE_SOCIAL;
+        dest.Element.social = makeSocial(src.Element.social.followerId,src.Element.social.followerId);
+        break;
+
+    case ENUM_TYPE_SUBGRODDIT:
+        dest.data_type = ENUM_TYPE_SUBGRODDIT;
+        dest.Element.subgroddit = makeSubgroddit(src.Element.subgroddit.subgrodditId,src.Element.subgroddit.name);
+        break;
+
+    case ENUM_TYPE_INT:
+        dest.data_type = ENUM_TYPE_INT;
+        dest.Element.num = src.Element.num;
+        break;
+
+    case ENUM_TYPE_TREE_PTR:
+        dest.data_type = ENUM_TYPE_TREE_PTR;
+        dest.Element.treePtr = src.Element.treePtr;
+        break;
+
+    default:
+        return cannotCopy;
+    }
+
+    return dest;
+}
+
+void printTreeOfComment(Tree *tree, int depth){
+    if (tree == NULL) return;
+    for (int i = 0; i < depth; i++){
+        printf("\t");
+    }
+    printf("Post_id:%s - Parrent_C_id:%d - Comment_id:%d\n",  tree->data.postId, tree->data.parentCommentId, tree->data.commentId);
+    if (tree->numChildren != 0){
+        depth++;
+        for (int i = 0; i < tree->numChildren; i++){
+            printTreeOfComment(tree->children[i], depth);
+        }
+    }
 }

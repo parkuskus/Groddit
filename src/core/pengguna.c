@@ -30,6 +30,7 @@ boolean userIdExists(char *id)
 
 static void genNextUserId(char *outId, int outSize)
 {
+    (void)outSize;
     char tmp[16];
     int n;
 
@@ -139,7 +140,7 @@ void handleRegister()
     char newVertexChar = (char)('0' + existingCount);
     DB_SOCIAL.socialGraph = addVertex(DB_SOCIAL.socialGraph, newVertexChar);
 
-        printf("Akun dengan username %s berhasil didaftarkan! Silahkan gunakan perintah LOGIN untuk mengakses fitur-fitur Groddit\n", uname);
+    printf("Akun dengan username %s berhasil didaftarkan! Silahkan gunakan perintah LOGIN untuk mengakses fitur-fitur Groddit\n", uname);
 }
 
 void handleLogin()

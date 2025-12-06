@@ -1,7 +1,8 @@
 
 #include <stdio.h>
 #include <stdlib.h>
-#include "header/core/database.h"
+#include "core/database.h"
+#include "core/save-and-load.h"
 
 UserList DB_USERS;
 IsLoggedUser DB_SESSION;
@@ -26,13 +27,14 @@ void init_database()
 
     CreateList(&DB_POSTS.postList);
 
-    DB_COMMENTS.commentTree = NULL;
+    CreateList(&DB_COMMENTS.commentTreeList);
 
     DB_SOCIAL.socialGraph = createGraph(0);
 
     CreateList(&DB_SUBGRODDIT.subgrodditList);
 
     CreateList(&DB_VOTES.voteList);
+    handleLoad();
 
     printf("Database initialized successfully.\n");
 }

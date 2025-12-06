@@ -7,12 +7,12 @@
 #include "boolean.h"
 #include "utils/mesin/mesinkarakter.h"
 
+#define NMax 256
+#define BLANK ' '
+
 #define INPUT_STDIN 0
 #define INPUT_STRING 1
 #define INPUT_FILE 2
-
-#define NMax 255
-#define BLANK ' '
 
 typedef struct
 {
@@ -23,6 +23,8 @@ typedef struct
 /* State Mesin Word */
 extern boolean EndWord;
 extern Word currentWord;
+extern boolean EOP;
+extern int inputMode;
 
 void IgnoreBlanks();
 /* Mengabaikan satu atau beberapa BLANK

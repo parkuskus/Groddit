@@ -7,20 +7,38 @@
 #include "header/utils/mesin/mesinkata.h"
 #include "header/utils/wordutils.h"
 #include "header/core/database.h"
+#include "header/core/save-and-load.h"
 
-// traverse tree to check uniqueness: return true if unique (not found)
-boolean isUniqueCommentID(int commentID, Tree *commentTree)
+// Check uniqueness across a list-of-tree: return true if unique (not found)
+boolean isUniqueCommentID(int commentID, List *commentTreeList)
 {
-    if (commentTree == NULL)
+    if (commentTreeList == NULL)
         return true;
-
-    // stackless recursive traversal
-    if (commentTree->data.commentId == commentID)
-        return false;
-    for (int i = 0; i < commentTree->numChildren; ++i)
+    List p = *commentTreeList;
+    while (p != NULL)
     {
-        if (!isUniqueCommentID(commentID, commentTree->children[i]))
-            return false;
+        if (p->info.data_type == ENUM_TYPE_TREE_PTR)
+        {
+            Tree *t = p->info.Element.treePtr;
+            if (t == NULL)
+            {
+                p = NEXT(p);
+                continue;
+            }
+            // stack traversal
+            Tree *stack[1024];
+            int sp = 0;
+            stack[sp++] = t;
+            while (sp > 0)
+            {
+                Tree *cur = stack[--sp];
+                if (cur->data.commentId == commentID)
+                    return false;
+                for (int i = 0; i < cur->numChildren; ++i)
+                    stack[sp++] = cur->children[i];
+            }
+        }
+        p = NEXT(p);
     }
     return true;
 }
@@ -30,14 +48,14 @@ boolean isExistPostID(char *postID, PostList p)
     List l = p.postList;
     while (l != NULL)
     {
-        if (strcmp(l->info.Element.post.postId, postID) == 0)
+        if (l->info.Element.post.postId != NULL && strcmp(l->info.Element.post.postId, postID) == 0)
             return true;
         l = NEXT(l);
     }
     return false;
 }
 
-// return new unique comment id (max existing id + 1)
+// return max comment id inside a tree (0 if none)
 static int findMaxCommentId(Tree *T)
 {
     if (T == NULL)
@@ -52,36 +70,86 @@ static int findMaxCommentId(Tree *T)
     return max;
 }
 
-int generateCommentID(Tree *commentTree)
+int generateCommentID(List *commentTreeList, char *postId)
 {
-    int max = findMaxCommentId(commentTree);
-    return max + 1;
+    // Always compute a global max across all trees so comment IDs are unique
+    // across the entire comment database. The `postId` parameter is ignored
+    // to prevent per-post duplicate IDs.
+    int globalMax = 0;
+    if (commentTreeList == NULL)
+        return 1;
+    List p = *commentTreeList;
+    while (p != NULL)
+    {
+        if (p->info.data_type == ENUM_TYPE_TREE_PTR)
+        {
+            Tree *t = p->info.Element.treePtr;
+            if (t != NULL)
+            {
+                int m = findMaxCommentId(t);
+                if (m > globalMax)
+                    globalMax = m;
+            }
+        }
+        p = NEXT(p);
+    }
+    return globalMax + 1;
 }
 
-void addCommentList(Comment commentNew, Tree **commentTree)
+// Add comment to a list-of-tree structure. Create tree root for post if missing.
+void addCommentList(Comment commentNew, List *commentTreeList)
 {
-    if (commentTree == NULL)
+    if (commentTreeList == NULL)
         return;
 
-    // ensure root exists: use a dummy root with commentId 0 if missing
-    if (*commentTree == NULL)
+    // Find tree node for the post
+    List p = *commentTreeList;
+    Address found = NULL;
+    while (p != NULL)
     {
-        Comment dummy = makeComment(0, "", "", -1, "ROOT", 0, 0);
-        *commentTree = createTreeFromComment(dummy);
+        if (p->info.data_type == ENUM_TYPE_TREE_PTR && p->info.Element.treePtr != NULL && p->info.Element.treePtr->data.postId != NULL && strcmp(p->info.Element.treePtr->data.postId, commentNew.postId) == 0)
+        {
+            found = p;
+            break;
+        }
+        p = NEXT(p);
     }
 
-    // If this is a top-level comment (parentCommentId == -1), attach to root
+    if (found == NULL)
+    {
+        // create new tree root for this post
+        Comment dummy = makeComment(0, commentNew.postId, "", -1, "ROOT", 0, 0);
+        Tree *newRoot = createTreeFromComment(dummy);
+        if (commentNew.parentCommentId == -1)
+        {
+            addChildToTreeNode(newRoot, commentNew);
+        }
+        else
+        {
+            // parent unknown, attach as top-level
+            addChildToTreeNode(newRoot, commentNew);
+        }
+        ElType e;
+        e.data_type = ENUM_TYPE_TREE_PTR;
+        e.Element.treePtr = newRoot;
+        insertLast(commentTreeList, e);
+        return;
+    }
+
+    Tree *root = found->info.Element.treePtr;
+    if (root == NULL)
+        return;
+
     if (commentNew.parentCommentId == -1)
     {
-        addChildToTreeNode(*commentTree, commentNew);
+        addChildToTreeNode(root, commentNew);
         return;
     }
 
-    // Otherwise, find parent by commentId and attach as child
-    // recursive search
-    Tree *stack[128];
+    // find parent in this tree
+    Tree *stack[1024];
     int sp = 0;
-    stack[sp++] = *commentTree;
+    stack[sp++] = root;
     while (sp > 0)
     {
         Tree *cur = stack[--sp];
@@ -94,8 +162,8 @@ void addCommentList(Comment commentNew, Tree **commentTree)
             stack[sp++] = cur->children[i];
     }
 
-    // parent not found -> attach to root as fallback
-    addChildToTreeNode(*commentTree, commentNew);
+    // parent not found -> attach to root
+    addChildToTreeNode(root, commentNew);
 }
 
 // helper not used in Tree-based implementation
@@ -106,49 +174,137 @@ boolean isParentIDinRemoveList(List removeList, Comment c)
     return false;
 }
 
-void deleteCommentList(int commentID, Tree **commentTree)
+// Remove direct child (with id == commentID) from parent node and free its subtree.
+// Returns true if a direct child was removed.
+static boolean removeDirectChildById(Tree *parent, int commentID)
 {
-    if (commentTree == NULL || *commentTree == NULL)
-        return;
+    if (parent == NULL || parent->numChildren == 0)
+        return false;
 
-    Tree *root = *commentTree;
-
-    // If root itself is target, delete whole tree
-    if (root->data.commentId == commentID)
+    for (int i = 0; i < parent->numChildren; ++i)
     {
-        deleteSubTree(root);
-        *commentTree = NULL;
-        return;
-    }
-
-    // Recursive helper to find and remove child with commentId
-    for (int i = 0; i < root->numChildren; ++i)
-    {
-        if (root->children[i]->data.commentId == commentID)
+        Tree *child = parent->children[i];
+        if (child != NULL && child->data.commentId == commentID)
         {
-            // remove child i
-            deleteSubTree(root->children[i]);
-            // shift children
-            for (int j = i; j < root->numChildren - 1; ++j)
-                root->children[j] = root->children[j + 1];
-            root->numChildren--;
-            if (root->numChildren == 0)
+            deleteSubTree(child);
+
+            // shift remaining children left
+            for (int j = i; j < parent->numChildren - 1; ++j)
+                parent->children[j] = parent->children[j + 1];
+
+            parent->numChildren--;
+            if (parent->numChildren == 0)
             {
-                free(root->children);
-                root->children = NULL;
+                free(parent->children);
+                parent->children = NULL;
             }
             else
             {
-                root->children = realloc(root->children, root->numChildren * sizeof(Tree *));
+                Tree **tmp = realloc(parent->children, parent->numChildren * sizeof(Tree *));
+                if (tmp != NULL)
+                    parent->children = tmp;
             }
-            return;
+            return true;
         }
-        // recurse into child
-        deleteCommentList(commentID, &root->children[i]);
+    }
+
+    return false;
+}
+
+// Search the tree for a parent whose direct child has commentID, then remove that child.
+// Returns true if the child was found and removed.
+static boolean findParentAndRemove(Tree *root, int commentID)
+{
+    if (root == NULL)
+        return false;
+
+    // iterative stack traversal to find a parent with a matching child
+    Tree *stack[1024];
+    int sp = 0;
+    stack[sp++] = root;
+
+    while (sp > 0)
+    {
+        Tree *cur = stack[--sp];
+        if (cur == NULL)
+            continue;
+
+        // if any direct child matches, remove it
+        if (removeDirectChildById(cur, commentID))
+            return true;
+
+        for (int i = 0; i < cur->numChildren; ++i)
+            stack[sp++] = cur->children[i];
+    }
+
+    return false;
+}
+
+// Delete a comment id within a single tree. If the root matches, remove whole tree.
+static boolean deleteCommentInTreeById(int cid, Tree **treePtr)
+{
+    if (treePtr == NULL || *treePtr == NULL)
+        return false;
+    Tree *root = *treePtr;
+    if (root->data.commentId == cid)
+    {
+        deleteSubTree(root);
+        *treePtr = NULL;
+        return true;
+    }
+    if (findParentAndRemove(root, cid))
+    {
+        *treePtr = root;
+        return true;
+    }
+    return false;
+}
+
+// list-of-tree wrapper: iterate trees and delete comment in each
+void deleteCommentList(int commentID, List *commentTreeList)
+{
+    if (commentTreeList == NULL)
+        return;
+    List p = *commentTreeList;
+    int idx = 0;
+
+    while (p != NULL)
+    {
+        if (p->info.data_type == ENUM_TYPE_TREE_PTR)
+        {
+            Tree *t = p->info.Element.treePtr;
+
+            if (t == NULL)
+            {
+                p = NEXT(p);
+                idx++;
+                continue;
+            }
+
+            // If root itself is the target, remove the entire tree and list node.
+            if (t->data.commentId == commentID)
+            {
+                deleteSubTree(t);
+                ElType out;
+                deleteAt(commentTreeList, idx, &out);
+                return;
+            }
+
+            // Otherwise search for a parent node within this tree and remove its child.
+            if (findParentAndRemove(t, commentID))
+            {
+                // update pointer just in case (t remains valid)
+                p->info.Element.treePtr = t;
+                return;
+            }
+        }
+        p = NEXT(p);
+        idx++;
     }
 }
 
-void deleteCommentsByPostId(char *postID, Tree **commentTree)
+// tree-level delete by postId (kept for reuse)
+void deleteCommentsByPostId_tree(char *postID, Tree **commentTree)
 {
     if (commentTree == NULL || *commentTree == NULL || postID == NULL)
         return;
@@ -184,11 +340,44 @@ void deleteCommentsByPostId(char *postID, Tree **commentTree)
 
     for (int i = 0; i < deleteCount; ++i)
     {
-        deleteCommentList(toDelete[i], commentTree);
+        if (commentTree == NULL || *commentTree == NULL)
+            continue;
+        deleteCommentInTreeById(toDelete[i], commentTree);
     }
 }
 
-void addCommentReply(char *postID, int commentID, User creatorCredential, Tree **commentTree, PostList postList)
+// list-of-tree wrapper: iterate trees and delete comments for postId
+void deleteCommentsByPostId(char *postID, List *commentTreeList)
+{
+    if (commentTreeList == NULL || postID == NULL)
+        return;
+    List p = *commentTreeList;
+    int idx = 0;
+    while (p != NULL)
+    {
+        if (p->info.data_type == ENUM_TYPE_TREE_PTR && p->info.Element.treePtr != NULL)
+        {
+            Tree *t = p->info.Element.treePtr;
+            deleteCommentsByPostId_tree(postID, &t);
+            if (t == NULL)
+            {
+                ElType out;
+                deleteAt(commentTreeList, idx, &out);
+                p = *commentTreeList;
+                idx = 0;
+                continue;
+            }
+            else
+            {
+                p->info.Element.treePtr = t;
+            }
+        }
+        p = NEXT(p);
+        idx++;
+    }
+}
+
+void addCommentReply(char *postID, int commentID, User creatorCredential, List *commentTreeList, PostList postList)
 {
     printf("Masukkan isi komentar: ");
     STARTWORD(USER_INPUT, NULL, NULL);
@@ -218,7 +407,7 @@ void addCommentReply(char *postID, int commentID, User creatorCredential, Tree *
     {
         comment[0] = '\0';
     }
-    commentIDNew = generateCommentID(*commentTree);
+    commentIDNew = generateCommentID(commentTreeList, postID);
 
     if (commentID == -1)
     {
@@ -230,7 +419,7 @@ void addCommentReply(char *postID, int commentID, User creatorCredential, Tree *
         else
         {
             commentNew = makeComment(commentIDNew, postID, creatorCredential.userId, -1, comment, 0, 0);
-            addCommentList(commentNew, commentTree);
+            addCommentList(commentNew, commentTreeList);
             printf("Komentar berhasil ditambahkan ke post %s\n", postID);
         }
     }
@@ -241,7 +430,7 @@ void addCommentReply(char *postID, int commentID, User creatorCredential, Tree *
             printf("Post yang anda masukkan tidak ada!\n");
             printf("Silahkan masukkan Post ID yang valid\n");
         }
-        else if (isUniqueCommentID(commentID, *commentTree))
+        else if (isUniqueCommentID(commentID, commentTreeList))
         {
             printf("Comment yang anda masukkan tidak ada!\n");
             printf("Silahkan masukkan comment ID yang valid\n");
@@ -249,22 +438,29 @@ void addCommentReply(char *postID, int commentID, User creatorCredential, Tree *
         else
         {
             // find the parent comment to ensure it exists and belongs to the same post
-            // search tree for parent comment by id
-            Tree *stack[256];
+            // search across all trees
+            Tree *stack[1024];
             int sp = 0;
             Tree *parentNode = NULL;
-            if (commentTree != NULL && *commentTree != NULL)
-                stack[sp++] = *commentTree;
-            while (sp > 0)
+            List p = *commentTreeList;
+            while (p != NULL && parentNode == NULL)
             {
-                Tree *cur = stack[--sp];
-                if (cur->data.commentId == commentID)
+                if (p->info.data_type == ENUM_TYPE_TREE_PTR && p->info.Element.treePtr != NULL)
                 {
-                    parentNode = cur;
-                    break;
+                    stack[sp++] = p->info.Element.treePtr;
+                    while (sp > 0)
+                    {
+                        Tree *cur = stack[--sp];
+                        if (cur->data.commentId == commentID)
+                        {
+                            parentNode = cur;
+                            break;
+                        }
+                        for (int i = 0; i < cur->numChildren; ++i)
+                            stack[sp++] = cur->children[i];
+                    }
                 }
-                for (int i = 0; i < cur->numChildren; ++i)
-                    stack[sp++] = cur->children[i];
+                p = NEXT(p);
             }
             Comment parentComment;
             boolean parentFound = false;
@@ -288,14 +484,14 @@ void addCommentReply(char *postID, int commentID, User creatorCredential, Tree *
             {
                 // Use parent's postId to guarantee consistency
                 commentNew = makeComment(commentIDNew, parentComment.postId, creatorCredential.userId, commentID, comment, 0, 0);
-                addCommentList(commentNew, commentTree);
+                addCommentList(commentNew, commentTreeList);
                 printf("Komentar berhasil ditambahkan ke post %s\n", parentComment.postId);
             }
         }
     }
 }
 
-void deleteCommentReply(char *postID, int commentID, User creatorCredential, Tree **commentTree, PostList postList)
+void deleteCommentReply(char *postID, int commentID, User creatorCredential, List *commentTreeList, PostList postList)
 {
     // case when POST ID does not exist
     if (!isExistPostID(postID, postList))
@@ -306,7 +502,7 @@ void deleteCommentReply(char *postID, int commentID, User creatorCredential, Tre
     else
     {
         // case when COMMENT ID does not exist
-        if (isUniqueCommentID(commentID, *commentTree))
+        if (isUniqueCommentID(commentID, commentTreeList))
         {
             printf("Comment yang anda masukkan tidak ada!\n");
             printf("Silahkan masukkan comment ID yang valid\n");
@@ -314,22 +510,36 @@ void deleteCommentReply(char *postID, int commentID, User creatorCredential, Tre
         else
         {
             // Verify that the requester is the author of the comment
-            // search tree to find target comment
-            Tree *stack[256];
+            // search across all trees to find target comment and remember which
+            // list node (tree) contains it so deletion is scoped to that tree.
+            Tree *stack[1024];
             int sp = 0;
             Tree *targetNode = NULL;
-            if (commentTree != NULL && *commentTree != NULL)
-                stack[sp++] = *commentTree;
-            while (sp > 0)
+            List p = *commentTreeList;
+            List foundListNode = NULL;
+            int foundIdx = -1;
+            int searchIdx = 0;
+            while (p != NULL && targetNode == NULL)
             {
-                Tree *cur = stack[--sp];
-                if (cur->data.commentId == commentID)
+                if (p->info.data_type == ENUM_TYPE_TREE_PTR && p->info.Element.treePtr != NULL)
                 {
-                    targetNode = cur;
-                    break;
+                    stack[sp++] = p->info.Element.treePtr;
+                    while (sp > 0)
+                    {
+                        Tree *cur = stack[--sp];
+                        if (cur->data.commentId == commentID && cur->data.postId != NULL && strcmp(cur->data.postId, postID) == 0)
+                        {
+                            targetNode = cur;
+                            foundListNode = p;
+                            foundIdx = searchIdx;
+                            break;
+                        }
+                        for (int i = 0; i < cur->numChildren; ++i)
+                            stack[sp++] = cur->children[i];
+                    }
                 }
-                for (int i = 0; i < cur->numChildren; ++i)
-                    stack[sp++] = cur->children[i];
+                p = NEXT(p);
+                searchIdx++;
             }
             Comment target;
             boolean found = false;
@@ -351,11 +561,56 @@ void deleteCommentReply(char *postID, int commentID, User creatorCredential, Tre
                 return;
             }
 
-            deleteCommentList(commentID, commentTree);
+            // Perform deletion only inside the tree that contained the target
+            // comment. This avoids deleting a different tree that happens to
+            // contain the same comment ID.
+            if (foundListNode != NULL && foundIdx >= 0)
+            {
+                Tree *treePtr = foundListNode->info.Element.treePtr;
+                deleteCommentInTreeById(commentID, &treePtr);
+                if (treePtr == NULL)
+                {
+                    // locate the exact list node and delete it (avoid index mismatch)
+                    List scan = *commentTreeList;
+                    int delIdx = 0;
+                    boolean deleted = false;
+                    while (scan != NULL)
+                    {
+                        if (scan == foundListNode)
+                        {
+                            ElType out;
+                            deleteAt(commentTreeList, delIdx, &out);
+                            deleted = true;
+                            break;
+                        }
+                        scan = NEXT(scan);
+                        delIdx++;
+                    }
+                    if (!deleted)
+                    {
+                        // fallback: try deleting at recorded index if not found
+                        if (foundIdx >= 0)
+                        {
+                            ElType out;
+                            deleteAt(commentTreeList, foundIdx, &out);
+                        }
+                    }
+                }
+                else
+                {
+                    foundListNode->info.Element.treePtr = treePtr;
+                }
+            }
+            else
+            {
+                // Fallback to global deletion if we couldn't determine the tree
+                deleteCommentList(commentID, commentTreeList);
+            }
             printf("Komentar #%d dan semua reply di bawahnya berhasil dihapus.\n", commentID);
         }
     }
 }
+
 void handleComment()
 {
     STARTWORD(USER_INPUT, NULL, NULL);
@@ -387,7 +642,7 @@ void handleComment()
 
     PostList tmp;
     tmp.postList = DB_POSTS.postList;
-    addCommentReply(postID, cid, DB_SESSION.LoggedUser, &DB_COMMENTS.commentTree, tmp);
+    addCommentReply(postID, cid, DB_SESSION.LoggedUser, &DB_COMMENTS.commentTreeList, tmp);
 }
 
 void handleDeleteComment()
@@ -421,5 +676,5 @@ void handleDeleteComment()
 
     PostList tmp;
     tmp.postList = DB_POSTS.postList;
-    deleteCommentReply(postID, cid, DB_SESSION.LoggedUser, &DB_COMMENTS.commentTree, tmp);
+    deleteCommentReply(postID, cid, DB_SESSION.LoggedUser, &DB_COMMENTS.commentTreeList, tmp);
 }

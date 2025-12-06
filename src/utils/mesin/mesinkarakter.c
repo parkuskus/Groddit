@@ -7,11 +7,14 @@
 char currentChar;
 int inputMode;
 boolean EOP;
+boolean isInQuote;
 
 static FILE *pita;
+static FILE *pitaFile;
 static char *pitaString;
-static int retval;
 static int stringIndex;
+
+int retval;
 
 void START()
 {
@@ -30,24 +33,25 @@ void STARTFromStrings(char *string)
 
 void STARTFromFile(FILE *file)
 {
+    isInQuote = false;
     inputMode = FILE_INPUT;
-    pita = file;
+    pitaFile = file;
     ADV();
 }
 
 void ADV()
 {
-    if (inputMode == USER_INPUT || inputMode == FILE_INPUT)
+    if (inputMode == USER_INPUT)
     {
         retval = fscanf(pita, "%c", &currentChar);
         EOP = (currentChar == MARK);
-        if (EOP)
-        {
-            if (inputMode == FILE_INPUT && pita != NULL)
-            {
-                fclose(pita);
-            }
+    }else if (inputMode == FILE_INPUT){
+        retval = fscanf(pitaFile, "%c", &currentChar);
+        if (retval == -1){
+            currentChar = MARK;
         }
+        if (currentChar == '"')isInQuote = !isInQuote;
+        EOP = (currentChar == MARK);
     }
     else
     { // inputMode == STRING_INPUT

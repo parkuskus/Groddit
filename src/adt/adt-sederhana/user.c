@@ -94,6 +94,16 @@ void displayUser(User user)
     displayDateTime(user.createdAt);
 }
 
+void displayUserWithoutPassword(User user)
+{
+    printf("User ID        : %s\n", user.userId);
+    printf("Username       : %s\n", user.username);
+    printf("Karma          : %d\n", user.karma);
+
+    printf("Created At ");
+    displayDateTime(user.createdAt);
+}
+
 void freeUser(User user)
 {
     free(user.userId);

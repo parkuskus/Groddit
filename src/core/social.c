@@ -12,7 +12,7 @@ void PerintahFollow(Graph *G, UserMapping map, const char *current_user, const c
     int idx2 = findUserIndex(map, target_user);
     if (idx1 == -1 || idx2 == -1)
     {
-        printf("User tidak ditemukan");
+        printf("User tidak ditemukan\n");
         return;
     }
     char v1 = map.listUserChar[idx1];

@@ -12,11 +12,13 @@
 #include "header/utils/mesin/mesinkata.h"
 #include "header/utils/stringutils.h"
 
-void simulateInput(const char *text) {
+void simulateInput(const char *text)
+{
     STARTWORD(STRING_INPUT, (char *)text, NULL);
 }
 
-void addDummyUser(char *id, char *username) {
+void addDummyUser(char *id, char *username)
+{
     User u = makeuser(id, username, "password123", 0, getTimeNow());
     ElType e;
     e.data_type = ENUM_TYPE_USER;
@@ -24,7 +26,8 @@ void addDummyUser(char *id, char *username) {
     insertLast(&DB_USERS.userList, e);
 }
 
-void addDummyPost(char *postId, char *authorId) {
+void addDummyPost(char *postId, char *authorId)
+{
     Post p = makePost(
         postId,
         "SUBG001",
@@ -33,15 +36,15 @@ void addDummyPost(char *postId, char *authorId) {
         "Isi post dummy",
         getTimeNow(),
         0,
-        0
-    );
+        0);
     ElType e;
     e.data_type = ENUM_TYPE_POST;
     e.Element.post = p;
     insertLast(&DB_POSTS.postList, e);
 }
 
-void addDummyComment(int commentId, char *authorId, char *parentPostId) {
+void addDummyComment(int commentId, char *authorId, char *parentPostId)
+{
     Comment c = makeComment(
         commentId,
         parentPostId,
@@ -49,17 +52,18 @@ void addDummyComment(int commentId, char *authorId, char *parentPostId) {
         -1,
         "isi komentar dummy",
         0,
-        0
-    );
+        0);
 
-    if (DB_COMMENTS.commentTree == NULL) {
-        DB_COMMENTS.commentTree = createTreeFromComment(c);
-    } else {
-        addChildToTreeNode(DB_COMMENTS.commentTree, c);
-    }
+    Tree *newRoot = createTreeFromComment(c);
+
+    ElType e;
+    e.data_type = ENUM_TYPE_TREE_PTR;
+    e.Element.treePtr = newRoot;
+    insertLast(&DB_COMMENTS.commentTreeList, e);
 }
 
-int main() {
+int main()
+{
     printf("DRIVER VOTING\n");
 
     init_database();
@@ -81,21 +85,30 @@ int main() {
     handleUpvote();
 
     Address firstPostAddr = DB_POSTS.postList;
-    if (firstPostAddr != NULL) {
+    if (firstPostAddr != NULL)
+    {
         printf("Post upvotes: %d\n", INFO(firstPostAddr).Element.post.upvotes);
-    } else {
+    }
+    else
+    {
         printf("Post tidak ditemukan di DB_POSTS.\n");
     }
 
     Address uaddr = DB_USERS.userList;
-    if (uaddr != NULL) {
+    if (uaddr != NULL)
+    {
         Address next = NEXT(uaddr);
-        if (next != NULL) {
+        if (next != NULL)
+        {
             printf("USER002 karma: %d\n\n", INFO(next).Element.user.karma);
-        } else {
+        }
+        else
+        {
             printf("USER002 tidak ditemukan di DB_USERS.\n\n");
         }
-    } else {
+    }
+    else
+    {
         printf("DB_USERS kosong.\n\n");
     }
 
@@ -103,27 +116,45 @@ int main() {
     simulateInput("1");
     handleDownvote();
 
-    if (DB_COMMENTS.commentTree != NULL) {
-        Tree *root = DB_COMMENTS.commentTree;
+    if (!isEmpty(DB_COMMENTS.commentTreeList))
+    {
+        List p = DB_COMMENTS.commentTreeList;
+        Tree *root = NULL;
+        if (p != NULL && p->info.data_type == ENUM_TYPE_TREE_PTR)
+        {
+            root = p->info.Element.treePtr;
+        }
+
         Tree *firstCommentNode = NULL;
-        if (root->numChildren > 0) {
+        if (root != NULL && root->numChildren > 0)
+        {
             firstCommentNode = root->children[0];
         }
-        if (firstCommentNode != NULL) {
+
+        if (firstCommentNode != NULL)
+        {
             printf("Comment downvotes: %d\n", firstCommentNode->data.downvotes);
-        } else {
+        }
+        else
+        {
             printf("Comment node tidak ditemukan di tree.\n");
         }
-    } else {
-        printf("DB_COMMENTS.commentTree kosong.\n");
+    }
+    else
+    {
+        printf("DB_COMMENTS.commentTreeList kosong.\n");
     }
 
     uaddr = DB_USERS.userList;
-    if (uaddr != NULL) {
+    if (uaddr != NULL)
+    {
         Address next = NEXT(uaddr);
-        if (next != NULL) {
+        if (next != NULL)
+        {
             printf("USER002 karma: %d\n\n", INFO(next).Element.user.karma);
-        } else {
+        }
+        else
+        {
             printf("USER002 tidak ditemukan di DB_USERS.\n\n");
         }
     }
@@ -132,14 +163,17 @@ int main() {
     simulateInput("POST001");
     handleUnvote();
 
-    if (firstPostAddr != NULL) {
+    if (firstPostAddr != NULL)
+    {
         printf("Post upvotes (after unvote): %d\n", INFO(firstPostAddr).Element.post.upvotes);
     }
 
     uaddr = DB_USERS.userList;
-    if (uaddr != NULL) {
+    if (uaddr != NULL)
+    {
         Address next = NEXT(uaddr);
-        if (next != NULL) {
+        if (next != NULL)
+        {
             printf("USER002 karma: %d\n\n", INFO(next).Element.user.karma);
         }
     }

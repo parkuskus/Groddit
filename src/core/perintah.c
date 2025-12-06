@@ -9,10 +9,11 @@
 #include "header/core/comment-reply.h"
 #include "header/core/subgroddit.h"
 #include "header/core/post.h"
+#include "header/core/save-and-load.h"
+#include "header/core/voting.h"
 
 void main_loop()
 {
-    init_database();
 
     while (1)
     {
@@ -36,7 +37,7 @@ void main_loop()
         toUpperStr(cmd);
 
         // F03 - Pengguna
-        if(myStrCmp(cmd, "REGISTER") == 0)
+        if (myStrCmp(cmd, "REGISTER") == 0)
         {
             handleRegister();
         }
@@ -53,7 +54,7 @@ void main_loop()
             handleQuit();
         }
         // F04 - Profil
-        else if (myStrCmp(cmd, "PROFIL") == 0)
+        else if (myStrCmp(cmd, "PROFILE") == 0)
         {
             handleProfil();
         }
@@ -62,7 +63,7 @@ void main_loop()
         {
             handleCreateSubgroddit();
         }
-        else if (myStrCmp(cmd, "VIEW_SUBGRODDITS") == 0)
+        else if (myStrCmp(cmd, "VIEW_SUBGRODDIT") == 0)
         {
             handleViewSubgroddits();
         }
@@ -75,11 +76,11 @@ void main_loop()
         {
             handleDeletePost();
         }
-        else if (myStrCmp(cmd, "VIEW_POSTS") == 0)
+        else if (myStrCmp(cmd, "VIEW_POST") == 0)
         {
             handleViewPosts();
         }
-        // F07 - COMMENT & REPLY
+        // F07 - Comment & Reply
         else if (myStrCmp(cmd, "COMMENT") == 0)
         {
             handleComment();
@@ -87,6 +88,31 @@ void main_loop()
         else if (myStrCmp(cmd, "DELETE_COMMENT") == 0)
         {
             handleDeleteComment();
+        }
+        // F08 - Voting
+        else if (myStrCmp(cmd, "UPVOTE_POST") == 0)
+        {
+            handleUpvotePost();
+        }
+        else if (myStrCmp(cmd, "DOWNVOTE_POST") == 0)
+        {
+            handleDownvotePost();
+        }
+        else if (myStrCmp(cmd, "UNDO_VOTE_POST") == 0)
+        {
+            handleUnvotePost();
+        }
+        else if (myStrCmp(cmd, "UPVOTE_COMMENT") == 0)
+        {
+            handleUpvoteComment();
+        }
+        else if (myStrCmp(cmd, "DOWNVOTE_COMMENT") == 0)
+        {
+            handleDownvoteComment();
+        }
+        else if (myStrCmp(cmd, "UNDO_VOTE_COMMENT") == 0)
+        {
+            handleUnvoteComment();
         }
         // F09 - Social
         else if (myStrCmp(cmd, "FOLLOW") == 0)
@@ -104,6 +130,15 @@ void main_loop()
         else if (myStrCmp(cmd, "FOLLOWING") == 0)
         {
             handleFollowing();
+        }
+        // F10 - Save & Load
+        else if (myStrCmp(cmd, "SAVE") == 0)
+        {
+            handleSave();
+        }
+        else if (myStrCmp(cmd, "LOAD") == 0)
+        {
+            handleLoad();
         }
         else
         {

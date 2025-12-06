@@ -2,7 +2,7 @@
 #include <stdlib.h>
 #include "adt/adt-tree/adt-tree.h"
 #include <string.h>
-#include "header/utils/mesin/mesinkata.h"
+#include "utils/mesin/mesinkata.h"
 // createTree keeps API compatible: accepts a string label and constructs a Comment
 Tree *createTree(char *c)
 {
