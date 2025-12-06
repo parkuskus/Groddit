@@ -76,18 +76,6 @@ void main_loop()
         {
             handleDeletePost();
         }
-        else if (myStrCmp(cmd, "UPVOTE_POST") == 0)
-        {
-            handleUpvote();
-        }
-        else if (myStrCmp(cmd, "DOWNVOTE_POST") == 0)
-        {
-            handleDownvote();
-        }
-        else if (myStrCmp(cmd, "UNDO_VOTE_POST") == 0)
-        {
-            handleUnvote();
-        }
         else if (myStrCmp(cmd, "VIEW_POST") == 0)
         {
             handleViewPosts();
@@ -100,6 +88,19 @@ void main_loop()
         else if (myStrCmp(cmd, "DELETE_COMMENT") == 0)
         {
             handleDeleteComment();
+        }
+        // F08 - Voting
+        else if (myStrCmp(cmd, "UPVOTE_POST") == 0)
+        {
+            handleUpvote();
+        }
+        else if (myStrCmp(cmd, "DOWNVOTE_POST") == 0)
+        {
+            handleDownvote();
+        }
+        else if (myStrCmp(cmd, "UNDO_VOTE_POST") == 0)
+        {
+            handleUnvote();
         }
         // F09 - Social
         else if (myStrCmp(cmd, "FOLLOW") == 0)
