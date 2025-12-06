@@ -510,11 +510,15 @@ void deleteCommentReply(char *postID, int commentID, User creatorCredential, Lis
         else
         {
             // Verify that the requester is the author of the comment
-            // search across all trees to find target comment
+            // search across all trees to find target comment and remember which
+            // list node (tree) contains it so deletion is scoped to that tree.
             Tree *stack[1024];
             int sp = 0;
             Tree *targetNode = NULL;
             List p = *commentTreeList;
+            List foundListNode = NULL;
+            int foundIdx = -1;
+            int searchIdx = 0;
             while (p != NULL && targetNode == NULL)
             {
                 if (p->info.data_type == ENUM_TYPE_TREE_PTR && p->info.Element.treePtr != NULL)
@@ -523,9 +527,11 @@ void deleteCommentReply(char *postID, int commentID, User creatorCredential, Lis
                     while (sp > 0)
                     {
                         Tree *cur = stack[--sp];
-                        if (cur->data.commentId == commentID)
+                        if (cur->data.commentId == commentID && cur->data.postId != NULL && strcmp(cur->data.postId, postID) == 0)
                         {
                             targetNode = cur;
+                            foundListNode = p;
+                            foundIdx = searchIdx;
                             break;
                         }
                         for (int i = 0; i < cur->numChildren; ++i)
@@ -533,6 +539,7 @@ void deleteCommentReply(char *postID, int commentID, User creatorCredential, Lis
                     }
                 }
                 p = NEXT(p);
+                searchIdx++;
             }
             Comment target;
             boolean found = false;
@@ -554,7 +561,51 @@ void deleteCommentReply(char *postID, int commentID, User creatorCredential, Lis
                 return;
             }
 
-            deleteCommentList(commentID, commentTreeList);
+            // Perform deletion only inside the tree that contained the target
+            // comment. This avoids deleting a different tree that happens to
+            // contain the same comment ID.
+            if (foundListNode != NULL && foundIdx >= 0)
+            {
+                Tree *treePtr = foundListNode->info.Element.treePtr;
+                deleteCommentInTreeById(commentID, &treePtr);
+                if (treePtr == NULL)
+                {
+                    // locate the exact list node and delete it (avoid index mismatch)
+                    List scan = *commentTreeList;
+                    int delIdx = 0;
+                    boolean deleted = false;
+                    while (scan != NULL)
+                    {
+                        if (scan == foundListNode)
+                        {
+                            ElType out;
+                            deleteAt(commentTreeList, delIdx, &out);
+                            deleted = true;
+                            break;
+                        }
+                        scan = NEXT(scan);
+                        delIdx++;
+                    }
+                    if (!deleted)
+                    {
+                        // fallback: try deleting at recorded index if not found
+                        if (foundIdx >= 0)
+                        {
+                            ElType out;
+                            deleteAt(commentTreeList, foundIdx, &out);
+                        }
+                    }
+                }
+                else
+                {
+                    foundListNode->info.Element.treePtr = treePtr;
+                }
+            }
+            else
+            {
+                // Fallback to global deletion if we couldn't determine the tree
+                deleteCommentList(commentID, commentTreeList);
+            }
             printf("Komentar #%d dan semua reply di bawahnya berhasil dihapus.\n", commentID);
         }
     }
