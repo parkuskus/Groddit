@@ -14,4 +14,13 @@ void handleDownvote();
 
 void handleUnvote();
 
+// Explicit command handlers (post vs comment) to avoid ambiguous token parsing
+void handleUpvotePost();
+void handleDownvotePost();
+void handleUnvotePost();
+
+void handleUpvoteComment();
+void handleDownvoteComment();
+void handleUnvoteComment();
+
 #endif

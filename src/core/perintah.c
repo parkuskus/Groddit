@@ -92,15 +92,27 @@ void main_loop()
         // F08 - Voting
         else if (myStrCmp(cmd, "UPVOTE_POST") == 0)
         {
-            handleUpvote();
+            handleUpvotePost();
         }
         else if (myStrCmp(cmd, "DOWNVOTE_POST") == 0)
         {
-            handleDownvote();
+            handleDownvotePost();
         }
         else if (myStrCmp(cmd, "UNDO_VOTE_POST") == 0)
         {
-            handleUnvote();
+            handleUnvotePost();
+        }
+        else if (myStrCmp(cmd, "UPVOTE_COMMENT") == 0)
+        {
+            handleUpvoteComment();
+        }
+        else if (myStrCmp(cmd, "DOWNVOTE_COMMENT") == 0)
+        {
+            handleDownvoteComment();
+        }
+        else if (myStrCmp(cmd, "UNDO_VOTE_COMMENT") == 0)
+        {
+            handleUnvoteComment();
         }
         // F09 - Social
         else if (myStrCmp(cmd, "FOLLOW") == 0)
