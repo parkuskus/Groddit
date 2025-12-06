@@ -140,7 +140,7 @@ void handleRegister()
     char newVertexChar = (char)('0' + existingCount);
     DB_SOCIAL.socialGraph = addVertex(DB_SOCIAL.socialGraph, newVertexChar);
 
-        printf("Akun dengan username %s berhasil didaftarkan! Silahkan gunakan perintah LOGIN untuk mengakses fitur-fitur Groddit\n", uname);
+    printf("Akun dengan username %s berhasil didaftarkan! Silahkan gunakan perintah LOGIN untuk mengakses fitur-fitur Groddit\n", uname);
 }
 
 void handleLogin()
