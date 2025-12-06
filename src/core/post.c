@@ -3,6 +3,7 @@
 #include "core/subgroddit.h"
 #include "core/profil.h"
 #include "core/database.h"
+#include "core/ascii.h"
 
 // Fungsi/Prosedur yang perlu diimplementasi:
 /*
@@ -302,7 +303,7 @@ void createPost(SubgrodditList *s, PostList *pl)
     el.data_type = ENUM_TYPE_POST;
     el.Element.post = newPost;
     insertLast(&(pl->postList), el);
-    printf("Post berhasil dibuat dengan ID: %s di Subgroddit %s!\n", id, sgi->name);
+    printf(" Post berhasil dibuat dengan ID: " BOLD CYAN "%s" RESET " di Subgroddit " BOLD MAGENTA "%s" RESET "!\n", id, sgi->name);
 }
 
 // View
@@ -356,21 +357,21 @@ void printCommentTree(Tree *node, int level, const char *prefix, int *topIndex)
         // top-level numbering is sequential (1., 2., ...)
         if (topIndex != NULL)
         {
-            printf("%d. [%d] (%s) %s\n", *topIndex, c.commentId, username, c.content);
+            printf(BOLD YELLOW "%d." RESET " " DIM "[%d]" RESET " " BOLD CYAN "(%s)" RESET " %s\n", *topIndex, c.commentId, username, c.content);
             (*topIndex)++;
         }
         else
         {
-            printf("[%d] (%s) %s\n", c.commentId, username, c.content);
+            printf(DIM "[%d]" RESET " " BOLD CYAN "(%s)" RESET " %s\n", c.commentId, username, c.content);
         }
     }
     else
     {
-        printf("%s└── [%d] (%s) %s\n", prefix, c.commentId, username, c.content);
+        printf("%s" DIM "└──" RESET " " DIM "[%d]" RESET " " BOLD CYAN "(%s)" RESET " %s\n", prefix, c.commentId, username, c.content);
     }
 
     // print votes line
-    printf("%s    ↑ %d  ↓ %d\n", effectiveLevel > 0 ? prefix : "", c.upvotes, c.downvotes);
+    printf("%s    " BOLD GREEN "↑ %d" RESET "  " BOLD RED "↓ %d" RESET "\n", effectiveLevel > 0 ? prefix : "", c.upvotes, c.downvotes);
 
     for (int i = 0; i < node->numChildren; i++)
     {
@@ -410,16 +411,16 @@ void viewPost(SubgrodditList *sl, PostList *pl, UserList *ul, List commentTreeLi
     strftime(timeBuffer, sizeof(timeBuffer), "%Y-%m-%d %H:%M:%S", &(p->createdAt));
 
     printSeparator();
-    printf("[%s] %s\n", sg->name, p->title);
-    printf("oleh: %s (%s)\n", p->authorId ? getUsernameById(*ul, p->authorId) : "Unknown", timeBuffer);
+    printf(BOLD MAGENTA "[%s]" RESET " " BOLD WHITE "%s" RESET "\n", sg->name, p->title);
+    printf(DIM "oleh: " RESET BOLD CYAN "%s" RESET DIM " (%s)" RESET "\n", p->authorId ? getUsernameById(*ul, p->authorId) : "Unknown", timeBuffer);
 
     printSeparator();
 
-    printf("%s\n\n", p->content);
+    printf("\n%s\n\n", p->content);
 
-    printf("↑ %d   ↓ %d\n\n", p->upvotes, p->downvotes);
+    printf(BOLD GREEN "↑ %d" RESET "   " BOLD RED "↓ %d" RESET "\n\n", p->upvotes, p->downvotes);
 
-    printf("Komentar:\n");
+    printf(BOLD YELLOW "Komentar:" RESET "\n");
 
     boolean hasComments = false;
     List q = commentTreeList;
@@ -478,8 +479,6 @@ void viewPost(SubgrodditList *sl, PostList *pl, UserList *ul, List commentTreeLi
 }
 
 // Delete: Ganti fungsi setelah komentar telah diinisialisasi, buat verifikasi juga
-// TO DO: Cari tahu bagaimana User disimpan di main
-// ===== FUNGSI INI MASIH BELUM BISA DIPAKAI =====
 
 void deletePost(PostList *pl, char *currentUserId, List *commentTreeList)
 {
@@ -575,7 +574,7 @@ void deletePost(PostList *pl, char *currentUserId, List *commentTreeList)
 
         free(postAddress);
 
-        printf("Post [%s] dan seluruh komentar terkait berhasil dihapus.\n", id);
+        printf("Post " BOLD CYAN "[%s]" RESET " dan seluruh komentar terkait berhasil dihapus.\n", id);
     }
     else
     {
@@ -656,7 +655,7 @@ void deletePostById(PostList *pl, char *postId, char *currentUserId, List *comme
 
         free(postAddress);
 
-        printf("Post [%s] dan seluruh komentar terkait berhasil dihapus.\n", postId);
+        printf("Post " BOLD CYAN "[%s]" RESET " dan seluruh komentar terkait berhasil dihapus.\n", postId);
     }
     else
     {

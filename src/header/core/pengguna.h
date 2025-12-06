@@ -5,5 +5,6 @@ void handleRegister();
 void handleLogin();
 void handleLogout();
 void handleQuit();
+void handleMenu();
 
 #endif

@@ -1,6 +1,7 @@
 #include "core/subgroddit.h"
 #include "core/profil.h"
 #include "core/database.h"
+#include "core/ascii.h"
 #include "utils/mesin/mesinkata.h"
 #include "utils/wordutils.h"
 
@@ -65,15 +66,15 @@ void createSubgroddit(SubgrodditList *s, char *name)
 {
     if (!isValidSubgrodditName(name))
     {
-        printf("Nama Subgroddit tidak valid!\n");
-        printf("Nama harus diawali dengan \"r/\" dan hanya mengandung alfanumerik dan underscore.\n");
+        printf(BOLD RED "Nama Subgroddit tidak valid!" RESET "\n");
+        printf(DIM "Nama harus diawali dengan \"r/\" dan hanya mengandung alfanumerik dan underscore." RESET "\n");
         return;
     }
     
     if (findSubgrodditByName(s, name) != -1)
     {
-        printf("Subgroddit %s sudah ada!\n", name);
-        printf("Gunakan nama lain untuk Subgroddit baru.\n");
+        printf(BOLD YELLOW "Subgroddit " MAGENTA "%s" YELLOW " sudah ada!" RESET "\n", name);
+        printf(DIM "Gunakan nama lain untuk Subgroddit baru." RESET "\n");
         return;
     }
     
@@ -89,8 +90,8 @@ void createSubgroddit(SubgrodditList *s, char *name)
     
     insertLast(&(s->subgrodditList), el);
     
-    printf("Subgroddit %s berhasil dibuat!\n", name);
-    printf("Kamu dapat mulai membuat post di dalamnya dengan perintah POST.\n");
+    printf(BOLD GREEN "Subgroddit " MAGENTA "%s" GREEN " berhasil dibuat!" RESET "\n", name);
+    printf(DIM "Kamu dapat mulai membuat post di dalamnya dengan perintah " RESET BOLD CYAN "POST" RESET DIM "." RESET "\n");
     // Implementasi nanti, sekalian implementasi buat graf
 }
 
@@ -124,22 +125,22 @@ void viewSubgroddit(SubgrodditList *s, PostList *l, UserList *ul, char *name, ch
     
     if (idx == -1)
     {
-        printf("Subgroddit %s belum ditemukan!\n", name);
-        printf("Gunakan perintah CREATE_SUBGRODDIT untuk membuatnya terlebih dahulu.\n");
+        printf(BOLD RED "Subgroddit " MAGENTA "%s" RED " belum ditemukan!" RESET "\n", name);
+        printf(DIM "Gunakan perintah " RESET BOLD CYAN "CREATE_SUBGRODDIT" RESET DIM " untuk membuatnya terlebih dahulu." RESET "\n");
         return;
     }
     
     if (myStrCmp(mode, "HOT") != 0 && myStrCmp(mode, "NEW") != 0)
     {
-        printf("Mode %s tidak dikenali!\n", mode);
-        printf("Gunakan HOT atau NEW sebagai mode yang valid.\n");
+        printf(BOLD RED "Mode " YELLOW "%s" RED " tidak dikenali!" RESET "\n", mode);
+        printf(DIM "Gunakan " RESET BOLD "HOT" RESET DIM " atau " RESET BOLD "NEW" RESET DIM " sebagai mode yang valid." RESET "\n");
         return;
     }
     
     if (myStrCmp(order, "INCR") != 0 && myStrCmp(order, "DECR") != 0)
     {
-        printf("Order %s tidak dikenali!\n", order);
-        printf("Gunakan INCR atau DECR sebagai order yang valid.\n");
+        printf(BOLD RED "Order " YELLOW "%s" RED " tidak dikenali!" RESET "\n", order);
+        printf(DIM "Gunakan " RESET BOLD "INCR" RESET DIM " atau " RESET BOLD "DECR" RESET DIM " sebagai order yang valid." RESET "\n");
         return;
     }
     
@@ -147,8 +148,8 @@ void viewSubgroddit(SubgrodditList *s, PostList *l, UserList *ul, char *name, ch
     
     if (sub == NULL)
     {
-        printf("Error: Segmentation Fault\n");
-        printf("Tidak dapat mengakses subgroddit!\n");
+        printf(BOLD RED "Segmentation Fault" RESET "\n");
+        printf(DIM "Tidak dapat mengakses subgroddit!" RESET "\n");
         return;
     }
     
@@ -156,24 +157,24 @@ void viewSubgroddit(SubgrodditList *s, PostList *l, UserList *ul, char *name, ch
     if (myStrCmp(mode, "HOT") == 0)
     {
         if (myStrCmp(order, "DECR") == 0) {
-            printf("Subgroddit: %s (sorted by HOT ↓)\n", name);
+            printf(BOLD "Subgroddit: " MAGENTA "%s" RESET " " DIM "(sorted by " RESET BOLD PORANGE "HOT" RESET " " BOLD RED "↓" RESET DIM ")" RESET "\n", name);
         } else {
-            printf("Subgroddit: %s (sorted by HOT ↑)\n", name);
+            printf(BOLD "Subgroddit: " MAGENTA "%s" RESET " " DIM "(sorted by " RESET BOLD PORANGE "HOT" RESET " " BOLD GREEN "↑" RESET DIM ")" RESET "\n", name);
         }
     }
     else
     {
         if (myStrCmp(order, "DECR") == 0) {
-            printf("Subgroddit: %s (sorted by NEW ↓)\n", name);
+            printf(BOLD "Subgroddit: " MAGENTA "%s" RESET " " DIM "(sorted by " RESET BOLD CYAN "NEW" RESET " " BOLD RED "↓" RESET DIM ")" RESET "\n", name);
         } else {
-            printf("Subgroddit: %s (sorted by NEW ↑)\n", name);
+            printf(BOLD "Subgroddit: " MAGENTA "%s" RESET " " DIM "(sorted by " RESET BOLD CYAN "NEW" RESET " " BOLD GREEN "↑" RESET DIM ")" RESET "\n", name);
         }
     }
     printf("=========================================\n\n");
     
     if (isEmpty(l->postList))
     {
-        printf("Belum ada post di subgroddit ini.\n\n");
+        printf(DIM "Belum ada post di subgroddit ini." RESET "\n\n");
     }
     else
     {
@@ -195,7 +196,7 @@ void viewSubgroddit(SubgrodditList *s, PostList *l, UserList *ul, char *name, ch
         
         if (count == 0)
         {
-            printf("Belum ada post di subgroddit ini.\n");
+            printf(DIM "Belum ada post di subgroddit ini." RESET "\n");
         }
         else
         {
@@ -262,7 +263,7 @@ void viewSubgroddit(SubgrodditList *s, PostList *l, UserList *ul, char *name, ch
              
             for (i = 0; i < count; i++)
             {
-                printf("%d. [%s] %s (%d↑ / %d↓) - oleh %s\n", 
+                printf(BOLD YELLOW "%d." RESET " " DIM "[" RESET BOLD CYAN "%s" RESET DIM "]" RESET " %s (" BOLD GREEN "%d↑" RESET " / " BOLD RED "%d↓" RESET ") - " DIM "oleh" RESET " " BOLD "%s" RESET "\n", 
                        i + 1, 
                        posts[i].postId, 
                        posts[i].title,
@@ -276,8 +277,7 @@ void viewSubgroddit(SubgrodditList *s, PostList *l, UserList *ul, char *name, ch
     }
 
     printf("\n=========================================\n");
-    printf("Gunakan VIEW_POST <ID> untuk melihat detail postingan.\n");
-}
+    printf(DIM "Gunakan " RESET BOLD CYAN "VIEW_POST <ID>" RESET DIM " untuk melihat detail postingan." RESET "\n");}
 
 void freeSubgrodditList(SubgrodditList *s)
 {

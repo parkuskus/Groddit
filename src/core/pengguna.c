@@ -1,6 +1,8 @@
 #include <stdio.h>
 #include <stdlib.h>
+// #include <unistd.h>
 
+#include "core/ascii.h"
 #include "utils/mesin/mesinkata.h"
 #include "adt/adt-sederhana/user.h"
 #include "adt/adt-list-linier/list-linier.h"
@@ -140,7 +142,7 @@ void handleRegister()
     char newVertexChar = (char)('0' + existingCount);
     DB_SOCIAL.socialGraph = addVertex(DB_SOCIAL.socialGraph, newVertexChar);
 
-    printf("Akun dengan username %s berhasil didaftarkan! Silahkan gunakan perintah LOGIN untuk mengakses fitur-fitur Groddit\n", uname);
+    printf("Akun dengan username" GREEN "%s" RESET" berhasil didaftarkan! Silahkan gunakan perintah LOGIN untuk mengakses fitur-fitur Groddit\n", uname);
 }
 
 void handleLogin()
@@ -186,7 +188,7 @@ void handleLogin()
         temp.karma,
         temp.createdAt);
 
-    printf("Login berhasil, selamat datang di Groddit!\n");
+    printf(PORANGE"Login berhasil, selamat datang di Groddit!\n"RESET);
 }
 
 void handleLogout()
@@ -200,7 +202,16 @@ void handleLogout()
     freeUser(DB_SESSION.LoggedUser);
     DB_SESSION.isLoggedIn = 0;
 
-    printf("Anda berhasil logout.\n");
+    printf(PORANGE "Anda berhasil logout.\n" RESET);
+    for (int i = 3; i > 0; i--) {
+        #ifdef _WIN32
+            Sleep(1000);
+        #else
+            sleep(1);
+        #endif
+    }
+    systemClear();
+    title();
 }
 
 void handleQuit()
@@ -211,6 +222,94 @@ void handleQuit()
         DB_SESSION.isLoggedIn = 0;
     }
 
-    printf("Anda telah keluar dari program Groddit.\n");
+    printf("Anda telah memilih opsi untuk keluar dari program Groddit!\n" GREEN "Terima kasih telah menggunakan Groddit...\n\n" RESET);
+    for (int i = 3; i > 0; i--) {
+        printf(PORANGE "Sistem akan keluar dalam\n" RESET);
+        printf(PORANGE "%d\n" RESET, i);
+        #ifdef _WIN32
+            Sleep(1000);
+        #else
+            sleep(1);
+        #endif
+    }
+    systemClear();
     exit(0);
+}
+
+void handleMenu()
+{
+    printf("\n");
+    printf(BOLD PORANGE "╔════════════════════════════════════════════════════════════╗\n" RESET);
+    printf(BOLD PORANGE "║" RESET BOLD WHITE "                        MENU GRODDIT                        " RESET BOLD YELLOW "║\n" RESET);
+    printf(BOLD YELLOW "╚════════════════════════════════════════════════════════════╝\n" RESET);
+    printf("\n");
+
+    if (!DB_SESSION.isLoggedIn)
+    {
+        printf(DIM "  Anda belum login. Perintah yang tersedia:\n\n" RESET);
+        
+        printf(BOLD YELLOW "  ┌─ PENGGUNA ─────────────────────────────────────────────┐\n" RESET);
+        printf(YELLOW "  │" RESET "  " BOLD GREEN "REGISTER" RESET "          " DIM "- Daftar akun baru" RESET "                  " YELLOW "│\n" RESET);
+        printf(YELLOW "  │" RESET "  " BOLD GREEN "LOGIN" RESET "             " DIM "- Masuk ke akun" RESET "                     " YELLOW "│\n" RESET);
+        printf(YELLOW "  │" RESET "  " BOLD RED "QUIT" RESET "              " DIM "- Keluar dari program" RESET "               " YELLOW "│\n" RESET);
+        printf(BOLD YELLOW "  └────────────────────────────────────────────────────────┘\n\n" RESET);
+        
+        printf(BOLD BLUE "  ┌─ SAVE & LOAD ───────────────────────────────────────────┐\n" RESET);
+        printf(BLUE "  │" RESET "  " BOLD CYAN "LOAD" RESET "              " DIM "- Muat data dari file" RESET "                " BLUE "│\n" RESET);
+        printf(BOLD BLUE "  └─────────────────────────────────────────────────────────┘\n\n" RESET);
+    }
+    else
+    {
+        printf(BOLD GREEN "  Selamat datang, " BOLD WHITE "%s" RESET BOLD GREEN "!\n" RESET, DB_SESSION.LoggedUser.username);
+        printf(DIM "  Perintah yang tersedia:\n\n" RESET);
+        
+        printf(BOLD YELLOW "  ┌─ PENGGUNA ─────────────────────────────────────────────┐\n" RESET);
+        printf(YELLOW "  │" RESET "  " BOLD GREEN "LOGOUT" RESET "            " DIM "- Keluar dari akun" RESET "                  " YELLOW "│\n" RESET);
+        printf(YELLOW "  │" RESET "  " BOLD RED "QUIT" RESET "              " DIM "- Keluar dari program" RESET "               " YELLOW "│\n" RESET);
+        printf(BOLD YELLOW "  └────────────────────────────────────────────────────────┘\n\n" RESET);
+        
+        printf(BOLD MAGENTA "  ┌─ PROFIL ───────────────────────────────────────────────┐\n" RESET);
+        printf(MAGENTA "  │" RESET "  " BOLD CYAN "PROFILE" RESET "           " DIM "- Lihat profil pengguna" RESET "             " MAGENTA "│\n" RESET);
+        printf(BOLD MAGENTA "  └────────────────────────────────────────────────────────┘\n\n" RESET);
+        
+        printf(BOLD GREEN "  ┌─ SUBGRODDIT ───────────────────────────────────────────┐\n" RESET);
+        printf(GREEN "  │" RESET "  " BOLD CYAN "CREATE_SUBGRODDIT" RESET " " DIM "- Buat subgroddit baru" RESET "              " GREEN "│\n" RESET);
+        printf(GREEN "  │" RESET "  " BOLD CYAN "VIEW_SUBGRODDIT" RESET "   " DIM "- Lihat daftar subgroddit" RESET "           " GREEN "│\n" RESET);
+        printf(BOLD GREEN "  └────────────────────────────────────────────────────────┘\n\n" RESET);
+        
+        printf(BOLD BLUE "  ┌─ POST ─────────────────────────────────────────────────┐\n" RESET);
+        printf(BLUE "  │" RESET "  " BOLD CYAN "POST" RESET "              " DIM "- Buat post baru" RESET "                    " BLUE "│\n" RESET);
+        printf(BLUE "  │" RESET "  " BOLD CYAN "DELETE_POST" RESET "       " DIM "- Hapus post" RESET "                        " BLUE "│\n" RESET);
+        printf(BLUE "  │" RESET "  " BOLD CYAN "VIEW_POST" RESET "         " DIM "- Lihat daftar post" RESET "                 " BLUE "│\n" RESET);
+        printf(BOLD BLUE "  └────────────────────────────────────────────────────────┘\n\n" RESET);
+        
+        printf(BOLD PORANGE"  ┌─ COMMENT & REPLY ──────────────────────────────────────┐\n" RESET);
+        printf(PORANGE "  │" RESET "  " BOLD CYAN "COMMENT" RESET "           " DIM "- Buat komentar/balasan" RESET "             " PORANGE "│\n" RESET);
+        printf(PORANGE "  │" RESET "  " BOLD CYAN "DELETE_COMMENT" RESET "    " DIM "- Hapus komentar" RESET "                    " PORANGE "│\n" RESET);
+        printf(BOLD PORANGE"  └────────────────────────────────────────────────────────┘\n\n" RESET);
+        
+        printf(BOLD YELLOW "  ┌─ VOTING ───────────────────────────────────────────────┐\n" RESET);
+        printf(YELLOW "  │" RESET "  " BOLD GREEN "UPVOTE_POST" RESET "       " DIM "- Upvote post" RESET "                       " YELLOW "│\n" RESET);
+        printf(YELLOW "  │" RESET "  " BOLD RED "DOWNVOTE_POST" RESET "     " DIM "- Downvote post" RESET "                     " YELLOW "│\n" RESET);
+        printf(YELLOW "  │" RESET "  " BOLD WHITE "UNDO_VOTE_POST" RESET "    " DIM "- Batalkan vote post" RESET "                " YELLOW "│\n" RESET);
+        printf(YELLOW "  │" RESET "  " BOLD GREEN "UPVOTE_COMMENT" RESET "    " DIM "- Upvote komentar" RESET "                   " YELLOW "│\n" RESET);
+        printf(YELLOW "  │" RESET "  " BOLD RED "DOWNVOTE_COMMENT" RESET "  " DIM "- Downvote komentar" RESET "                 " YELLOW "│\n" RESET);
+        printf(YELLOW "  │" RESET "  " BOLD WHITE "UNDO_VOTE_COMMENT" RESET " " DIM "- Batalkan vote komentar" RESET "            " YELLOW "│\n" RESET);
+        printf(BOLD YELLOW "  └────────────────────────────────────────────────────────┘\n\n" RESET);
+        
+        printf(BOLD MAGENTA "  ┌─ SOCIAL ───────────────────────────────────────────────┐\n" RESET);
+        printf(MAGENTA "  │" RESET "  " BOLD CYAN "FOLLOW" RESET "            " DIM "- Ikuti pengguna" RESET "                    " MAGENTA "│\n" RESET);
+        printf(MAGENTA "  │" RESET "  " BOLD CYAN "UNFOLLOW" RESET "          " DIM "- Berhenti mengikuti" RESET "                " MAGENTA "│\n" RESET);
+        printf(MAGENTA "  │" RESET "  " BOLD CYAN "FOLLOWERS" RESET "         " DIM "- Lihat pengikut" RESET "                    " MAGENTA "│\n" RESET);
+        printf(MAGENTA "  │" RESET "  " BOLD CYAN "FOLLOWING" RESET "         " DIM "- Lihat yang diikuti" RESET "                " MAGENTA "│\n" RESET);
+        printf(BOLD MAGENTA "  └────────────────────────────────────────────────────────┘\n\n" RESET);
+        
+        printf(BOLD BLUE "  ┌─ SAVE & LOAD ─────────────────────────────────────────┐\n" RESET);
+        printf(BLUE "  │" RESET "  " BOLD CYAN "SAVE" RESET "              " DIM "- Simpan data ke file" RESET "              " BLUE "│\n" RESET);
+        printf(BLUE "  │" RESET "  " BOLD CYAN "LOAD" RESET "              " DIM "- Muat data dari file" RESET "              " BLUE "│\n" RESET);
+        printf(BOLD BLUE "  └───────────────────────────────────────────────────────┘\n\n" RESET);
+    }
+    
+    printf(DIM "  Ketik " RESET BOLD CYAN "\"MENU;\"" RESET DIM " untuk melihat daftar perintah ini lagi.\n" RESET);
+    printf("\n");
 }

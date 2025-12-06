@@ -5,6 +5,9 @@
 #include <string.h>
 #include "boolean.h"
 
+// ASCII Art
+#include "core/ascii.h"
+
 // ADT Graph
 #include "adt/adt-graph/adt-graph.h"
 
