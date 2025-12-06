@@ -32,7 +32,7 @@
 
 ## Deskripsi
 
-**Groddit** adalah program sederhana berbasis Command Line Interface (CLI) yang terinspirasi dari Reddit. Aplikasi ini memungkinkan pengguna untuk melakukan operasi-operasi dasar yang disediakan pada aplikasi forum pada umumnya, misal membuat akun, melakukan interaksi dalam berbagai subgroddit, membuat post, berkomentar, serta melakukan voting pada konten.
+**Groddit** adalah program sederhana berbasis Command Line Interface (CLI) yang terinspirasi dari Reddit. Aplikasi ini memungkinkan pengguna untuk melakukan operasi-operasi dasar yang tersedia pada aplikasi forum pada umumnya, misal membuat akun, melakukan interaksi dalam berbagai subgroddit, membuat post, membuat komentar, melakukan vote pada konten, dan fitur lainnya.
 
 ---
 
