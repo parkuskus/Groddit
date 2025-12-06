@@ -536,7 +536,7 @@ void handleComment()
 
     PostList tmp;
     tmp.postList = DB_POSTS.postList;
-    addCommentReply(postID, cid, DB_SESSION.LoggedUser, &DB_COMMENTS.commentTree, tmp);
+    addCommentReply(postID, cid, DB_SESSION.LoggedUser, &DB_COMMENTS.commentTreeList, tmp);
 }
 
 void handleDeleteComment()
@@ -570,5 +570,5 @@ void handleDeleteComment()
 
     PostList tmp;
     tmp.postList = DB_POSTS.postList;
-    deleteCommentReply(postID, cid, DB_SESSION.LoggedUser, &DB_COMMENTS.commentTree, tmp);
+    deleteCommentReply(postID, cid, DB_SESSION.LoggedUser, &DB_COMMENTS.commentTreeList, tmp);
 }

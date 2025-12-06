@@ -52,11 +52,12 @@ void addDummyComment(int commentId, char *authorId, char *parentPostId) {
         0
     );
 
-    if (DB_COMMENTS.commentTree == NULL) {
-        DB_COMMENTS.commentTree = createTreeFromComment(c);
-    } else {
-        addChildToTreeNode(DB_COMMENTS.commentTree, c);
-    }
+    Tree *newRoot = createTreeFromComment(c);
+
+    ElType e;
+    e.data_type = ENUM_TYPE_TREE_PTR;
+    e.Element.treePtr = newRoot;
+    insertLast(&DB_COMMENTS.commentTreeList, e);
 }
 
 int main() {
@@ -103,19 +104,25 @@ int main() {
     simulateInput("1");
     handleDownvote();
 
-    if (DB_COMMENTS.commentTree != NULL) {
-        Tree *root = DB_COMMENTS.commentTree;
+    if (!isEmpty(DB_COMMENTS.commentTreeList)) {
+        List p = DB_COMMENTS.commentTreeList;
+        Tree *root = NULL;
+        if (p != NULL && p->info.data_type == ENUM_TYPE_TREE_PTR) {
+            root = p->info.Element.treePtr;
+        }
+
         Tree *firstCommentNode = NULL;
-        if (root->numChildren > 0) {
+        if (root != NULL && root->numChildren > 0) {
             firstCommentNode = root->children[0];
         }
+
         if (firstCommentNode != NULL) {
             printf("Comment downvotes: %d\n", firstCommentNode->data.downvotes);
         } else {
             printf("Comment node tidak ditemukan di tree.\n");
         }
     } else {
-        printf("DB_COMMENTS.commentTree kosong.\n");
+        printf("DB_COMMENTS.commentTreeList kosong.\n");
     }
 
     uaddr = DB_USERS.userList;

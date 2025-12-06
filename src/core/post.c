@@ -676,7 +676,7 @@ void handleDeletePost()
     postId[i] = '\0';
 
     PostList pl = {DB_POSTS.postList};
-    deletePostById(&pl, postId, DB_SESSION.LoggedUser.userId, &DB_COMMENTS.commentTree, false);
+    deletePostById(&pl, postId, DB_SESSION.LoggedUser.userId, &DB_COMMENTS.commentTreeList, false);
     DB_POSTS.postList = pl.postList;
 }
 
@@ -707,5 +707,5 @@ void handleViewPosts()
     SubgrodditList sl = {DB_SUBGRODDIT.subgrodditList};
     PostList pl = {DB_POSTS.postList};
     UserList ul = {DB_USERS.userList};
-    viewPost(&sl, &pl, &ul, DB_COMMENTS.commentTree, postId);
+    viewPost(&sl, &pl, &ul, DB_COMMENTS.commentTreeList, postId);
 }

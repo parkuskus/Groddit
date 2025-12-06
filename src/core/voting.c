@@ -3,6 +3,7 @@
 
 #include "header/core/voting.h"
 #include "header/core/database.h"
+#include "header/core/profil.h"
 
 #include "header/utils/mesin/mesinkata.h"
 #include "header/utils/stringutils.h"
@@ -90,7 +91,7 @@ static void applyUpvote(const char *id, int isPost)
     }
 
     int cid = atoi(id);
-    Tree *node = findCommentNodeInList(DB_COMMENTS.commentTree, cid);
+    Tree *node = findCommentNodeInList(DB_COMMENTS.commentTreeList, cid);
     if (node == NULL)
     {
         return;
@@ -127,7 +128,7 @@ static void applyDownvote(const char *id, int isPost)
     }
 
     int cid = atoi(id);
-    Tree *node = findCommentNodeInList(DB_COMMENTS.commentTree, cid);
+    Tree *node = findCommentNodeInList(DB_COMMENTS.commentTreeList, cid);
     if (node == NULL)
     {
         return;
@@ -167,7 +168,7 @@ static void undoUpvote(const char *id, int isPost)
     }
 
     int cid = atoi(id);
-    Tree *node = findCommentNodeInList(DB_COMMENTS.commentTree, cid);
+    Tree *node = findCommentNodeInList(DB_COMMENTS.commentTreeList, cid);
     if (node == NULL)
     {
         return;
@@ -210,7 +211,7 @@ static void undoDownvote(const char *id, int isPost)
     }
 
     int cid = atoi(id);
-    Tree *node = findCommentNodeInList(DB_COMMENTS.commentTree, cid);
+    Tree *node = findCommentNodeInList(DB_COMMENTS.commentTreeList, cid);
     if (node == NULL)
     {
         return;
@@ -240,7 +241,7 @@ static int isComment(const char *id)
     {
         return 0;
     }
-    return findCommentNodeInList(DB_COMMENTS.commentTree, cid) != NULL;
+    return findCommentNodeInList(DB_COMMENTS.commentTreeList, cid) != NULL;
 }
 
 static void execVote(const char *vtype)
@@ -279,7 +280,7 @@ static void execVote(const char *vtype)
     else
     {
         int cid = atoi(id);
-        Tree *C = findCommentNodeInList(DB_COMMENTS.commentTree, cid);
+        Tree *C = findCommentNodeInList(DB_COMMENTS.commentTreeList, cid);
         if (myStrCmp(C->data.authorId,
                      DB_SESSION.LoggedUser.userId) == 0)
         {

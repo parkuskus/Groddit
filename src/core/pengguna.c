@@ -30,6 +30,7 @@ boolean userIdExists(char *id)
 
 static void genNextUserId(char *outId, int outSize)
 {
+    (void)outSize;
     char tmp[16];
     int n;
 
