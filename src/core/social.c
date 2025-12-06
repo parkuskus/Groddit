@@ -168,7 +168,7 @@ void PerintahRekomendasi(Graph G, UserMapping map, const char *current_user){
             
             if (G.matriksTetangga[cur_graph_idx][k] == 0) {
                 printf("%d. %s", count, map.listUserString[k]);
-                int count_mutual = 0;
+                int count_mutual = 1;
                 for(int p = 0 ; p < G.numVertex ; p++){
                     if(G.matriksTetangga[cur_graph_idx][p] && G.matriksTetangga[p][k]){
                         count_mutual++;
