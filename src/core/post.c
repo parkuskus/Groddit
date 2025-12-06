@@ -348,7 +348,10 @@ void printCommentTree(Tree *node, int level, const char *prefix, int *topIndex)
 
     const char *username = lookupUsernameById(c.authorId);
 
-    if (level == 0)
+    // Treat comments with parentCommentId == -1 as top-level parent comments
+    int effectiveLevel = (c.parentCommentId == -1) ? 0 : level;
+
+    if (effectiveLevel == 0)
     {
         // top-level numbering is sequential (1., 2., ...)
         if (topIndex != NULL)
@@ -367,7 +370,7 @@ void printCommentTree(Tree *node, int level, const char *prefix, int *topIndex)
     }
 
     // print votes line
-    printf("%s    ↑ %d  ↓ %d\n", level > 0 ? prefix : "", c.upvotes, c.downvotes);
+    printf("%s    ↑ %d  ↓ %d\n", effectiveLevel > 0 ? prefix : "", c.upvotes, c.downvotes);
 
     for (int i = 0; i < node->numChildren; i++)
     {
@@ -426,14 +429,40 @@ void viewPost(SubgrodditList *sl, PostList *pl, UserList *ul, List commentTreeLi
         if (q->info.data_type == ENUM_TYPE_TREE_PTR && q->info.Element.treePtr != NULL)
         {
             Tree *root = q->info.Element.treePtr;
-            // root may be dummy with commentId == 0; print its children that match postid
-            for (int i = 0; i < root->numChildren; ++i)
+
+            // If the root is a dummy root (commentId == 0), its children are
+            // top-level comments for the post. Otherwise, the root itself may
+            // represent a top-level comment for a post and should be printed.
+            if (root->data.commentId == 0)
             {
-                Tree *child = root->children[i];
-                if (child != NULL && child->data.postId != NULL && myStrCaseCmp(child->data.postId, postid) == 0)
+                for (int i = 0; i < root->numChildren; ++i)
                 {
-                    printCommentTree(child, 0, "", &topIndex);
-                    hasComments = true;
+                    Tree *child = root->children[i];
+                    if (child != NULL && child->data.postId != NULL && myStrCaseCmp(child->data.postId, postid) == 0)
+                    {
+                        printCommentTree(child, 0, "", &topIndex);
+                        hasComments = true;
+                    }
+                }
+            }
+            else if (root->data.postId != NULL && myStrCaseCmp(root->data.postId, postid) == 0)
+            {
+                // root itself is a comment node belonging to this post
+                printCommentTree(root, 0, "", &topIndex);
+                hasComments = true;
+            }
+            else
+            {
+                // Safety: in case a tree with different root contains child
+                // nodes for this post, iterate children as fallback.
+                for (int i = 0; i < root->numChildren; ++i)
+                {
+                    Tree *child = root->children[i];
+                    if (child != NULL && child->data.postId != NULL && myStrCaseCmp(child->data.postId, postid) == 0)
+                    {
+                        printCommentTree(child, 0, "", &topIndex);
+                        hasComments = true;
+                    }
                 }
             }
         }
