@@ -231,21 +231,6 @@ static void undoDownvote(const char *id, int isPost)
     }
 }
 
-static int isPost(const char *id)
-{
-    return findPostNode(id) != NULL;
-}
-
-static int isComment(const char *id)
-{
-    int cid = atoi(id);
-    if (cid <= 0)
-    {
-        return 0;
-    }
-    return findCommentNodeInList(DB_COMMENTS.commentTreeList, cid) != NULL;
-}
-
 static void stripSemicolon(char *s)
 {
     int len = myStrLen(s);
