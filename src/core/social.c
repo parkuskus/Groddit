@@ -122,6 +122,77 @@ void PerintahFollowing(Graph G, UserMapping map, const char *current_user)
     if (count == 1)
         printf("Tidak ada\n");
 }
+void PerintahRekomendasi(Graph G, UserMapping map, const char *current_user){
+    int cur_idx = findUserIndex(map, current_user);
+    if(cur_idx == -1) {
+        printf("User %s tidak ditemukan\n", current_user);
+        return;
+    }
+    
+    char v1 = map.listUserChar[cur_idx];
+    int cur_graph_idx = findVertexIndex(G, v1);
+    
+    if(cur_graph_idx == -1) {
+        printf("Graph index tidak ditemukan\n");
+        return;
+    }
+    
+    int numLevels;
+    int *levelSize;
+    int count = 1;
+    char **hasilBFS = bfsAlgorithm(G, v1, &numLevels, &levelSize);
+    if(hasilBFS == NULL || levelSize == NULL || numLevels <= 1) {
+        if(hasilBFS) {
+            for(int i = 0; i < numLevels; i++) {
+                free(hasilBFS[i]);
+            }
+            free(hasilBFS);
+        }
+        if(levelSize) free(levelSize);
+        return;
+    }
+    
+    for(int i = 1; i < numLevels; i++){
+        int levels = 1;
+        int countmutual = 0 ;
+        if(levelSize[i] <= 0) {
+            continue;
+        }
+        for(int j = 0; j < levelSize[i]; j++){
+            char recom_char = hasilBFS[i][j];
+            int k = recom_char - '0';
+            
+            if(k < 0 || k >= G.numVertex) {
+                continue;
+            }
+            
+            if (G.matriksTetangga[cur_graph_idx][k] == 0) {
+                printf("%d. %s", count, map.listUserString[k]);
+                int count_mutual = 0;
+                for(int p = 0 ; p < G.numVertex ; p++){
+                    if(G.matriksTetangga[cur_graph_idx][p] && G.matriksTetangga[p][k]){
+                        count_mutual++;
+                    }
+                }
+                printf("( %d mutual connections)\n", count_mutual);
+                count++;
+            }
+        }
+        if(levels>3) break;
+    }
+    
+    if (count == 1) {
+        printf("Tidak ada rekomendasi\n");
+    }
+    
+    if(hasilBFS) {
+        for(int i = 0; i < numLevels; i++) {
+            free(hasilBFS[i]);
+        }
+        free(hasilBFS);
+    }
+    if(levelSize) free(levelSize);
+}
 
 void handleSocial()
 {
@@ -430,5 +501,21 @@ void handleFollowing()
     UserMapping map;
     buildUserMapping(&map);
     PerintahFollowing(DB_SOCIAL.socialGraph, map, user);
+    freeUserMapping(&map);
+}
+
+void handleReccomendation()
+{
+    //STARTWORD(USER_INPUT, NULL, NULL);
+    if (EndWord)
+    {
+        printf("Missing user. Usage: FOLLOWING <user>\n");
+        return;
+    }
+    char user[256];
+    wordToString(&currentWord, user, sizeof(user));
+    UserMapping map;
+    buildUserMapping(&map);
+    PerintahRekomendasi(DB_SOCIAL.socialGraph, map, DB_SESSION.LoggedUser.username);
     freeUserMapping(&map);
 }

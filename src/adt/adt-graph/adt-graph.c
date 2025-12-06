@@ -291,6 +291,8 @@ char **bfsAlgorithm(Graph G, char Vi, int *numLevels, int **levelSize)
 
     int **result = (int **)malloc(G.numVertex * sizeof(int *));
     *levelSize = (int *)malloc(G.numVertex * sizeof(int));
+    for (int i = 0; i < G.numVertex; i++)
+        (*levelSize)[i] = 0;
     int first_index = findVertexIndex(G, Vi);
     if (first_index == -1)
     {

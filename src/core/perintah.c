@@ -127,6 +127,11 @@ void main_loop()
             handleUpvoteComment();
             printf("\n");
         }
+        else if (myStrCmp(cmd, "FRIEND_RECCOMENDATION")==0)
+        {
+            handleReccomendation();
+            printf("\n");
+        }
         else if (myStrCmp(cmd, "DOWNVOTE_COMMENT") == 0)
         {
             handleDownvoteComment();
