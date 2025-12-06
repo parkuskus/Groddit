@@ -160,7 +160,7 @@ Berikut merupakan beberapa Command yang dapat dilakukan oleh pengguna setelah me
 | `LOAD` | Memuat data dari file |
 
 ---
-> Institut Teknologi Bandung - Semester Ganjil 2024/2025
-> Sekolah Teknik Elektro dan Informatika
-> Jl. Ganesha 10, Bandung 40132
+> Institut Teknologi Bandung - Semester Ganjil 2024/2025 <br>
+> Sekolah Teknik Elektro dan Informatika <br>
+> Jl. Ganesha 10, Bandung 40132 
 
